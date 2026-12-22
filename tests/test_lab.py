@@ -387,6 +387,8 @@ class Decisions(unittest.TestCase):
                             name,
                             "--model",
                             "fixture",
+                            "--base-url",
+                            "http://127.0.0.1:8080/v1",
                             "--checks",
                             str(checks),
                             "--out",

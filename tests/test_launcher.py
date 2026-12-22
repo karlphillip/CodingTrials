@@ -49,6 +49,49 @@ class Launcher(unittest.TestCase):
             self.assertEqual(ops.route("auto"), "windows")
             self.assertEqual(ops.route("direct"), "direct")
 
+    def test_empty_settings_match_unset_without_selecting_a_server(self):
+        baseline = app.parser().parse_args(["run", "fixture", "--plan"])
+        os.environ.update(dict.fromkeys(app.FORWARDED, ""))
+        args = app.parser().parse_args(["run", "fixture", "--plan"])
+        self.assertEqual(vars(args), vars(baseline))
+        self.assertEqual((args.context, args.transport), (0, "auto"))
+        self.assertIsNone(args.base_url)
+        with patch.object(ops, "discover") as discover, self.assertRaisesRegex(ValueError, "base-url"):
+            ops.evaluate_model(args)
+        discover.assert_not_called()
+
+    def test_doctor_routes_empty_setting_and_rejects_mistakes(self):
+        os.environ.update(WSL_DISTRO_NAME="Fixture", LEB_TRANSPORT="")
+        with patch.object(ops, "linux_engine", side_effect=ValueError("No engine")):
+            ops.doctor(False)
+        self.assertEqual(json.loads(self.output.getvalue())["transport"], "windows")
+        os.environ["LEB_TRANSPORT"] = "windwos"
+        with self.assertRaisesRegex(ValueError, "Unknown transport"):
+            ops.doctor(False)
+
+    def test_nonempty_settings_and_command_line_precedence(self):
+        os.environ.update(LEB_BASE_URL=URL, LEB_MODEL="chosen", LEB_CONTEXT="8192",
+                          LEB_TRANSPORT="windows", LEB_RUNTIME="local runtime")
+        args = app.parser().parse_args(["run", "fixture", "--context", "16384", "--transport", "direct"])
+        self.assertEqual((args.base_url, args.model, args.runtime), (URL, "chosen", "local runtime"))
+        self.assertEqual((args.context, args.transport), (16384, "direct"))
+
+    def test_windows_handoff_skips_empty_overrides(self):
+        os.environ.update(dict.fromkeys(app.FORWARDED, ""))
+        os.environ.update(LEB_CONTEXT="0", LEB_BASE_URL=URL, WSLENV="LOCAL/u")
+        with patch.object(app.shutil, "which", return_value="wsl.exe"), \
+                patch.object(app.subprocess, "call", return_value=0) as send:
+            self.assertEqual(app.handoff(["doctor"]), 0)
+        self.assertEqual(send.call_args.kwargs["env"]["WSLENV"], "LOCAL/u:LEB_BASE_URL/u:LEB_CONTEXT/u")
+
+    def test_test_process_ignores_live_model_settings(self):
+        os.environ.update(LEB_BASE_URL="", LEB_CONTEXT="bad", LEB_API_KEY="fixture-value",
+                          LEB_MODEL="chosen", WSL_DISTRO_NAME="Fixture")
+        with patch.object(ops.subprocess, "run") as child:
+            ops.test()
+        self.assertEqual(child.call_args.kwargs["env"], {"WSL_DISTRO_NAME": "Fixture"})
+        self.assertEqual(os.environ["LEB_MODEL"], "chosen")
+
     def test_windows_handoff(self):
         os.environ.update(LEB_API_KEY="fixture-value", WSLENV="LOCAL/u:LEB_API_KEY/u",
                           CODINGTRIALS_DISTRO="Chosen")

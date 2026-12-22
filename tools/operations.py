@@ -74,7 +74,7 @@ def linux_engine():
 
 
 def doctor(strict):
-    adapter = route(os.environ.get("LEB_TRANSPORT", "auto"))
+    adapter = route(os.getenv("LEB_TRANSPORT") or "auto")
     data = dict(controller=platform.system(), python=platform.python_version(),
                 distribution=os.environ.get("WSL_DISTRO_NAME"), transport=adapter,
                 tools={k: bool(shutil.which(k)) for k in ("g++", "docker", "node.exe")},
@@ -111,8 +111,8 @@ def doctor(strict):
 
 
 def test():
-    env = dict(os.environ)
-    env.pop("LEB_API_KEY", None)
+    # Fixtures run independently of the user's live endpoint and model choices.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("LEB_")}
     subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-v"], check=True, env=env)
 
 

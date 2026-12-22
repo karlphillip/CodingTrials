@@ -4,6 +4,10 @@ Strata can operate the launcher. The model being measured gets a separate fresh 
 
 ## First check on a new checkout
 
+Leave `LEB_TRANSPORT` and `LEB_BASE_URL` unset for offline checks. The Windows
+launcher forwards only configured options. Empty values use the same defaults as
+absent ones. Use the actual current server port for model discovery and runs.
+
 ```text
 Work in CodingTrials. Read the README and use its launcher for this machine.
 Report the Git branch and commit, run doctor and test, and list the project tasks.
@@ -25,9 +29,17 @@ local. Do not rebuild, replace an existing receipt, or request model responses.
 
 ## Plan the next model
 
+The assistant operating the launcher can use any model. Only the model serving the
+benchmark requests is scored. CodingTrials v2 does not send `reasoning_effort`.
+The server controls reasoning. Record the active model engine and configured
+effort in `--runtime`. If the effective API setting is unavailable, mark it unknown.
+This label is metadata and does not change how the server generates answers.
+
 ```text
 Use CodingTrials with the current local Strata API address. List the served models.
-Use the exact selected model ID and its confirmed context size. Plan a projects
+Check the active model engine, context and reasoning defaults from the running
+server or its startup log. Report only those fields. Use the exact served ID,
+confirmed context size, --quant and --runtime metadata. Plan a projects
 run with a fresh label, --match pointing to the verified baseline folder, and
 --plan. Show the planned command, protocol ID and any incompatibilities.
 Stop before inference. Do not change settings to force a match.

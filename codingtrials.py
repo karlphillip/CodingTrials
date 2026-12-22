@@ -25,7 +25,7 @@ def handoff(argv):
     env = os.environ.copy()
     fields = [v for v in env.get("WSLENV", "").split(":") if v]
     known = {item.split("/")[0].upper() for item in fields}
-    fields.extend(name + "/u" for name in FORWARDED if name in env and name not in known)
+    fields.extend(name + "/u" for name in FORWARDED if env.get(name) and name not in known)
     env["WSLENV"] = ":".join(fields)
     distro = env.get("CODINGTRIALS_DISTRO")
     command = [exe] + (["--distribution", distro] if distro else [])
@@ -59,16 +59,16 @@ def parser():
     models = sub.add_parser("models", help="list models on an explicitly selected local endpoint")
     run = sub.add_parser("run", help="evaluate one model and save a private results archive")
     for cmd in (models, run):
-        cmd.add_argument("--base-url", default=os.environ.get("LEB_BASE_URL"),
+        cmd.add_argument("--base-url", default=os.getenv("LEB_BASE_URL") or None,
                          help="local http://127.0.0.1:PORT/v1 endpoint")
         cmd.add_argument("--transport", choices=("auto", "direct", "windows"),
-                         default=os.environ.get("LEB_TRANSPORT", "auto"))
+                         default=os.getenv("LEB_TRANSPORT") or "auto")
     run.add_argument("label", help="unique output label")
-    run.add_argument("--model", default=os.environ.get("LEB_MODEL"))
+    run.add_argument("--model", default=os.getenv("LEB_MODEL") or None)
     run.add_argument("--track", choices=("projects", "functions"), default="projects")
-    run.add_argument("--context", type=int, default=os.environ.get("LEB_CONTEXT", "0"))
+    run.add_argument("--context", type=int, default=os.getenv("LEB_CONTEXT") or "0")
     for name in ("quant", "hardware", "runtime"):
-        run.add_argument("--" + name, default=os.environ.get("LEB_" + name.upper(), "unknown"))
+        run.add_argument("--" + name, default=os.getenv("LEB_" + name.upper()) or "unknown")
     run.add_argument("--match", type=input_path, help="require the same protocol as this completed run")
     run.add_argument("--resume", action="store_true", help="resume an interrupted run with identical settings")
     run.add_argument("--plan", action="store_true", help="verify the intended protocol without inference")
