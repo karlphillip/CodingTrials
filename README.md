@@ -19,6 +19,8 @@ codingtrials.cmd v3 list
 
 These checks make no model requests. Start with the [four-project smoke test](docs/V3.md#try-four-projects) before full inference. A complete run uses 192 to 384 generation requests. Run folders and archives stay under `runs/v3/`.
 
+During a run, open a second terminal and use `codingtrials.cmd v3 status --watch` for progress, per-domain results, repairs, throughput, GPU readings and an estimated finish time. [Monitoring options](docs/V3.md#monitor-a-run) include a read-only JSON snapshot and an explicit run folder.
+
 ## Frozen v2 commands
 
 Commands without the `v3` prefix keep their original scoring and worker receipt. Historical v2 runs remain on their own protocol.
