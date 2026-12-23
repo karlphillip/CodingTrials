@@ -22,7 +22,7 @@ jobs:
 
   offline:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,3 +35,11 @@ jobs:
         run: python3 -B codingtrials.py doctor --require-ready
       - name: Run supplemental controls
         run: python3 -B codingtrials.py controls
+      - name: Validate v3 references and starters in the same Docker worker
+        run: python3 -B codingtrials.py v3 setup --jobs 2
+      - name: Verify the independent v3 control receipt
+        run: python3 -B codingtrials.py v3 doctor --require-ready
+      - name: Check that the v2 worker receipt remains usable
+        run: python3 -B codingtrials.py doctor --require-ready
+      - name: Plan a full v3 run without a server or model
+        run: python3 -B codingtrials.py v3 run ci --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan

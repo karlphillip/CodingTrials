@@ -44,8 +44,9 @@ def input_path(raw):
 
 
 def parser():
-    app = argparse.ArgumentParser(description="CodingTrials · Local Engineering Benchmark 2.0")
+    app = argparse.ArgumentParser(description="CodingTrials · v2 by default, v3 for the 64-project suite")
     sub = app.add_subparsers(dest="action", required=True)
+    sub.add_parser("v3", help="CodingTrials v3 (see v3 --help)")
     doctor = sub.add_parser("doctor", help="inspect the local environment without inference")
     doctor.add_argument("--require-ready", action="store_true", help="fail without verified controls")
     sub.add_parser("test", help="run unit and integration tests with fixtures")
@@ -99,11 +100,13 @@ def main(argv=None):
         if sys.version_info < (3, 11) or platform.system() != "Linux":
             raise RuntimeError("Use Linux with Python 3.11+ for the v2 controller.")
         os.chdir(ROOT)
-        args = parser().parse_args(raw)
         from bench.grader import InfrastructureError
         from tools import operations
         try:
-            return operations.dispatch(args)
+            if raw[:1] == ["v3"]:
+                from v3 import cli as v3_cli
+                return v3_cli.main(raw[1:], input_path)
+            return operations.dispatch(parser().parse_args(raw))
         except InfrastructureError as e:
             raise RuntimeError(str(e)) from e
     except (OSError, ValueError, TypeError, KeyError, RuntimeError, subprocess.SubprocessError) as e:
