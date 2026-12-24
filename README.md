@@ -2,6 +2,27 @@
 
 Measure how often a local coding model can fix a defect without breaking existing behavior. CodingTrials tests Python, C++20, computer vision and 3D graphics. One command runs a fixed suite against a local OpenAI-compatible chat endpoint and produces an offline HTML report with per-task evidence.
 
+## CodingTrials v3
+
+[Run v3](docs/V3.md) · [64 projects](docs/V3-PROJECTS.md) · [Strata prompts](docs/V3-STRATA.md)
+
+V3 evaluates 16 projects per domain across three trials. Each solve requires all 28 cases, including 10 stress cases. The report separates initial accuracy, accepted repairs, repeated success, withheld failures and request cost. Model runs use the existing Docker image with their own v3 control receipt.
+
+With the worker installed, run the following from the repository root in Windows Command Prompt. In PowerShell prefix the launcher with `.\`. On Linux substitute `python3 -B codingtrials.py` for `codingtrials.cmd`.
+
+```bat
+codingtrials.cmd test
+codingtrials.cmd v3 setup
+codingtrials.cmd v3 doctor --require-ready
+codingtrials.cmd v3 list
+```
+
+These checks make no model requests. Start with the [four-project smoke test](docs/V3.md#try-four-projects) before full inference. A complete run uses 192 to 384 generation requests. Run folders and archives stay under `runs/v3/`.
+
+## Frozen v2 commands
+
+Commands without the `v3` prefix keep their original scoring and worker receipt. Historical v2 runs remain on their own protocol.
+
 **Start here** · [Strata prompts](docs/STRATA.md) · [16 project descriptions](PROJECTS.md) · [Scoring and compatibility](docs/PROTOCOL.md)
 
 | Track | Tasks | Cases | Withheld from feedback | Example |
