@@ -66,9 +66,19 @@ the match target. Stop on any mismatch. Compare both verified runs with
 the original first. Report the two scores and differences in percentage points.
 ```
 
+### View existing results
+
+```text
+Follow docs/V4-PROMPTS.md. Build an offline dashboard and JSON export
+from my completed CodingTrials runs. Use only verified, compatible runs.
+Tell me where to open it. No model requests or test replays.
+```
+
+Give the agent the run labels or folders to select specific results. One run is enough.
+
 ## Instructions for the agent
 
-Follow only the requested operation. Use the runnable v4 preview with its 64 v3 projects. The proposed profiles are planning data. A smoke run ends after its own report. For progress, resume or evidence verification, go directly to [progress and results](#progress-and-results).
+Follow only the requested operation. Use the runnable v4 preview with its 64 v3 projects. The proposed profiles are planning data. A smoke run ends after its own report. For progress, resume, dashboard export or evidence verification, go directly to [progress and results](#progress-and-results).
 
 ### 1. Find the checkout and launchers
 
@@ -113,6 +123,8 @@ A tool timeout or quiet chat can leave a controller running. Check the actual pr
 
 ### Progress and results
 
+- **Existing dashboard or comparison.** Use the [offline exporter](DASHBOARD.md#visualize-existing-runs) with the v4 launcher. Skip worker setup, model discovery and inference. For explicitly requested folders, preserve their order. If the selection is ambiguous, ask which run labels to use. For multiple protocols or scopes, export separately. Never mix smoke tests with scored results. Choose a fresh output name outside all run folders and give the user both paths.
+- **After a new run.** The v4 launcher creates the dashboard and JSON automatically. Provide the paths to `report.html` and `dashboard.json`, plus both comparison paths for a matched run. If a separate export fails, check whether the benchmark completed and retry only the offline export with fresh filenames.
 - **Progress.** Check the specific controller process, newest session state, last update and saved row count in `results.jsonl`. Read counts only. The target is the direct budget, including both stages in each saved row. Distinguish an active process, an interrupted checkpoint and a verified completion. If multiple runs fit, ask for the label.
 - **Resume only when requested.** Confirm the controller stopped, the folder is incomplete and its output ZIP is absent. Verify the worker and loaded model as in step 2. Reuse the original checkout, label, endpoint, model, context, metadata, GPU setting, scope and smoke flag. Read only needed metadata fields from `manifest.json`. Repeat the original run command with `--resume --plan`. Require the saved protocol ID and output path to match. Execute once with only `--plan` removed. An unsaved reply may require another request. Leave conflicting files intact.
 - **Verify.** Run `report FOLDER` on the extracted v4 run directory. For example, `report runs/v4/VisionA-vision-projects`. A successful report verifies the saved evidence. A smoke folder ends in `-smoke`. For two matched runs, also run `compare FOLDER_A FOLDER_B`. Its deltas are B minus A.

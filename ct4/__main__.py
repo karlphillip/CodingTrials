@@ -11,7 +11,7 @@ from engineering import evaluate
 from tools import operations as ops
 from v3 import protocol as pack
 
-from . import report, runner, scope
+from . import dashboard, report, runner, scope
 
 
 def parse(argv):
@@ -44,6 +44,9 @@ def parse(argv):
     compare = cmds.add_parser("compare", help="compare two completed runs with identical scope")
     compare.add_argument("left", type=input_path)
     compare.add_argument("right", type=input_path)
+    display = cmds.add_parser("dashboard", help="export verified v3 or v4 results as offline HTML and JSON")
+    display.add_argument("folders", type=input_path, nargs="+", metavar="FOLDER")
+    display.add_argument("--out", type=input_path, required=True, metavar="FILE.html")
     args = app.parse_args(argv)
     if hasattr(args, "domain"):
         if args.domain and len(args.domain) != 1:
@@ -80,6 +83,10 @@ def main(argv=None):
             report.archive(args.folder, args.out)
         elif args.action == "compare":
             ops.emit(report.compare(args.left, args.right))
+        elif args.action == "dashboard":
+            dashboard.export(args.folders, args.out)
+            print("Dashboard", args.out)
+            print("Dashboard data", args.out.with_suffix(".json"))
         return 0
     except (OSError, ValueError, TypeError, KeyError, RuntimeError, InfrastructureError,
             subprocess.SubprocessError) as exc:

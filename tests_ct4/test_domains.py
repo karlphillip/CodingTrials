@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 from bench.tasks import fingerprint
 from ct4 import __main__ as cli
-from ct4 import protocol, report, runner, scope
+from ct4 import dashboard, protocol, report, runner, scope
 from engineering import evaluate, run, transport
 from tests.test_lab import answer, mock_reply, mock_worker
 from tests.test_v3 import IMAGE, fixture_receipt
@@ -182,8 +182,10 @@ class Workflow(unittest.TestCase):
         parts = list(report.breakdown(dict(domain="vision", direct=stage, assisted=stage)))
         self.assertEqual(parts, [("Vision", "85.42% (41/48)", "85.42% (41/48)", "13/16")])
 
-    def fixture_run(self, domain, label, fail_first=False, smoke=False):
+    def fixture_run(self, domain, label, fail_first=False, smoke=False, match=None):
         extras = ["--domain", domain] + (["--smoke"] if smoke else [])
+        if match:
+            extras += ["--match", str(match)]
         items = scope.projects(domain, smoke)
         lookup = {t.prompt(): t for t in items}
         worker = mock_worker(items)
@@ -208,6 +210,8 @@ class Workflow(unittest.TestCase):
         with zipfile.ZipFile(archive) as saved:
             self.assertIsNone(saved.testzip())
             self.assertEqual(len([s for s in saved.namelist() if "/answers/" in s]), len(seen))
+            for name in ("dashboard.json", "report.html"):
+                self.assertEqual(saved.read(folder.name + "/" + name), (folder / name).read_bytes())
         return folder, stats
 
     def test_full_and_single_domain_end_to_end(self):
@@ -235,7 +239,12 @@ class Workflow(unittest.TestCase):
 
     def test_match_compare_smoke_and_tamper(self):
         left, _ = self.fixture_run("cpp", "First")
-        right, _ = self.fixture_run("cpp", "Second", fail_first=True)
+        right, _ = self.fixture_run("cpp", "Second", fail_first=True, match=left)
+        page = protocol.comparison_path(right)
+        self.assertTrue(page.exists())
+        pair_data = json.loads(page.with_suffix(".json").read_text())
+        self.assertEqual([r["label"] for r in pair_data["runs"]], ["First", "Second"])
+        self.assertEqual([r["direct"]["score"] for r in pair_data["runs"]], [100, 0])
         pair = report.compare(left, right)
         self.assertEqual(pair["domain"], "cpp")
         self.assertEqual(pair["direct"]["delta_B_minus_A_pp"], -100)
@@ -251,6 +260,95 @@ class Workflow(unittest.TestCase):
         (left / "report.md").write_text("changed")
         with self.assertRaisesRegex(ValueError, "evidence changed"):
             report.load(left)
+
+    def test_dashboard_privacy_and_integrity(self):
+        folder, _ = self.fixture_run("python", "Example", smoke=True)
+        sidecar = folder / "dashboard.json"
+        data = json.loads(sidecar.read_text())
+        self.assertEqual(data["schema"], "codingtrials.dashboard/1")
+        self.assertEqual(data["domain"], "python")
+        self.assertTrue(data["smoke"])
+        run = data["runs"][0]
+        self.assertEqual(len(run["trials"]), 1)
+        self.assertIsNone(run["peak_mib"])
+        self.assertEqual(set(data["projects"][0]), {"id","title","lang","domain","difficulty"})
+        for secret in ("127.0.0.1", '"runtime"', '"hardware"', '"prompt"', '"reference"',
+                       '"content"', '"baseline_failed"', '"source_digest"'):
+            self.assertNotIn(secret, sidecar.read_text())
+        page = (folder / "report.html").read_text()
+        self.assertEqual(json.loads(page.split('id="data">')[1].split('</script>')[0]), data)
+        run["model"] = "</script><p>unexpected</p>"
+        encoded = dashboard.render(data)
+        self.assertNotIn(run["model"], encoded)
+        self.assertEqual(json.loads(encoded.split('id="data">')[1].split('</script>')[0]), data)
+        sidecar.write_text("{}")
+        with self.assertRaisesRegex(ValueError, "evidence changed"):
+            report.load(folder)
+
+    def test_dashboard_export_compatibility_and_collision(self):
+        first, _ = self.fixture_run("vision", "One")
+        other, _ = self.fixture_run("graphics", "Other")
+        smoke, _ = self.fixture_run("vision", "Pilot", smoke=True)
+        dest = self.home / "summary.html"
+        for pair, message in (([first, first], "Duplicate"), ([first, other], "Incompatible"),
+                              ([smoke, first], "unranked")):
+            with self.assertRaisesRegex(ValueError, message):
+                dashboard.export(pair, dest)
+        self.assertFalse(dest.exists())
+        self.assertFalse(dest.with_suffix(".json").exists())
+        with self.assertRaisesRegex(ValueError, "outside"):
+            dashboard.export([first], first / "recreated.html")
+        dest.write_text("existing")
+        with self.assertRaises(FileExistsError):
+            dashboard.export([first], dest)
+        self.assertEqual(dest.read_text(), "existing")
+        self.assertFalse(dest.with_suffix(".json").exists())
+        dest.unlink()
+        self.assertEqual(cli.main(["dashboard", str(first), "--out", str(dest)]), 0)
+        self.assertEqual(json.loads(dest.with_suffix(".json").read_text()),
+                         json.loads((first/"dashboard.json").read_text()))
+        with self.assertRaises(FileExistsError):
+            dashboard.export([first], dest)
+
+    def test_previous_preview_read_only(self):
+        # Create all fixture decisions under the original protocol identity.
+        with patch.object(protocol, "VERSION", protocol.PREVIOUS), \
+             patch.object(protocol, "code_id", return_value=protocol.PREVIOUS_CODE):
+            folder, _ = self.fixture_run("vision", "Old", smoke=True)
+            m, rows, _ = report.load(folder)
+        with self.assertRaisesRegex(ValueError, "Expected"):
+            protocol.validate(m)
+        (folder / "dashboard.json").unlink()
+        sessions = report.reporting.read_sessions(folder)
+        (folder / "complete.json").write_text(json.dumps(report.stamp(folder, m, rows, sessions)))
+        dest = self.home / "old.html"
+        dashboard.export([folder], dest)
+        self.assertFalse((folder / "dashboard.json").exists())
+        self.assertEqual(json.loads(dest.with_suffix(".json").read_text())["version"], protocol.PREVIOUS)
+        m["protocol"]["code"] = "0"*64
+        m["protocol_id"] = fingerprint(m["protocol"])
+        with self.assertRaises(ValueError):
+            protocol.validate(m, reading=True)
+
+    def test_v3_dashboard_no_replay(self):
+        from v3 import cli as original, runner as engine
+        args = original.parser(Path).parse_args(["run", "Legacy", *self.params, "--smoke"])
+        with patch.object(pack, "RUNS", self.home / "legacy"):
+            manifest, tasks, folder, _ = pack.plan(args)
+        worker = mock_worker(tasks)
+        replies = {t.prompt(): mock_reply(answer(t)) for t in tasks}
+        with patch.object(transport, "sample", side_effect=lambda m, msgs: replies[msgs[0]["content"]]), \
+             patch.object(evaluate, "docker", side_effect=lambda packet, image: worker(packet)):
+            engine.execute(manifest, folder, tasks)
+        receipt = (folder / "complete.json").read_bytes()
+        dest = self.home / "legacy.html"
+        with patch.object(evaluate, "docker", side_effect=AssertionError("replay")):
+            dashboard.export([folder], dest)
+        data = json.loads(dest.with_suffix(".json").read_text())
+        self.assertEqual(data["version"], pack.VERSION)
+        self.assertEqual(data["runs"][0]["direct"]["solved"], 4)
+        self.assertEqual((folder / "complete.json").read_bytes(), receipt)
+        self.assertFalse((folder / "dashboard.json").exists())
 
     def test_resume_reuses_answer_and_refuses_domain_change(self):
         args = self.args("Resume", "--domain", "py", "--smoke")

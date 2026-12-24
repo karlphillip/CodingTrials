@@ -14,7 +14,10 @@ from v3.catalog import ROOT, suite
 
 from . import scope
 
-VERSION = "4.0.0-preview.1"
+VERSION = "4.0.0-preview.2"
+# The first preview shipped a static table. Accept it only for reading sealed evidence.
+PREVIOUS = "4.0.0-preview.1"
+PREVIOUS_CODE = "8956e310197d559b1ff8996875bad5da2af3d21eb1d5888645855650e549396f"
 RUNS = ROOT / "runs" / "v4"
 
 
@@ -41,16 +44,19 @@ def settings(items, domain, smoke):
                 grading="all-cases-all-builds", schedule=schedule(items, smoke))
 
 
-def validate(manifest):
+def validate(manifest, *, reading=False):
     p = manifest["protocol"]
     need(manifest["protocol_id"] == fingerprint(p), "Changed protocol")
-    need(p.get("version") == VERSION, "Expected a v4 preview run")
+    previous = reading and p.get("version") == PREVIOUS
+    need(p.get("version") == VERSION or previous, "Expected a v4 preview run")
     need(type(p["smoke"]) is bool and type(p["windows"]) is bool
          and type(p["context"]) is int and p["context"] > 0
          and re.fullmatch(r"sha256:[a-f0-9]{64}", p["image"])
          and re.fullmatch(r"auto|off|[0-9]+", p["gpu_sampling"]), "Invalid run settings")
     items = scope.projects(p["domain"], p["smoke"])
     expected = settings(items, p["domain"], p["smoke"])
+    if previous:
+        expected.update(version=PREVIOUS, code=PREVIOUS_CODE)
     need(all(p[key] == v for key, v in expected.items()), "Wrong protocol, schedule or source")
     need(len(p["tasks"]) == len(items), "Wrong project count for domain")
     for project, saved in zip(items, p["tasks"]):
@@ -65,6 +71,10 @@ def compatible(a, b):
     need(not left["smoke"] and not right["smoke"], "Smoke runs are unranked")
     need(left["domain"] == right["domain"], "Different domains. Match the same scope.")
     need(a["protocol_id"] == b["protocol_id"], "Different protocols. Check the plan settings.")
+
+
+def comparison_path(folder):
+    return folder.with_name(folder.name + "-comparison.html")
 
 
 def plan(args):
@@ -91,6 +101,10 @@ def plan(args):
     folder = RUNS / f"{args.label}-{args.domain}-{kind}"
     archive = Path(str(folder) + ".zip")
     need(not archive.exists() and not folder.is_symlink(), "Run output is already in use")
+    if args.match:
+        page = comparison_path(folder)
+        need(all(not f.exists() and not f.is_symlink() for f in (page, page.with_suffix(".json"))),
+             "Comparison output is already in use")
     if args.resume:
         need(folder.is_dir() and not (folder / "complete.json").exists(),
              "Resume only an incomplete run of the same domain")
