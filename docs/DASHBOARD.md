@@ -29,7 +29,9 @@ Choose a new HTML filename in an existing directory outside the inputs. The comm
 
 Multi-run dashboards require distinct completed runs with identical protocol IDs. Each unranked smoke run can be viewed individually. Separate domains, different settings bound by the protocol and different benchmark versions belong in separate dashboards.
 
-This release writes **4.0.0-preview.2** results. The exporter can also read verified v3 and 4.0.0-preview.1 folders. Original archives keep their historical reports. For an interrupted preview.1 run, use the [original checkout](https://github.com/karlphillip/CodingTrials/commit/c1f7b029d63c101ed8e343f870bcdb17814a8224163a9ee6952edef7105604ab) to finish it. Existing v2 evidence uses its original launcher.
+This release writes **4.0.0-preview.3** results. The exporter also reads verified v3, preview.1 and preview.2 folders. Original archives keep their historical reports. Finish interrupted earlier runs on their original revisions ([preview.1](https://github.com/karlphillip/CodingTrials/commit/c1f7b029d63c101ed8e343f870bcdb17814a8224163a9ee6952edef7105604ab) or [preview.2](https://github.com/karlphillip/CodingTrials/commit/5ef59cd750477573cfc5d89bc54dd4cfb203d4d4a498211205b0810bf9ff4ae0)). Existing v2 evidence uses its original launcher.
+
+[Challenge](CHALLENGE.md) dashboards include `pack: challenge-1` in JSON. A full Challenge run covers C++ and Graphics. It cannot be combined with a default run or a different repeat count. The offline `calibrate` command analyzes compatible runs without changing any score.
 
 ## JSON files
 

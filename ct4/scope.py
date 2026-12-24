@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from tools.operations import need
 from v3.catalog import suite
 
+from . import challenge
+
 
 @dataclass(frozen=True)
 class Domain:
@@ -45,14 +47,22 @@ def choose(domain, available):
     return (domain,)
 
 
-def projects(domain, smoke=False):
-    titles = {DOMAINS[key].title for key in choose(domain, CORE)}
-    items = [t for t in suite(smoke) if t.domain in titles]
+RUNNABLE = ("preview", "challenge")
+
+
+def projects(domain, smoke=False, profile="preview"):
+    need(profile in RUNNABLE, "This profile is a design inventory only")
+    available = challenge.DOMAINS if profile == "challenge" else CORE
+    titles = {DOMAINS[key].title for key in choose(domain, available)}
+    catalog = challenge.suite if profile == "challenge" else suite
+    items = [t for t in catalog(smoke) if t.domain in titles]
     need({t.domain for t in items} == titles, "Missing requested domain")
     return items
 
 
-def title(domain):
+def title(domain, profile="preview"):
+    if domain == "all" and profile == "challenge":
+        return "C++ and Graphics"
     return "All domains" if domain == "all" else DOMAINS[domain].title + " only"
 
 
@@ -62,12 +72,14 @@ STANDARD = (1, 3, 6, 8, 9, 11, 14, 16, 17, 19, 22, 24, 25, 27, 30, 32)
 PROFILES = {"pilot": 1, "quick": 1, "standard": 3, "research": 3}
 
 
-def inventory(domain, profile, smoke=False):
+def inventory(domain, profile, smoke=False, confirmation=False):
     """Provide an offline preview even on a machine without a worker or server."""
-    if profile == "preview":
-        rows = [dict(id=t.id, domain=t.domain, language=t.lang, title=t.title)
-                for t in projects(domain, smoke)]
-        repeats = 1 if smoke else 3
+    need(not confirmation or (profile == "challenge" and not smoke),
+         "Confirmation requires a non-smoke Challenge run")
+    if profile in RUNNABLE:
+        rows = [dict(id=t.id, domain=t.domain, language=t.lang, title=t.title,
+                     difficulty=t.difficulty) for t in projects(domain, smoke, profile)]
+        repeats = 1 if smoke else 5 if confirmation else 3
     else:
         need(not smoke, "--smoke requires the runnable preview pack")
         repeats = PROFILES[profile]
@@ -81,5 +93,5 @@ def inventory(domain, profile, smoke=False):
                 numbers = {"quick": QUICK, "standard": STANDARD}.get(profile, range(1, item.slots + 1))
                 ids = [f"{item.code}-{i:03}" for i in numbers]
             rows.extend(dict(id=task_id, domain=item.title) for task_id in ids)
-    return dict(domain=domain, profile=profile, runnable=profile == "preview", smoke=smoke,
+    return dict(domain=domain, profile=profile, runnable=profile in RUNNABLE, smoke=smoke,
                 projects=len(rows), repeats=repeats, trials=len(rows) * repeats, tasks=rows)

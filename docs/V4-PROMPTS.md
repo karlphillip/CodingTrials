@@ -6,6 +6,8 @@ Load one model and enable its local API. If the agent cannot see the endpoint, t
 
 ## Pick a prompt
 
+For the optional eight-project engineering track use the [Challenge prompts and instructions](CHALLENGE.md). The following examples use the default preview.
+
 ### First run
 
 ```text
@@ -78,7 +80,7 @@ Give the agent the run labels or folders to select specific results. One run is 
 
 ## Instructions for the agent
 
-Follow only the requested operation. Use the runnable v4 preview with its 64 v3 projects. The proposed profiles are planning data. A smoke run ends after its own report. For progress, resume, dashboard export or evidence verification, go directly to [progress and results](#progress-and-results).
+Follow only the requested operation. Use the 64-project preview by default. For an explicit Challenge request, follow [CHALLENGE.md](CHALLENGE.md) for its worker checks, selection and budgets. A smoke run ends after its own report. For progress, resume, dashboard export or evidence verification, go directly to [progress and results](#progress-and-results).
 
 ### 1. Find the checkout and launchers
 

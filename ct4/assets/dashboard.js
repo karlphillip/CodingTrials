@@ -68,7 +68,7 @@ function plotDomains(runs) {
   $("domain-title").textContent = focused ? "Scores by difficulty" : "Domain scores";
   if (focused) {
     groups.length = 0;
-    for (const level of ["Intermediate", "Advanced", "Expert"]) {
+    for (const level of ["Intermediate", "Advanced", "Expert", "Challenge"]) {
       const tasks = data.projects.filter(p => p.difficulty === level);
       if (!tasks.length) continue;
       const byLevel = series.map((_, i) => {
@@ -257,15 +257,16 @@ $("export").onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 5000);
 };
-$("version").textContent = data.version.startsWith("4.") ? "v4 preview" : "v3";
+const challenge = data.pack === "challenge-1";
+$("version").textContent = challenge ? "v4 Challenge" : data.version.startsWith("4.") ? "v4 preview" : "v3";
 $("heading").textContent = multi ? "Model comparison" : data.smoke ? "Smoke test" : "Benchmark results";
-const scope = data.domain === "all" ? "All domains" : data.domains[0] + " only";
+const scope = data.domain === "all" ? (challenge ? "C++ and Graphics" : "All domains") : data.domains[0] + " only";
 const count = data.projects.length;
 if (count === 1) {
   document.querySelector(".charts").classList.add("tiny");
   document.querySelector(".filters").hidden = document.querySelector(".pages").hidden = true;
 }
-$("subtitle").textContent = (data.smoke ? "Unranked · " : "") +
+$("subtitle").textContent = (data.smoke ? "Unranked · " : data.repeats === 5 ? "Confirmation · " : "") +
   `${scope}  ·  ${count} project${count === 1 ? "" : "s"} × ${data.repeats} trial${data.repeats === 1 ? "" : "s"}  ·  ${num(data.context)} context`;
 for (const d of data.domains) $("domain").add(new Option(d, d));
 if (data.domains.length === 1) $("domain").hidden = true;

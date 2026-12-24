@@ -11,7 +11,7 @@ from tools.operations import need
 from v3 import results as evidence
 from v3.catalog import CORE, TOTAL
 
-from . import dashboard, protocol, scope
+from . import challenge, dashboard, protocol, scope
 
 STAGES = ("direct", "assisted")
 
@@ -78,9 +78,13 @@ def summary(m, rows, sessions):
 
 
 def title(m, stats):
-    domain = scope.title(stats["domain"])
+    hard = stats["pack"] == challenge.PACK
+    domain = scope.title(stats["domain"], "challenge" if hard else "preview")
+    name = "Challenge" if hard else "preview"
     mode = " · unranked smoke" if stats["smoke"] else ""
-    return f"CodingTrials v4 preview · {domain}{mode} · {m['label']}"
+    if m["protocol"]["repeats"] == 5:
+        mode = " · confirmation"
+    return f"CodingTrials v4 {name} · {domain}{mode} · {m['label']}"
 
 
 def breakdown(stats):
@@ -99,7 +103,7 @@ HEADERS = ("Domain", "First attempt", "After policy", "All repeats after policy"
 
 
 def lines(m, stats):
-    result = ["# " + title(m, stats), "", f"V3 projects · protocol {m['protocol_id']}", "",
+    result = ["# " + title(m, stats), "", f"{stats['pack']} · protocol {m['protocol_id']}", "",
               "| " + " | ".join(HEADERS) + " |", "|---|---:|---:|---:|"]
     result.extend("| " + " | ".join(row) + " |" for row in breakdown(stats))
     result.extend(["", f"{stats['requests']} requests, {stats['repairs']} repairs, "
@@ -110,7 +114,7 @@ def lines(m, stats):
 
 def artifacts(m, rows, sessions):
     names = evidence.artifacts(m, rows, sessions)
-    if m["protocol"]["version"] == protocol.VERSION:
+    if m["protocol"]["version"] in (protocol.VERSION, protocol.PRIOR_DASHBOARD):
         names.append("dashboard.json")
     return names
 
@@ -153,7 +157,7 @@ def load(folder):
          "Completed evidence changed")
     stats = summary(m, rows, sessions)
     need(evidence.read(folder / "scores.json") == stats, "Scores do not reproduce")
-    if m["protocol"]["version"] == protocol.VERSION:
+    if m["protocol"]["version"] in (protocol.VERSION, protocol.PRIOR_DASHBOARD):
         need(evidence.read(folder / "dashboard.json") == dashboard.build([(m, rows, stats)]),
              "Dashboard data does not reproduce")
     return m, rows, stats

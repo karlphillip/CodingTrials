@@ -34,6 +34,7 @@ public class DomainControllerFixture {
     Test-DomainArguments 'run Focus-A --domain vision --plan' 'run|Focus-A|--domain|vision|--plan'
     Test-DomainArguments 'list --domain C++' 'list|--domain|C++'
     Test-DomainArguments 'list --domain "3D graphics"' 'list|--domain|3D graphics'
+    Test-DomainArguments 'run Pilot --profile challenge --domain cpp --smoke --plan' 'run|Pilot|--profile|challenge|--domain|cpp|--smoke|--plan'
 } finally {
     Remove-Item -LiteralPath $work.FullName -Recurse -Force
 }

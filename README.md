@@ -37,7 +37,19 @@ Replace Vision with Python, C++ or Graphics for another domain. One domain takes
 .\ct4.cmd list
 ```
 
-On Linux use `python3 -B -m ct4`. Both examples work offline. The new v4 design profiles are available for inspection only.
+On Linux use `python3 -B -m ct4`. Both examples work offline.
+
+### Try the Challenge track
+
+[Eight additional C++ and graphics projects](docs/CHALLENGE.md) test problems such as callback lifetime across threads, package relocation, mesh topology and camera precision. This is an opt-in pilot. Its difficulty has yet to be measured on frontier models. The default 64-project preview keeps its Intermediate, Advanced and Expert levels.
+
+```text
+Follow docs/CHALLENGE.md. Prepare the Challenge controls using my existing
+worker, plan the two-project smoke test with my loaded model and show me
+the plan. Stop before inference. Keep existing results and settings intact.
+```
+
+Use `list --profile challenge` to see the eight projects offline. A regular Challenge run takes 24 trials, or 12 for either domain. It produces its own scores, dashboard and JSON. The Pilot, Quick, Standard and Research design inventories remain for inspection only.
 
 ### View your results
 

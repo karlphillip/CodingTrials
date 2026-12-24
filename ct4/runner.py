@@ -96,7 +96,8 @@ def benchmark(args):
     need(len(models) == 1, "The exact model must be advertised once")
     reported = models[0].get("context_length")
     need(reported is None or int(reported) == p["context"], "Server context differs from --context")
-    print(f"CodingTrials v4 preview · {scope.title(p['domain'])} · {len(p['tasks'])} v3 projects")
+    print(f"CodingTrials v4 · {p['pack']} · {scope.title(p['domain'], args.profile)} · "
+          f"{len(p['tasks'])} projects")
     stats = execute(m, folder, args.resume)
     print(report.lines(m, stats))
     report.archive(folder, archive)
