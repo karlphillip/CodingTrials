@@ -1,6 +1,6 @@
 # Using Strata with CodingTrials
 
-For the 64-project suite, use the [v3 prompts](V3-STRATA.md). This page covers the frozen v2 tracks.
+For single-domain runs or the full v4 preview, use the [operator guide](V4-PROMPTS.md). For the original 64-project suite, use the [v3 prompts](V3-STRATA.md). This page covers the frozen v2 tracks.
 
 Strata can operate the launcher. The model being measured gets a separate fresh chat for each task. Keep previous answers, classroom examples and repository access out of those chats. Use one prompt at a time.
 

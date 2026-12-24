@@ -4,6 +4,7 @@ import csv
 import io
 import json
 import os
+import re
 import tempfile
 import unittest
 import zipfile
@@ -84,6 +85,44 @@ class Workflow(unittest.TestCase):
 
     def args(self, label, *extra):
         return cli.parse(["run", label, *self.params, *extra])
+
+    def test_operator_guide_plans_and_first_smoke(self):
+        guide = Path(__file__).resolve().parents[1] / "docs" / "V4-PROMPTS.md"
+        plans = re.findall(r"\| `(run [^`\n]+ --plan)` \| (\d+) × (\d+) \| (\d+)–(\d+) \|",
+                           guide.read_text(encoding="utf-8"))
+        self.assertEqual(len(plans), 4)
+        os.environ.update(LEB_BASE_URL="http://127.0.0.1:8080/v1", LEB_MODEL="fixture",
+                          LEB_CONTEXT="131072")
+        planned = {}
+        for command, projects, repeats, low, high in plans:
+            argv = command.split()
+            with redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(cli.main(argv), 0)
+            data = json.loads(output.getvalue())
+            self.assertEqual((data["projects"], data["trials"]), (int(projects), int(repeats)))
+            self.assertEqual(data["direct_budget"], int(low))
+            self.assertEqual(data["direct_budget"] + data["repair_budget"], int(high))
+            self.assertEqual(data["requests_sent"], 0)
+            planned[data["domain"], data["smoke"]] = (argv, data)
+        self.assertEqual(set(planned), {(d, s) for d in ("all", "vision") for s in (True, False)})
+        self.discover.assert_not_called()
+        self.assertFalse(protocol.RUNS.exists())
+
+        # Follow the documented first run. Remove only the final --plan.
+        argv, data = planned["all", True]
+        items = scope.projects("all", True)
+        replies = {t.prompt(): mock_reply(answer(t)) for t in items}
+        worker = mock_worker(items)
+        with patch.object(transport, "sample", side_effect=lambda m, msgs: replies[msgs[0]["content"]]) as calls, \
+             patch.object(evaluate, "docker", side_effect=lambda packet, image: worker(packet)), \
+             patch("v3.runner.shutil.which", return_value=None):
+            self.assertEqual(cli.main(argv[:-1]), 0)
+        self.assertEqual(calls.call_count, 4)
+        self.assertEqual(cli.main(["report", data["output"]]), 0)
+        folder = Path(data["output"])
+        self.assertEqual(report.load(folder)[0]["protocol_id"], data["protocol"])
+        self.assertTrue((folder / "report.html").is_file())
+        self.assertTrue(folder.with_suffix(".zip").is_file())
 
     def test_default_and_scoped_plans(self):
         full, folder, _ = protocol.plan(self.args("A"))

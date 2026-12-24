@@ -1,13 +1,15 @@
 # Strata prompts for CodingTrials v3
 
+These prompts reproduce the v3 protocol. For single-domain runs and the v4 preview, [use the new operator guide](V4-PROMPTS.md).
+
 Use these in order, one stage at a time. The launcher handles platform selection. Keep the benchmark model separate from the operator session. Each scored prompt goes through the local chat API with no workspace tools.
 
 ## 1. Check the laptop without inference
 
 ```text
 Work in my existing CodingTrials checkout. Record its branch and status.
-If there are local changes, stop and show me. Fetch origin and switch to
-feature/codingtrials-v3, fast-forward only. Report the full commit ID.
+Use the v3 commands on main or the pinned revision for the run being
+reproduced. Preserve local changes and report the full commit ID.
 
 Use the repository launcher, letting it pick the platform and transport.
 Run test, v3 list, v3 setup --jobs 2, then v3 doctor --require-ready.

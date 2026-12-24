@@ -2,6 +2,32 @@
 
 Measure how often a local coding model can fix a defect without breaking existing behavior. CodingTrials tests Python, C++20, computer vision and 3D graphics. One command runs a fixed suite against a local OpenAI-compatible chat endpoint and produces an offline HTML report with per-task evidence.
 
+## Start with a prompt
+
+Load a model in your local server, then paste this into Strata or another coding agent with terminal access on **the same machine**. The agent can handle the commands. You need [Docker and the controller prerequisites](#check-the-laptop). First use may download and build the worker.
+
+```text
+Use my CodingTrials checkout if it has docs/V4-PROMPTS.md. Otherwise
+clone https://github.com/karlphillip/CodingTrials.git into a fresh folder.
+Follow docs/V4-PROMPTS.md. Prepare the worker if needed and run one v4
+preview smoke test across all four domains with my loaded local model.
+Verify the report, give me its path and stop there.
+```
+
+This short, unranked check uses 4–8 generation requests. For a scored run, pick **one** of these prompts in the checkout.
+
+```text
+Follow docs/V4-PROMPTS.md and run one scored v4 preview benchmark for
+Vision only using the loaded local model. Verify and summarize the result.
+```
+
+```text
+Follow docs/V4-PROMPTS.md and run one scored v4 preview benchmark across
+all four domains using the loaded local model. Verify and summarize the result.
+```
+
+Replace Vision with Python, C++ or Graphics for another domain. One domain takes 48 trials. All four take 192 trials and may run for hours. [More prompts and operator instructions](docs/V4-PROMPTS.md) cover planning without generation, monitoring, resuming and comparing models.
+
 ## CodingTrials v4 preview
 
 [Run a single domain or the entire pack](docs/V4.md). The preview uses the 64 runnable v3 projects with a separate controller and results directory. Choose `python`, `cpp`, `vision` or `graphics`. Omitting `--domain` runs all four.
