@@ -38,6 +38,12 @@ def parser(input_path):
     run.add_argument("--smoke", action="store_true")
     run.add_argument("--resume", action="store_true")
     run.add_argument("--gpu", default="auto", help="auto (device 0), off, or a device index")
+    status = cmds.add_parser("status", help="show saved progress without contacting a model or worker")
+    status.add_argument("folder", nargs="?", type=input_path, help="run folder (default: active or latest)")
+    status.add_argument("--watch", action="store_true", help="refresh until completion or interruption")
+    status.add_argument("--interval", type=int, default=10, metavar="SECONDS", help="refresh period (default: 10)")
+    status.add_argument("--json", action="store_true", help="one JSON object per snapshot")
+    status.add_argument("--no-gpu", action="store_true", help="show only GPU samples saved by the runner")
     cmds.add_parser("report", help="verify saved evidence offline").add_argument("folder", type=input_path)
     pack = cmds.add_parser("pack", help="archive a verified folder")
     pack.add_argument("folder", type=input_path)
@@ -51,7 +57,7 @@ def parser(input_path):
 
 def doctor(strict):
     route = ops.route(os.getenv("LEB_TRANSPORT") or "auto")
-    state = dict(version=protocol.VERSION, code=protocol.code_id(), transport=route,
+    state = dict(version=protocol.VERSION, code=protocol.code_id(), source=protocol.source_id(), transport=route,
                  worker=evaluate.IMAGE, verified_controls=0, issues=[])
     if route == "windows" and not shutil.which("node.exe"):
         state["issues"].append("Windows model transport needs node.exe.")
@@ -86,6 +92,9 @@ def main(argv, input_path):
     elif action == "run":
         need(re.fullmatch("auto|off|[0-9]+", args.gpu), "Use --gpu auto, off or a device index.")
         runner.benchmark(args)
+    elif action == "status":
+        from tools import v3_status
+        return v3_status.main(args)
     elif action == "report":
         m, _, stats = results.load(args.folder)
         print(results.lines(m, stats))

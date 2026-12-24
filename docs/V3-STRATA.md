@@ -42,6 +42,8 @@ Stop before full inference. Leave the repository and server settings alone.
 
 ## 3. First full baseline
 
+In a second terminal run `codingtrials.cmd v3 status --watch` to [monitor progress](V3.md#monitor-a-run) without asking the model for updates. On PowerShell use `.\codingtrials.cmd`. Linux users can run `python3 -B codingtrials.py v3 status --watch`.
+
 ```text
 Verify that the last full v3 plan still matches the approved model, context,
 metadata and protocol. Use that exact command, removing only --plan.
