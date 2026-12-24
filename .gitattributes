@@ -1,0 +1,5 @@
+# The LEB manifest hashes source bytes, including newlines.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.zip binary

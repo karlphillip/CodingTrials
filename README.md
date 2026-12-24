@@ -1,2 +1,84 @@
 # CodingTrials
-An open-source framework for benchmarking AI coding models through software engineering challenges in Python, C++, computer vision and 3D graphics, with rigorous correctness, robustness and performance evaluation.
+
+Measure how often a local coding model can fix a defect without breaking existing behavior. CodingTrials tests Python, C++20, computer vision and 3D graphics. One command runs a fixed suite against a local OpenAI-compatible chat endpoint and produces an offline HTML report with per-task evidence.
+
+**Start here** · [Strata prompts](docs/STRATA.md) · [16 project descriptions](PROJECTS.md) · [Scoring and compatibility](docs/PROTOCOL.md)
+
+| Track | Tasks | Cases | Withheld from feedback | Example |
+|---|---:|---:|---:|---|
+| `projects` (default) | 16 | 384 | 320 | Fix pitched depth registration or a scene graph transform |
+| `functions` | 24 | 878 | 768 | Implement a stream parser or perspective-correct interpolation |
+
+Both tracks give each domain 25% of the score. Compare models on the same track. A single project changes the overall score by 6.25 points.
+
+## Check the laptop
+
+From the repository root in **Windows Command Prompt**, run
+
+```bat
+codingtrials.cmd doctor
+codingtrials.cmd test
+codingtrials.cmd list --track projects
+```
+
+On **Linux**, use `python3 codingtrials.py` in place of `codingtrials.cmd`. In PowerShell, use `.\codingtrials.cmd`. The launcher selects the controller and local connection. The same task prompts and grader run in both workflows.
+
+- The controller needs Linux, Python 3.11+ and a C++20 compiler named `g++` with sanitizer support. On Windows the launcher uses the default WSL distribution. Set `CODINGTRIALS_DISTRO` to choose another. Windows Python is optional.
+- Model grading needs Docker with Linux containers. The worker supplies CMake, Ninja, OpenCV, NumPy and the language toolchains. Host tests use Python's standard library and trusted fixtures. Linux Node.js enables the optional loopback integration test.
+- For a model served on Windows, install Node.js on Windows and make `node.exe` available to the controller. It connects directly to Windows loopback. No proxy, firewall changes or port forwarding are needed.
+
+### Prepare the worker once
+
+For a fresh installation use `codingtrials.cmd setup`. It runs the tests, builds the worker if missing and checks 40 known-good and known-broken pairs. The first build needs access to Debian packages and the base image. No model is contacted.
+
+**Already ran Local Engineering Benchmark 2.0?** Keep the original Docker image. Instead of a fresh setup, point the launcher at the original control receipt. Replace the example path with its actual location.
+
+```bat
+codingtrials.cmd setup --reuse "/home/example/old-checkout/checks/worker.json"
+codingtrials.cmd doctor --require-ready
+codingtrials.cmd controls
+```
+
+The import checks the receipt against the installed worker, source, seed and all tasks. It refuses to rebuild a missing image or overwrite a different receipt. `controls` exercises the additional unscored tests. For an existing run, `report` can verify its results without Docker.
+
+## Benchmark two models
+
+Set the **current** server port. The port below is an example. Use the exact IDs returned by `models` and the actual context size configured on the server. Select each model in the server before benchmarking it.
+
+```bat
+set "LEB_BASE_URL=http://127.0.0.1:8080/v1"
+codingtrials.cmd models
+codingtrials.cmd run A --model MODEL_A --context 32768 --plan
+codingtrials.cmd run A --model MODEL_A --context 32768
+```
+
+`--plan` checks the worker and settings without calling the endpoint or writing a run. Removing it starts inference. Pass `--quant`, `--hardware` and `--runtime` to record the configuration. An optional API key belongs in `LEB_API_KEY` in the process environment.
+
+If you already have a compatible baseline, skip the first run. Use the original **extracted run directory** in place of `runs/A-projects`. For the second model, check its current port and ID again.
+
+```bat
+codingtrials.cmd run B --model MODEL_B --context 32768 --match runs/A-projects --plan
+codingtrials.cmd run B --model MODEL_B --context 32768 --match runs/A-projects
+codingtrials.cmd compare runs/A-projects runs/B-projects --html runs/paired.html
+```
+
+A mismatch stops the run before model discovery. Use `--track functions` for the separate function suite. Add `--resume` to the same command after an interruption. Completed runs and existing archives are protected from replacement.
+
+## Inspect the evidence
+
+```bat
+codingtrials.cmd prompt cv14
+codingtrials.cmd report runs/A-projects
+codingtrials.cmd coverage runs/A-projects
+codingtrials.cmd vision runs/A-projects
+```
+
+Each completed run has a local `report.html`, a CSV, JSON evidence, responses, decisions and a ZIP. The diagnostics validate saved project data. Only an explicit [offline replay](docs/PROTOCOL.md#extra-coverage) executes the saved submissions again.
+
+Keep `runs/`, `checks/`, reports and ZIPs private. They may contain raw source, model responses and local configuration. Candidate code runs in a restricted container. Use a disposable machine if submissions are untrusted. The public repository includes reference solutions and case generators. Give the tested model only the prompts sent by the harness.
+
+## Development
+
+The v2 evaluator remains byte-compatible with Local Engineering Benchmark 2.0. Launch and reporting tools live outside the frozen scoring code. See [the development workflow](docs/PROTOCOL.md#changing-the-framework) before changing checksums or tasks.
+
+[Apache License 2.0](LICENSE)

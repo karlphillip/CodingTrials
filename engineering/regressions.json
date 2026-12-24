@@ -1,0 +1,352 @@
+[
+  {
+    "id": "py02",
+    "case": "restart_on_marker",
+    "arguments": [
+      [
+        126,
+        2,
+        7,
+        126,
+        1,
+        9
+      ]
+    ],
+    "expected": [
+      1,
+      9
+    ],
+    "check": "Discard an unfinished frame and keep scanning."
+  },
+  {
+    "id": "py02",
+    "case": "ignore_noise",
+    "arguments": [
+      [
+        126,
+        1,
+        4,
+        0,
+        126,
+        1,
+        5
+      ]
+    ],
+    "expected": [
+      1,
+      4,
+      1,
+      5
+    ],
+    "check": "The noise byte is not a new frame marker."
+  },
+  {
+    "id": "py02",
+    "case": "adjacent",
+    "arguments": [
+      [
+        126,
+        1,
+        4,
+        126,
+        1,
+        5
+      ]
+    ],
+    "expected": [
+      1,
+      4,
+      1,
+      5
+    ],
+    "check": "A positive control. Two adjacent frames need no resynchronization."
+  },
+  {
+    "id": "py02",
+    "case": "escaped_marker",
+    "arguments": [
+      [
+        126,
+        2,
+        125,
+        126,
+        125,
+        125,
+        126,
+        0
+      ]
+    ],
+    "expected": [
+      2,
+      94,
+      93,
+      0
+    ],
+    "check": "Decode escaped marker and escape bytes literally."
+  },
+  {
+    "id": "py02",
+    "case": "trailing_escape",
+    "arguments": [
+      [
+        126,
+        0,
+        126,
+        1,
+        125
+      ]
+    ],
+    "expected": [
+      0
+    ],
+    "check": "Preserve completed frames at EOF."
+  },
+  {
+    "id": "py02",
+    "case": "outside_escape",
+    "arguments": [
+      [
+        125,
+        126,
+        1,
+        7
+      ]
+    ],
+    "expected": [
+      1,
+      7
+    ],
+    "check": "A stray escape outside a frame has no effect."
+  },
+  {
+    "id": "cg05",
+    "case": "no_queries",
+    "arguments": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        2.0,
+        1.0,
+        0.0,
+        4.0,
+        0.0,
+        1.0
+      ],
+      []
+    ],
+    "expected": [],
+    "check": "An empty weight batch produces no UVs."
+  },
+  {
+    "id": "cg05",
+    "case": "two_queries",
+    "arguments": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        2.0,
+        1.0,
+        0.0,
+        4.0,
+        0.0,
+        1.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    ],
+    "expected": [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    "check": "Each weight triple selects a different vertex of the same triangle."
+  },
+  {
+    "id": "cg05",
+    "case": "mixed_queries",
+    "arguments": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        2.0,
+        1.0,
+        0.0,
+        4.0,
+        0.0,
+        1.0
+      ],
+      [
+        0.5,
+        0.0,
+        0.5,
+        0.5,
+        0.5,
+        0.0,
+        0.0,
+        0.5,
+        0.5
+      ]
+    ],
+    "expected": [
+      0.0,
+      0.2,
+      0.3333333333333333,
+      0.0,
+      0.6666666666666666,
+      0.3333333333333333
+    ],
+    "check": "Normalize each triple independently."
+  },
+  {
+    "id": "cg05",
+    "case": "scaled_clip_w",
+    "arguments": [
+      [
+        2.0,
+        0.0,
+        0.0,
+        4.0,
+        1.0,
+        0.0,
+        8.0,
+        0.0,
+        1.0
+      ],
+      [
+        0.5,
+        0.0,
+        0.5
+      ]
+    ],
+    "expected": [
+      0.0,
+      0.2
+    ],
+    "check": "Common scaling of all clip W values preserves the interpolated attributes."
+  },
+  {
+    "id": "py06",
+    "case": "north_wrap",
+    "arguments": [
+      [
+        0,
+        25
+      ],
+      [
+        7,
+        342
+      ],
+      [
+        7
+      ]
+    ],
+    "expected": [
+      0.0
+    ],
+    "check": "Use the half-open interval [0,360). A tiny negative residual can round to 360 after modulo."
+  },
+  {
+    "id": "cv03",
+    "case": "iou_threshold",
+    "arguments": [
+      [
+        0,
+        9,
+        0,
+        0,
+        100,
+        1,
+        0,
+        8,
+        0,
+        0,
+        29,
+        1
+      ],
+      0.29
+    ],
+    "expected": [
+      0,
+      1
+    ],
+    "check": "Pilot floating division semantics. Keep both boxes when the computed IoU equals the threshold."
+  },
+  {
+    "id": "cg01",
+    "case": "large_normal",
+    "arguments": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      [
+        1e+200,
+        0.0,
+        0.0
+      ]
+    ],
+    "expected": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "check": "Finite stress case. A naive sum of squares overflows."
+  },
+  {
+    "id": "cg02",
+    "case": "tiny_crossing",
+    "arguments": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        2.0,
+        0.0,
+        4.819839730205768e-181,
+        1.0,
+        0.0,
+        2.0,
+        4.819839730205768e-181,
+        1.0
+      ],
+      2.409919865102884e-181
+    ],
+    "expected": [
+      0.0,
+      1.0,
+      2.409919865102884e-181,
+      0.5,
+      1.0,
+      0.0,
+      2.409919865102884e-181,
+      0.5,
+      2.0,
+      0.0,
+      4.819839730205768e-181,
+      1.0,
+      0.0,
+      2.0,
+      4.819839730205768e-181,
+      1.0
+    ],
+    "check": "Finite stress case. Two crossings and two inside endpoints, in edge order. The v1 oracle loses both crossings to underflow."
+  }
+]
