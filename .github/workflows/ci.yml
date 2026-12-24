@@ -19,6 +19,9 @@ jobs:
       - name: Check Windows environment forwarding without a Linux installation
         shell: powershell
         run: ./tests/windows-launcher.ps1
+      - name: Check v4 full and focused Windows launcher arguments
+        shell: powershell
+        run: ./tests_ct4/windows-launcher.ps1
 
   offline:
     runs-on: ubuntu-24.04
@@ -43,3 +46,7 @@ jobs:
         run: python3 -B codingtrials.py doctor --require-ready
       - name: Plan a full v3 run without a server or model
         run: python3 -B codingtrials.py v3 run ci --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
+      - name: Plan full and focused v4 runs with the verified v3 worker
+        run: |
+          python3 -B -m ct4 run ci --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
+          python3 -B -m ct4 run ci --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --domain vision --plan

@@ -1,0 +1,85 @@
+"""Domain selection is independent of implementation language and precedes scheduling."""
+
+from dataclasses import dataclass
+
+from tools.operations import need
+from v3.catalog import suite
+
+
+@dataclass(frozen=True)
+class Domain:
+    title: str
+    code: str
+    slots: int
+
+
+DOMAINS = {
+    "python": Domain("Python", "PY", 32),
+    "cpp": Domain("C++", "CP", 32),
+    "vision": Domain("Vision", "CV", 32),
+    "graphics": Domain("Graphics", "CG", 32),
+    "optimization": Domain("Optimization", "PF", 24),
+    "repository": Domain("Repository repair", "RP", 24),
+    "scientific": Domain("Scientific implementation", "SC", 16),
+    "autonomous": Domain("Autonomous engineering", "AG", 16),
+}
+CORE = ("python", "cpp", "vision", "graphics")
+ALIASES = {"all": "all", "computer vision": "vision", "3d graphics": "graphics",
+           "3d computer graphics": "graphics", "performance": "optimization"}
+for slug, entry in DOMAINS.items():
+    for alias in (slug, entry.title.lower(), entry.code.lower()):
+        ALIASES[alias] = slug
+
+
+def canonical(value):
+    key = " ".join(value.strip().lower().replace("-", " ").replace("_", " ").split())
+    need(key in ALIASES, f"Unknown domain {value!r}. Choose all or " + ", ".join(DOMAINS))
+    return ALIASES[key]
+
+
+def choose(domain, available):
+    if domain == "all":
+        return tuple(available)
+    need(domain in available, f"Domain {domain!r} is unavailable here. Choose all or "
+         + ", ".join(available))
+    return (domain,)
+
+
+def projects(domain, smoke=False):
+    titles = {DOMAINS[key].title for key in choose(domain, CORE)}
+    items = [t for t in suite(smoke) if t.domain in titles]
+    need({t.domain for t in items} == titles, "Missing requested domain")
+    return items
+
+
+def title(domain):
+    return "All domains" if domain == "all" else DOMAINS[domain].title + " only"
+
+
+# Public slot identifiers from revision 1 of the v4 design. No model can run a brief.
+QUICK = (1, 6, 11, 16)
+STANDARD = (1, 3, 6, 8, 9, 11, 14, 16, 17, 19, 22, 24, 25, 27, 30, 32)
+PROFILES = {"pilot": 1, "quick": 1, "standard": 3, "research": 3}
+
+
+def inventory(domain, profile, smoke=False):
+    """Provide an offline preview even on a machine without a worker or server."""
+    if profile == "preview":
+        rows = [dict(id=t.id, domain=t.domain, language=t.lang, title=t.title)
+                for t in projects(domain, smoke)]
+        repeats = 1 if smoke else 3
+    else:
+        need(not smoke, "--smoke requires the runnable preview pack")
+        repeats = PROFILES[profile]
+        rows = []
+        for key in choose(domain, CORE if profile in ("quick", "standard") else DOMAINS):
+            item = DOMAINS[key]
+            if profile == "pilot":
+                first = 2 * list(DOMAINS).index(key) + 1
+                ids = [f"P{first:02}", f"P{first + 1:02}"]
+            else:
+                numbers = {"quick": QUICK, "standard": STANDARD}.get(profile, range(1, item.slots + 1))
+                ids = [f"{item.code}-{i:03}" for i in numbers]
+            rows.extend(dict(id=task_id, domain=item.title) for task_id in ids)
+    return dict(domain=domain, profile=profile, runnable=profile == "preview", smoke=smoke,
+                projects=len(rows), repeats=repeats, trials=len(rows) * repeats, tasks=rows)
