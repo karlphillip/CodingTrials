@@ -39,6 +39,20 @@ Replace Vision with Python, C++ or Graphics for another domain. One domain takes
 
 On Linux use `python3 -B -m ct4`. Both examples work offline. The new v4 design profiles are available for inspection only.
 
+### View your results
+
+Each completed v4 run produces an **offline dashboard** in `report.html` and a machine-readable `dashboard.json` in the same folder. Open the HTML directly in a browser. Switch between first attempts and results after the repair policy, compare domain scores, or expand a project to see what happened on each trial. The dashboard works without an internet connection.
+
+Runs started with `--match` also produce a side-by-side comparison. To visualize existing results, give your local agent this prompt.
+
+```text
+Follow docs/V4-PROMPTS.md. Build an offline dashboard and JSON export
+from my completed CodingTrials runs. Use only verified, compatible runs.
+Tell me where to open it. No model requests or test replays.
+```
+
+[Dashboard commands and JSON format](docs/DASHBOARD.md) · [Agent instructions](docs/V4-PROMPTS.md#view-existing-results)
+
 ## CodingTrials v3
 
 [Run v3](docs/V3.md) · [64 projects](docs/V3-PROJECTS.md) · [Strata prompts](docs/V3-STRATA.md)

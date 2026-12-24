@@ -10,7 +10,7 @@ from tools.operations import need
 from v3 import results as evidence
 from v3 import runner as worker
 
-from . import protocol, report, scope
+from . import dashboard, protocol, report, scope
 
 
 def prepare(folder, manifest, resume):
@@ -88,7 +88,8 @@ def benchmark(args):
                       protocol=m["protocol_id"], label=m["label"], model=m["model"],
                       context=p["context"], transport=ops.route(args.transport), smoke=p["smoke"],
                       projects=len(p["tasks"]), trials=p["repeats"], direct_budget=n,
-                      repair_budget=n, requests_sent=0, output=str(folder)))
+                      repair_budget=n, requests_sent=0, output=str(folder),
+                      comparison=str(protocol.comparison_path(folder)) if args.match else None))
         return
     listing = ops.discover(args)
     models = [v for v in listing.get("data", []) if isinstance(v, dict) and v.get("id") == m["model"]]
@@ -99,4 +100,14 @@ def benchmark(args):
     stats = execute(m, folder, args.resume)
     print(report.lines(m, stats))
     report.archive(folder, archive)
+    print("Dashboard", folder / "report.html")
+    print("Dashboard data", folder / "dashboard.json")
     print("Private archive", archive)
+    if args.match:
+        page = protocol.comparison_path(folder)
+        try:
+            dashboard.export([args.match, folder], page)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            raise RuntimeError(f"Run complete. Separate comparison export failed. {exc}") from exc
+        print("Comparison dashboard", page)
+        print("Comparison data", page.with_suffix(".json"))

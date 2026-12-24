@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>CodingTrials · @@SCOPE@@</title>
+<style>@@STYLE@@</style>
+</head>
+<body id="top">
+<header class="mast">
+ <div class="wrap bar">
+  <a class="brand" href="#top" aria-label="CodingTrials overview">
+   <svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true">
+    <rect width="32" height="32" rx="8" fill="#61ead0"/>
+    <path d="m11 10-6 6 6 6m10-12 6 6-6 6M18 7l-4 18" fill="none" stroke="#0a2335" stroke-width="2.6" stroke-linejoin="round"/>
+   </svg>CodingTrials
+  </a>
+  <span id="version"></span>
+  <nav aria-label="Report"><a href="#top">Overview</a><a href="#projects">Projects</a><a href="#details">Run details</a></nav>
+  <button id="export" hidden>
+   <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+   Export JSON
+  </button>
+ </div>
+</header>
+<main class="wrap">
+ <section id="fallback" class="panel">
+  <h1>@@SCOPE@@</h1>
+  <p>Open this file in a browser with JavaScript enabled for interactive charts and trial details.</p>
+  <div class="scroll"><table><thead><tr><th>Run</th><th>Domain</th><th>First attempt</th><th>After policy</th></tr></thead>
+  <tbody>@@TABLE@@</tbody></table></div>
+ </section>
+ <div id="app" hidden>
+  <div class="titlebar">
+   <div><h1 id="heading"></h1><p id="subtitle"></p></div>
+   <div class="switch" role="group" aria-label="Evaluation stage">
+    <button data-stage="direct" aria-pressed="false">First attempt</button>
+    <button data-stage="assisted" aria-pressed="true">After policy</button>
+   </div>
+  </div>
+  <div id="cards" class="grid" aria-live="polite"></div>
+  <div class="grid charts">
+   <section class="panel domain">
+    <div class="panel-head"><h2 id="domain-title">Domain scores</h2><span id="domain-caption"></span></div>
+    <div id="bars"></div>
+    <p class="note" id="chart-note"></p>
+   </section>
+   <section class="panel repairs">
+    <div class="panel-head"><h2>Repair impact</h2><span>Both stages</span></div>
+    <div id="repair-chart"></div>
+   </section>
+  </div>
+  <section id="projects" class="panel">
+   <div class="panel-head"><h2>Projects <span id="match-count"></span></h2><span id="result-stage"></span></div>
+   <div class="filters">
+    <input id="query" type="search" aria-label="Search projects" placeholder="Search title, ID or language">
+    <select id="domain" aria-label="Filter by domain"><option value="">All domains</option></select>
+    <select id="filter" aria-label="Filter by outcome">
+     <option value="all">All outcomes</option><option value="miss">Any failure</option>
+     <option value="fixed">Fixed by repair</option><option value="stable">Passed every trial</option>
+     <option id="diff" value="diff">Different outcomes</option>
+    </select>
+    <select id="sort" aria-label="Project order"><option value="miss">Most failures</option>
+     <option value="id">Project ID</option><option value="slow">Slowest first</option></select>
+   </div>
+   <div class="scroll"><table class="projects"><thead id="project-head"></thead><tbody id="project-body"></tbody></table></div>
+   <div class="pages"><span id="count" aria-live="polite"></span><button id="prev">Previous</button><button id="next">Next</button></div>
+  </section>
+  <section id="details" class="panel">
+   <div class="panel-head"><h2>Run details</h2><span id="details-stage"></span></div>
+   <div id="metrics"></div>
+   <p class="note">A trial passes when every case and required build passes. After policy uses a repair only if it passes development checks. Trial time includes model requests through the selected stage. Active time excludes offline gaps and may omit unsaved work. GPU memory includes other applications. Missing usage is unknown.</p>
+   <p class="protocol" id="protocol"></p>
+  </section>
+  <footer>Generated locally by CodingTrials · Open this file offline or export the underlying JSON.</footer>
+ </div>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>@@SCRIPT@@</script>
+</body></html>

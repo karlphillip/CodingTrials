@@ -3,22 +3,21 @@
 import csv
 import zipfile
 from collections import Counter
-from html import escape
 from statistics import mean
 
 from bench import score
-from engineering import reporting, view
+from engineering import reporting
 from tools.operations import need
 from v3 import results as evidence
 from v3.catalog import CORE, TOTAL
 
-from . import protocol, scope
+from . import dashboard, protocol, scope
 
 STAGES = ("direct", "assisted")
 
 
-def checked_rows(folder, manifest, *, complete=True):
-    items = protocol.validate(manifest)
+def checked_rows(folder, manifest, *, complete=True, reading=False):
+    items = protocol.validate(manifest, reading=reading)
     order = manifest["protocol"]["schedule"]
     rows = evidence.rows_from(folder)
     expected = order if complete else order[:len(rows)]
@@ -109,32 +108,16 @@ def lines(m, stats):
     return "\n".join(result) + "\n"
 
 
-def render(m, rows, stats):
-    def row(values, cell="td"):
-        return "<tr>" + "".join(f"<{cell}>{escape(str(v))}</{cell}>" for v in values) + "</tr>"
-
-    heading = escape(title(m, stats))
-    table = row(HEADERS, "th") + "".join(row(values) for values in breakdown(stats))
-    details = row(("Project", "Language", "Trial", "First attempt", "After policy", "Selected"), "th")
-    by_id = {t["id"]: t for t in m["protocol"]["tasks"]}
-    for r in rows:
-        t = by_id[r["id"]]
-        details += row((t["id"] + " · " + t["title"], t["lang"], r["trial"],
-                        r["direct"]["status"], r["assisted"]["status"], r["selected"]))
-    return f"""<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{heading}</title><style>{view.STYLE}</style><main>
-<header><small>V3 PROJECT PACK</small><h1>{heading}</h1><p>{escape(m['model'])}</p></header>
-<section><h2>Strict solves</h2><table>{table}</table>
-<p class="note">{stats['requests']} requests · {stats['repairs']} repairs · {stats['fixes']} fixes
- · {stats['active_s']} s active across {stats['sessions']} sessions</p>
-<p class="sub">Protocol {escape(m['protocol_id'])}</p></section>
-<section class="results"><h2>Trials</h2><table>{details}</table></section></main></html>"""
+def artifacts(m, rows, sessions):
+    names = evidence.artifacts(m, rows, sessions)
+    if m["protocol"]["version"] == protocol.VERSION:
+        names.append("dashboard.json")
+    return names
 
 
 def stamp(folder, m, rows, sessions):
-    return dict(version=protocol.VERSION,
-                digest=evidence.digest(folder, evidence.artifacts(m, rows, sessions)))
+    return dict(version=m["protocol"]["version"],
+                digest=evidence.digest(folder, artifacts(m, rows, sessions)))
 
 
 def finish(folder, m):
@@ -143,7 +126,9 @@ def finish(folder, m):
     stats = summary(m, rows, sessions)
     score.write_json(folder / "scores.json", stats)
     (folder / "report.md").write_text(lines(m, stats), encoding="utf-8")
-    (folder / "report.html").write_text(render(m, rows, stats), encoding="utf-8")
+    data = dashboard.build([(m, rows, stats)])
+    score.write_json(folder / "dashboard.json", data)
+    (folder / "report.html").write_text(dashboard.render(data), encoding="utf-8")
     by_id = {d["id"]: d for d in m["protocol"]["tasks"]}
     with (folder / "trials.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
@@ -162,18 +147,21 @@ def finish(folder, m):
 
 def load(folder):
     m = evidence.read(folder / "manifest.json")
-    rows = checked_rows(folder, m)
+    rows = checked_rows(folder, m, reading=True)
     sessions = reporting.read_sessions(folder)
     need(evidence.read(folder / "complete.json") == stamp(folder, m, rows, sessions),
          "Completed evidence changed")
     stats = summary(m, rows, sessions)
     need(evidence.read(folder / "scores.json") == stats, "Scores do not reproduce")
+    if m["protocol"]["version"] == protocol.VERSION:
+        need(evidence.read(folder / "dashboard.json") == dashboard.build([(m, rows, stats)]),
+             "Dashboard data does not reproduce")
     return m, rows, stats
 
 
 def archive(folder, path):
     m, rows, _ = load(folder)
-    names = evidence.artifacts(m, rows, reporting.read_sessions(folder))
+    names = artifacts(m, rows, reporting.read_sessions(folder))
     with zipfile.ZipFile(path, "x", zipfile.ZIP_DEFLATED) as z:
         for name in sorted(names + ["complete.json"]):
             z.write(folder / name, folder.name + "/" + name)
