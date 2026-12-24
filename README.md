@@ -2,6 +2,17 @@
 
 Measure how often a local coding model can fix a defect without breaking existing behavior. CodingTrials tests Python, C++20, computer vision and 3D graphics. One command runs a fixed suite against a local OpenAI-compatible chat endpoint and produces an offline HTML report with per-task evidence.
 
+## CodingTrials v4 preview
+
+[Run a single domain or the entire pack](docs/V4.md). The preview uses the 64 runnable v3 projects with a separate controller and results directory. Choose `python`, `cpp`, `vision` or `graphics`. Omitting `--domain` runs all four.
+
+```powershell
+.\ct4.cmd list --domain vision
+.\ct4.cmd list
+```
+
+On Linux use `python3 -B -m ct4`. Both examples work offline. The new v4 design profiles are available for inspection only.
+
 ## CodingTrials v3
 
 [Run v3](docs/V3.md) · [64 projects](docs/V3-PROJECTS.md) · [Strata prompts](docs/V3-STRATA.md)

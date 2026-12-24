@@ -1,0 +1,102 @@
+"""Only the explicit, validated schedule can reach the model and Docker worker."""
+
+import time
+
+from bench.score import write_json
+from bench.tasks import fingerprint
+from engineering import reporting, run
+from tools import operations as ops
+from tools.operations import need
+from v3 import results as evidence
+from v3 import runner as worker
+
+from . import protocol, report, scope
+
+
+def prepare(folder, manifest, resume):
+    if not resume:
+        for name in ("answers", "decisions", "patches", "sessions", "development"):
+            (folder / name).mkdir()
+        write_json(folder / "manifest.json", manifest)
+        run.save_rows(folder, [])
+        return []
+    need(not (folder / "complete.json").exists(), "Already complete")
+    need(evidence.read(folder / "manifest.json") == manifest, "Resume configuration differs")
+    rows = report.checked_rows(folder, manifest, complete=False)
+    for key, old in reporting.read_sessions(folder).items():
+        if old["state"] == "active":
+            ends = [r["clock"]["end_s"] for r in rows if r["clock"]["session"] == key]
+            old.update(state="interrupted", active_s=max([old["active_s"], *ends]))
+            write_json(folder / "sessions" / (key + ".json"), old)
+    return rows
+
+
+def execute(manifest, folder, resume=False):
+    import fcntl  # The worker controller runs on Linux, also via ct4.cmd.
+    items = {t.id: t for t in protocol.validate(manifest)}
+    if not resume:
+        folder.mkdir(parents=True, exist_ok=False)
+    with (folder / ".writer").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        rows = prepare(folder, manifest, resume)
+        p = manifest["protocol"]
+        order = p["schedule"]
+        start = time.monotonic()
+        key = f"{len(reporting.read_sessions(folder))+1:03}"
+        path = folder / "sessions" / (key + ".json")
+        need(not path.exists(), "Duplicate session")
+        memory = worker.Memory(p["gpu_sampling"], start)
+        info = dict(started_utc=run.utc(), resumed=resume, initial_rows=len(rows))
+
+        def stamp(state):
+            write_json(path, dict(info, state=state, rows=len(rows), at_utc=run.utc(),
+                                  active_s=round(time.monotonic()-start, 6), gpu=memory.data()))
+
+        stamp("active")
+        memory.begin()
+        try:
+            for task_id, n in order[len(rows):]:
+                print(f"[{len(rows)+1}/{len(order)}] {task_id} trial {n}", end=" ", flush=True)
+                begin = time.monotonic()
+                cost = dict(request_s=0.0, requests=0)
+                row = worker.trial(items[task_id], n, manifest, folder, cost)
+                row["clock"] = dict(session=key, start_s=round(begin-start, 6),
+                                    end_s=round(time.monotonic()-start, 6),
+                                    fresh_calls=cost["requests"],
+                                    fresh_generation_s=round(cost["request_s"], 6))
+                row["row_digest"] = fingerprint(row)
+                rows.append(row)
+                run.save_rows(folder, rows)
+                stamp("active")
+                print(row["direct"]["status"], "->", row["assisted"]["status"], flush=True)
+            protocol.validate(manifest)
+        except BaseException:
+            memory.finish()
+            stamp("interrupted")
+            raise
+        memory.finish()
+        stamp("finished")
+        return report.finish(folder, manifest)
+
+
+def benchmark(args):
+    m, folder, archive = protocol.plan(args)
+    p = m["protocol"]
+    if args.plan:
+        n = len(p["schedule"])
+        ops.emit(dict(version=p["version"], pack=p["pack"], domain=p["domain"],
+                      protocol=m["protocol_id"], label=m["label"], model=m["model"],
+                      context=p["context"], transport=ops.route(args.transport), smoke=p["smoke"],
+                      projects=len(p["tasks"]), trials=p["repeats"], direct_budget=n,
+                      repair_budget=n, requests_sent=0, output=str(folder)))
+        return
+    listing = ops.discover(args)
+    models = [v for v in listing.get("data", []) if isinstance(v, dict) and v.get("id") == m["model"]]
+    need(len(models) == 1, "The exact model must be advertised once")
+    reported = models[0].get("context_length")
+    need(reported is None or int(reported) == p["context"], "Server context differs from --context")
+    print(f"CodingTrials v4 preview · {scope.title(p['domain'])} · {len(p['tasks'])} v3 projects")
+    stats = execute(m, folder, args.resume)
+    print(report.lines(m, stats))
+    report.archive(folder, archive)
+    print("Private archive", archive)
