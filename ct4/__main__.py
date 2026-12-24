@@ -11,18 +11,28 @@ from engineering import evaluate
 from tools import operations as ops
 from v3 import protocol as pack
 
-from . import dashboard, report, runner, scope
+from . import calibration, dashboard, report, runner, scope
+from .challenge import controls as challenge_controls
 
 
 def parse(argv):
-    app = argparse.ArgumentParser(prog="ct4", description="CodingTrials v4 preview · v3 projects")
+    app = argparse.ArgumentParser(prog="ct4", description="CodingTrials v4 preview")
     cmds = app.add_subparsers(dest="action", required=True)
     listing = cmds.add_parser("list", help="preview the selection without a model or worker")
     listing.add_argument("--json", action="store_true")
-    listing.add_argument("--profile", default="preview", choices=("preview", *scope.PROFILES),
-                         help="preview is runnable. Other profiles list planned v4 slots only")
+    listing.add_argument("--profile", default="preview", choices=(*scope.RUNNABLE, *scope.PROFILES),
+                         help="preview and challenge are runnable. Other profiles are planned slots")
     run = cmds.add_parser("run", help="benchmark all projects or one domain")
     controls = cmds.add_parser("native-controls", help="test trusted bundled controls only, no receipt")
+    setup = cmds.add_parser("setup", help="verify this pack on the installed Docker worker")
+    setup.add_argument("--jobs", type=int, default=2)
+    doctor = cmds.add_parser("doctor", help="verify the selected worker receipt")
+    doctor.add_argument("--require-ready", action="store_true")
+    for cmd in (run, controls, setup, doctor):
+        cmd.add_argument("--profile", default="preview", choices=scope.RUNNABLE)
+    for cmd in (listing, run):
+        cmd.add_argument("--confirmation", action="store_true",
+                         help="five repeats per project under a separate Challenge protocol")
     for cmd in (listing, run, controls):
         cmd.add_argument("--domain", action="append", metavar="NAME",
                          help="all (default), python, cpp, vision or graphics. Select by project domain")
@@ -47,7 +57,12 @@ def parse(argv):
     display = cmds.add_parser("dashboard", help="export verified v3 or v4 results as offline HTML and JSON")
     display.add_argument("folders", type=input_path, nargs="+", metavar="FOLDER")
     display.add_argument("--out", type=input_path, required=True, metavar="FILE.html")
+    review = cmds.add_parser("calibrate", help="audit comparable results for saturation offline")
+    review.add_argument("folders", type=input_path, nargs="+", metavar="FOLDER")
+    review.add_argument("--out", type=input_path, metavar="FILE.json")
     args = app.parse_args(argv)
+    if getattr(args, "confirmation", False) and (args.profile != "challenge" or args.smoke):
+        app.error("--confirmation requires --profile challenge without --smoke")
     if hasattr(args, "domain"):
         if args.domain and len(args.domain) != 1:
             app.error("Specify --domain once, or omit it to run all domains")
@@ -60,20 +75,35 @@ def main(argv=None):
         args = parse(argv)
         ops.verify_sources()
         if args.action == "list":
-            data = scope.inventory(args.domain, args.profile, args.smoke)
+            data = scope.inventory(args.domain, args.profile, args.smoke, args.confirmation)
             if args.json:
                 ops.emit(data)
             else:
-                mode = "runnable v3 projects" if data["runnable"] else "planned slots only"
-                print(f"{scope.title(args.domain)} · {args.profile} · {mode}")
+                mode = "runnable" if data["runnable"] else "planned slots only"
+                print(f"{scope.title(args.domain, args.profile)} · {args.profile} · {mode}")
                 for task in data["tasks"]:
                     print(f"{task['id']:7} {task['domain']:26} {task.get('title', '')}".rstrip())
                 print(f"Projects {data['projects']} · repeats {data['repeats']} · trials {data['trials']}")
+        elif args.action == "setup":
+            if args.profile == "challenge":
+                challenge_controls.setup(args.jobs)
+            else:
+                pack.setup(jobs=args.jobs)
+        elif args.action == "doctor":
+            if args.profile == "challenge":
+                return challenge_controls.doctor(args.require_ready)
+            from v3.cli import doctor
+            return doctor(args.require_ready)
         elif args.action == "native-controls":
-            items = scope.projects(args.domain, args.smoke)
+            items = scope.projects(args.domain, args.smoke, args.profile)
             for i, t in enumerate(items, 1):
-                pack.control(t, evaluate.NATIVE)
-                print(f"[{i}/{len(items)}] {t.id} reference and starter OK", flush=True)
+                if args.profile == "challenge":
+                    challenge_controls.control(t, evaluate.NATIVE)
+                    result = "two solutions, starter and three faults OK"
+                else:
+                    pack.control(t, evaluate.NATIVE)
+                    result = "reference and starter OK"
+                print(f"[{i}/{len(items)}] {t.id} {result}", flush=True)
         elif args.action == "run":
             runner.benchmark(args)
         elif args.action == "report":
@@ -83,6 +113,8 @@ def main(argv=None):
             report.archive(args.folder, args.out)
         elif args.action == "compare":
             ops.emit(report.compare(args.left, args.right))
+        elif args.action == "calibrate":
+            calibration.export(args.folders, args.out)
         elif args.action == "dashboard":
             dashboard.export(args.folders, args.out)
             print("Dashboard", args.out)

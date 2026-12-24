@@ -330,6 +330,20 @@ class Workflow(unittest.TestCase):
         with self.assertRaises(ValueError):
             protocol.validate(m, reading=True)
 
+    def test_previous_dashboard_remains_sealed(self):
+        with patch.object(protocol, "VERSION", protocol.PRIOR_DASHBOARD), \
+             patch.object(protocol, "code_id", return_value=protocol.PRIOR_CODE):
+            folder, _ = self.fixture_run("graphics", "Earlier", smoke=True)
+        m, rows, stats = report.load(folder)
+        self.assertEqual(m["protocol"]["version"], protocol.PRIOR_DASHBOARD)
+        self.assertEqual(json.loads((folder / "dashboard.json").read_text()),
+                         dashboard.build([(m, rows, stats)]))
+        with self.assertRaisesRegex(ValueError, "Expected"):
+            protocol.validate(m)
+        (folder / "dashboard.json").write_text("{}")
+        with self.assertRaisesRegex(ValueError, "evidence changed"):
+            report.load(folder)
+
     def test_v3_dashboard_no_replay(self):
         from v3 import cli as original, runner as engine
         args = original.parser(Path).parse_args(["run", "Legacy", *self.params, "--smoke"])

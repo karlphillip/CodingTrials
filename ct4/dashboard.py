@@ -12,7 +12,7 @@ from tools.operations import need
 from v3 import protocol as v3, results as evidence
 from v3.catalog import CORE
 
-from . import protocol, scope
+from . import challenge, protocol, scope
 
 SCHEMA = "codingtrials.dashboard/1"
 ASSETS = Path(__file__).with_name("assets")
@@ -68,10 +68,14 @@ def build(records):
         need(not p["smoke"] and not other["protocol"]["smoke"], "Smoke runs are unranked")
         need(first["protocol_id"] == other["protocol_id"],
              "Incompatible runs. Use identical protocols and domains.")
-    domains = [scope.DOMAINS[k].title for k in scope.choose(p.get("domain", "all"), scope.CORE)]
+    hard = p.get("pack") == challenge.PACK
+    available = challenge.DOMAINS if hard else scope.CORE
+    domains = [scope.DOMAINS[k].title for k in scope.choose(p.get("domain", "all"), available)]
     projects = [{key: t[key] for key in ("id", "domain", "title", "lang", "difficulty")}
                 for t in p["tasks"]]
-    return dict(schema=SCHEMA, version=p["version"], protocol_id=first["protocol_id"],
+    # Historical exports must continue reproducing their original sealed JSON.
+    extras = dict(pack=challenge.PACK) if hard else {}
+    return dict(schema=SCHEMA, version=p["version"], protocol_id=first["protocol_id"], **extras,
                 domain=p.get("domain", "all"), domains=domains, smoke=p["smoke"],
                 context=p["context"], repeats=p["repeats"], projects=projects,
                 runs=[run_data(*record) for record in records])
@@ -95,7 +99,10 @@ def render(data):
     def asset(name):
         return (ASSETS / name).read_text(encoding="utf-8")
 
-    title = scope.title(data["domain"]) + (" · Unranked smoke" if data["smoke"] else "")
+    title = ("Challenge · " + scope.title(data["domain"], "challenge")
+             if data.get("pack") == challenge.PACK else scope.title(data["domain"]))
+    if data["smoke"]:
+        title += " · Unranked smoke"
     # An HTML parser recognizes script end tags even inside a JSON string.
     payload = json.dumps(data, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
     payload = payload.replace("<", r"\u003c").replace(">", r"\u003e").replace("&", r"\u0026")
@@ -117,19 +124,23 @@ def create(path):
         raise
 
 
-def export(folders, out):
+def verified_data(folders, out=None):
     """Rebuild a standalone report from verified folders, without modifying them."""
     from . import report
-    need(out.suffix.lower() == ".html", "Choose a new .html file for --out")
     records, seen = [], set()
     for folder in folders:
-        need(not out.resolve().is_relative_to(folder.resolve()), "Write outside the input runs")
+        need(out is None or not out.resolve().is_relative_to(folder.resolve()), "Write outside the input runs")
         receipt = evidence.read(folder / "complete.json")
         need(receipt["digest"] not in seen, "Duplicate run")
         seen.add(receipt["digest"])
         load = evidence.load if receipt["version"] == v3.VERSION else report.load
         records.append(load(folder))
-    data = build(records)
+    return build(records)
+
+
+def export(folders, out):
+    need(out.suffix.lower() == ".html", "Choose a new .html file for --out")
+    data = verified_data(folders, out)
     page = render(data)
     with create(out.with_suffix(".json")) as sidecar, create(out) as html:
         json.dump(data, sidecar, indent=2, allow_nan=False)

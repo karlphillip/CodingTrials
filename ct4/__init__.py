@@ -1,1 +1,1 @@
-"""CodingTrials v4 preview. The current executable pack is the frozen v3 suite."""
+"""CodingTrials v4 preview. Frozen projects by default, Challenge by request."""
