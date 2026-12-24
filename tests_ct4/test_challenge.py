@@ -121,10 +121,20 @@ class Workflow(unittest.TestCase):
                           "--context", "131072", "--gpu", "off", "--transport", "direct",
                           "--base-url", "http://127.0.0.1:8080/v1", *extra])
 
+    def check_doctor(self, expected):
+        with redirect_stdout(io.StringIO()) as output:
+            status = controls.doctor(True)
+        state = json.loads(output.getvalue())
+        self.assertEqual(status, expected, state)
+        return state
+
+    @patch.dict(os.environ, {"LEB_TRANSPORT": "direct"})
     def test_preflight_separate_receipt(self):
+        # Match self.args(). The fixture clears PATH, but a WSL kernel still
+        # selects Windows in auto mode even without WSL_DISTRO_NAME.
         with patch.object(pack, "verify", side_effect=AssertionError("v3 receipt")):
             controls.setup(2)
-            self.assertEqual(controls.doctor(True), 0)
+            self.assertEqual(self.check_doctor(0)["verified_controls"], 8)
             m, folder, _ = protocol.plan(self.args("A"))
         self.assertEqual(m["protocol"]["track"], "challenge")
         self.assertEqual(folder.parent, protocol.RUNS / "challenge")
@@ -132,9 +142,25 @@ class Workflow(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Missing matching"):
             controls.verify("sha256:" + "1"*64)
         self.path.write_text("{}")
-        self.assertEqual(controls.doctor(True), 1)
+        self.assertFalse(self.check_doctor(1)["ready"])
         with self.assertRaises(KeyError):
             protocol.plan(self.args("B"))
+
+    def test_doctor_auto_detects_wsl_and_checks_windows_node(self):
+        with patch.object(operations.platform, "release", return_value="6.6-microsoft-standard-WSL2"), \
+             patch.object(operations.shutil, "which", return_value=None) as which:
+            missing = self.check_doctor(1)
+            which.assert_called_once_with("node.exe")
+            self.assertEqual(missing["transport"], "windows")
+            self.assertEqual(missing["verified_controls"], 8)
+            self.assertFalse(missing["ready"])
+            self.assertIn("node.exe", missing["issues"][0])
+
+            which.return_value = "/mnt/c/Program Files/nodejs/node.exe"
+            ready = self.check_doctor(0)
+            self.assertEqual(ready["transport"], "windows")
+            self.assertTrue(ready["ready"])
+            self.assertEqual(ready["issues"], [])
 
     def test_order_and_confirmation(self):
         for flags, n in [([], 24), (["--smoke"], 2), (["--confirmation"], 40)]:
