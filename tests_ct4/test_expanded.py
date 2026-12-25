@@ -49,8 +49,15 @@ class Collection(unittest.TestCase):
             "CV-044": [0]*6,
         }.items():
             self.assertEqual(tasks[name].expected[0], result, name)
+        # A clean journal is never flushable, even at depth zero.
+        self.assertEqual(tasks["CP-044"].cases[8][0][0:2], [0, 0])
+        self.assertEqual(tasks["CP-044"].expected[8][0], 0)
         self.assertEqual(tasks["CV-042"].expected[1], [1, 0])
         self.assertEqual(tasks["CV-043"].expected[1][7:9], [28, 35])
+
+    def test_periodic_routes_can_cross_long_idle_intervals(self):
+        from ct4.expanded.routing import build
+        self.assertEqual(build().expected[26], [63, 0, 127, 254, 381, 508])
 
     def test_receipt_plan_and_dashboard(self):
         home = Path(self.enterContext(tempfile.TemporaryDirectory()))

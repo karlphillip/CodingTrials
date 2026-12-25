@@ -14,11 +14,11 @@ def records():
             for _ in range(k*2):
                 op = rng.choice([1, 1, 1, 2, 2, 3, 4, 5, 6])
                 ops.append((op, rng.randint(1, 3), rng.randint(-200, 200)) if op == 1 else (op, 0, 0))
-        yield [k+1, 3 if k % 4 else 0] + [v for op in ops for v in op]
+        yield [0 if k in (3, 8, 24) else k+1, 3 if k % 4 else 0] + [v for op in ops for v in op]
 
 
 def oracle(a):
-    out = [int(a[1] == 0)]
+    out = [int(a[0] > 0 and a[1] == 0)]
     durable, frames = [0]*4, [[0]*4]
     for op, key, z in zip(a[2::3], a[3::3], a[4::3]):
         if op == 1:
@@ -94,7 +94,7 @@ Row replay(const Row& a) {
 
 def build():
     return build_pair("CP-044", "Recover nested savepoints after a crash", """
-    Header [dirtyCount,depth] is ONLY for probe. Return [1] iff flushable
+    Header [dirtyCount,depth] contains two nonnegative counts ONLY for probe. Return [1] iff flushable
     (positive dirty count at depth zero), otherwise [0]. replay independently
     starts with three zero balances both live and on disk. Consume remaining
     (op,key,delta) triples. 1 adds signed delta to live key 1..3. 2 opens a

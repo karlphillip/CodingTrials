@@ -4,6 +4,12 @@ from .control import build_pair
 
 def records():
     for k in range(28):
+        if k == 26:
+            chain = [5, 0, 0, 64, 63]
+            for u in range(4):
+                chain.extend([u, u+1, 64, 63-u, 64])
+            yield chain
+            continue
         t = 10+k
         period = 5+k % 3
         phase = t % period
@@ -26,7 +32,10 @@ def records():
 def oracle(a):
     n, start, test, period, phase = a[:5]
     best = [start]+[-1]*(n-1)
-    for time in range(start, start+150):
+    # Waiting never hurts feasibility, so a fastest simple route suffices.
+    # Each link costs at most p-1 ticks waiting plus its traversal time.
+    horizon = (n-1)*max((p-1+d for p, d in zip(a[7::5], a[9::5])), default=0)
+    for time in range(start, start+horizon+1):
         for u, v, p, f, d in zip(*(a[i::5] for i in range(5, 10))):
             if 0 <= best[u] <= time and time % p == f and (best[v] < 0 or time+d < best[v]):
                 best[v] = time+d
