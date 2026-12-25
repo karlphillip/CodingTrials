@@ -29,9 +29,22 @@ Choose a new HTML filename in an existing directory outside the inputs. The comm
 
 Multi-run dashboards require distinct completed runs with identical protocol IDs. Each unranked smoke run can be viewed individually. Separate domains, different settings bound by the protocol and different benchmark versions belong in separate dashboards.
 
-This release writes **4.0.0-preview.3** results. The exporter also reads verified v3, preview.1 and preview.2 folders. Original archives keep their historical reports. Finish interrupted earlier runs on their original revisions ([preview.1](https://github.com/karlphillip/CodingTrials/commit/c1f7b029d63c101ed8e343f870bcdb17814a8224163a9ee6952edef7105604ab) or [preview.2](https://github.com/karlphillip/CodingTrials/commit/5ef59cd750477573cfc5d89bc54dd4cfb203d4d4a498211205b0810bf9ff4ae0)). Existing v2 evidence uses its original launcher.
+This release writes **4.0.0-preview.4** results. The exporter also reads verified v3 and preview.1 through preview.3 folders. Original archives keep their historical reports. Finish interrupted earlier runs on their original revisions ([preview.1](https://github.com/karlphillip/CodingTrials/commit/c1f7b029d63c101ed8e343f870bcdb17814a8224163a9ee6952edef7105604ab), [preview.3](https://github.com/karlphillip/CodingTrials/commit/fd3520970290d8eb9f0de72a1921c13fbe6850814d5ec37e1ae99170a2cd688b) or [preview.2](https://github.com/karlphillip/CodingTrials/commit/5ef59cd750477573cfc5d89bc54dd4cfb203d4d4a498211205b0810bf9ff4ae0)). Existing v2 evidence uses its original launcher.
 
 [Challenge](CHALLENGE.md) dashboards include `pack: challenge-1` in JSON. A full Challenge run covers C++ and Graphics. It cannot be combined with a default run or a different repeat count. The offline `calibrate` command analyzes compatible runs without changing any score.
+
+## Diagnostic fields in new reports and offline exports
+
+Scoring is unchanged. For example, a truncated direct answer with a rejected wrong-answer repair counts as one direct and one assisted budget miss. The repair itself has a wrong-answer development result. Expand the project to see both verdicts.
+
+- `runs[].repetition.projects` groups direct replies, attempted repairs and selected replies separately. Each group records observed and distinct nonblank texts plus duplicates beyond the first. Exact UTF-8 bytes matter, including whitespace. All-identical requires at least two replies and full coverage of that group. A single repair cannot establish repetition.
+- `repairs.same_reply_attempted` compares each original with its own repair. The `_accepted` variant uses only accepted repairs. `same_source_*` compares parsed file sets and excludes missing, truncated or unparseable submissions. Rates are fractions of comparable pairs with unknowns counted separately. Empty denominators yield null. No text or source digest is exported.
+- `sampling` distinguishes schedule seed, requested temperature and output limit, and numeric provider reports. No generation seed is sent. The recorder accepts an explicit response seed and recognized numeric fields in sampling, generation_settings or effective_sampling objects. Check coverage before interpreting distinct or constant values. A reported seed is evidence from the provider. It does not prove that the engine honored it. Unreported settings remain unknown.
+- `budget_misses` counts truncation and generation timeout together. Wrong answers and other failures are separate. A repair's development status is recorded even after rejection. A budget filter follows the displayed stage. Duplicate and unchanged-repair filters use all requests.
+- `efficiency` uses completion tokens divided by summed request seconds, active seconds per assisted solve and completion tokens per assisted solve. All requests count once, including rejected repairs. Compare like hardware and runtime settings. Tokenizers and background activity can affect the measurements.
+- `calibration` appears automatically for compatible scored runs with distinct served model IDs. Flags cover **all** included models, even when viewing just two. A perfect screening result is provisional. Review for saturation requires three or more distinct IDs and five repeats. Check model independence, budget misses and task validity before changing a project. No flag changes official scores.
+
+[Challenge 2](CHALLENGE-2.md) uses `pack: challenge-2`. It includes all four domains.
 
 ## JSON files
 

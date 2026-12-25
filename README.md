@@ -41,6 +41,18 @@ On Linux use `python3 -B -m ct4`. Both examples work offline.
 
 ### Try the Challenge track
 
+[Challenge 2](docs/CHALLENGE-2.md) covers Python, multi-file C++20, computer vision and graphics. Run all 16 projects or just four in one domain. Each scored project has three repeats by default.
+
+```text
+Follow docs/CHALLENGE-2.md. Use my existing worker, verify the controls
+and run the four-domain Challenge 2 smoke test once. Open the dashboard
+and stop before scoring.
+```
+
+List the new collection offline with `list --profile challenge-2`. For an upgrade, prepare the independent controls with `setup --profile challenge-2 --jobs 2`. The current release can verify earlier completed runs and [export updated views](docs/DASHBOARD.md) without inference. New scored comparisons require the same protocol.
+
+#### Original Challenge collection
+
 [Eight additional C++ and graphics projects](docs/CHALLENGE.md) test problems such as callback lifetime across threads, package relocation, mesh topology and camera precision. This is an opt-in pilot. Its difficulty has yet to be measured on frontier models. The default 64-project preview keeps its Intermediate, Advanced and Expert levels.
 
 ```text

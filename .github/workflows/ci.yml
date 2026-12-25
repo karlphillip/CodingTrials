@@ -57,3 +57,9 @@ jobs:
           python3 -B -m ct4 run ci --profile challenge --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
           python3 -B -m ct4 run ci --profile challenge --domain cpp --confirmation --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
           python3 -B codingtrials.py v3 doctor --require-ready
+      - name: Validate the four-domain Challenge 2 pack in Docker
+        run: |
+          python3 -B -m ct4 setup --profile challenge-2 --jobs 2
+          python3 -B -m ct4 doctor --profile challenge-2 --require-ready
+          python3 -B -m ct4 run ci --profile challenge-2 --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
+          python3 -B -m ct4 doctor --profile challenge --require-ready

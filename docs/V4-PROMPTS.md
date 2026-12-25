@@ -80,7 +80,7 @@ Give the agent the run labels or folders to select specific results. One run is 
 
 ## Instructions for the agent
 
-Follow only the requested operation. Use the 64-project preview by default. For an explicit Challenge request, follow [CHALLENGE.md](CHALLENGE.md) for its worker checks, selection and budgets. A smoke run ends after its own report. For progress, resume, dashboard export or evidence verification, go directly to [progress and results](#progress-and-results).
+Follow only the requested operation. Use the 64-project preview by default. For Challenge 2 follow [CHALLENGE-2.md](CHALLENGE-2.md). For an original Challenge request, follow [CHALLENGE.md](CHALLENGE.md) for its worker checks, selection and budgets. A smoke run ends after its own report. For progress, resume, dashboard export or evidence verification, go directly to [progress and results](#progress-and-results).
 
 ### 1. Find the checkout and launchers
 

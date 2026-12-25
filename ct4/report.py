@@ -11,7 +11,7 @@ from tools.operations import need
 from v3 import results as evidence
 from v3.catalog import CORE, TOTAL
 
-from . import challenge, dashboard, protocol, scope
+from . import dashboard, protocol, scope
 
 STAGES = ("direct", "assisted")
 
@@ -78,9 +78,10 @@ def summary(m, rows, sessions):
 
 
 def title(m, stats):
-    hard = stats["pack"] == challenge.PACK
-    domain = scope.title(stats["domain"], "challenge" if hard else "preview")
-    name = "Challenge" if hard else "preview"
+    profile = next((name for name, module in scope.CHALLENGES.items()
+                    if stats["pack"] == module.PACK), "preview")
+    domain = scope.title(stats["domain"], profile)
+    name = {"challenge": "Challenge", "challenge-2": "Challenge 2"}.get(profile, "preview")
     mode = " · unranked smoke" if stats["smoke"] else ""
     if m["protocol"]["repeats"] == 5:
         mode = " · confirmation"
@@ -109,12 +110,19 @@ def lines(m, stats):
     result.extend(["", f"{stats['requests']} requests, {stats['repairs']} repairs, "
                    f"{stats['accepted']} accepted, {stats['fixes']} strict fixes.",
                    f"{stats['assisted']['generation_s']} s in model requests over {stats['sessions']} sessions."])
+    for label, stage in (("First attempt", stats["direct"]), ("After policy", stats["assisted"])):
+        counts = stage["status_counts"]
+        budget = counts.get("generation_timeout", 0) + counts.get("truncated", 0)
+        wrong = counts.get("wrong_answer", 0)
+        other = stage["attempts"] - stage["solved"] - budget - wrong
+        result.append(f"{label} · {budget} generation budget misses, {wrong} wrong answers, "
+                      f"{other} other failures.")
     return "\n".join(result) + "\n"
 
 
 def artifacts(m, rows, sessions):
     names = evidence.artifacts(m, rows, sessions)
-    if m["protocol"]["version"] in (protocol.VERSION, protocol.PRIOR_DASHBOARD):
+    if m["protocol"]["version"] in (protocol.VERSION, protocol.PRIOR_DASHBOARD, protocol.PRIOR_CHALLENGE):
         names.append("dashboard.json")
     return names
 
@@ -130,7 +138,7 @@ def finish(folder, m):
     stats = summary(m, rows, sessions)
     score.write_json(folder / "scores.json", stats)
     (folder / "report.md").write_text(lines(m, stats), encoding="utf-8")
-    data = dashboard.build([(m, rows, stats)])
+    data = dashboard.sealed(folder, m, rows, stats)
     score.write_json(folder / "dashboard.json", data)
     (folder / "report.html").write_text(dashboard.render(data), encoding="utf-8")
     by_id = {d["id"]: d for d in m["protocol"]["tasks"]}
@@ -157,8 +165,8 @@ def load(folder):
          "Completed evidence changed")
     stats = summary(m, rows, sessions)
     need(evidence.read(folder / "scores.json") == stats, "Scores do not reproduce")
-    if m["protocol"]["version"] in (protocol.VERSION, protocol.PRIOR_DASHBOARD):
-        need(evidence.read(folder / "dashboard.json") == dashboard.build([(m, rows, stats)]),
+    if m["protocol"]["version"] in (protocol.VERSION, protocol.PRIOR_DASHBOARD, protocol.PRIOR_CHALLENGE):
+        need(evidence.read(folder / "dashboard.json") == dashboard.sealed(folder, m, rows, stats),
              "Dashboard data does not reproduce")
     return m, rows, stats
 

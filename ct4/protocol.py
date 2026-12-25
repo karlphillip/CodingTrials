@@ -15,7 +15,10 @@ from v3.catalog import ROOT
 from . import challenge, scope
 from .challenge import controls
 
-VERSION = "4.0.0-preview.3"
+VERSION = "4.0.0-preview.4"
+PRIOR_CHALLENGE = "4.0.0-preview.3"
+CHALLENGE_CODE = "d228571682dec000fdf893be039b7dad537dd03dfcbe5c79d69518677077e064"
+CHALLENGE_PACK_CODE = "88e1800154d941cd99ab084fee9968c42f3f617dd41a4975b7e261811457facf"
 # The first preview shipped a static table. Accept it only for reading sealed evidence.
 PREVIOUS = "4.0.0-preview.1"
 PREVIOUS_CODE = "8956e310197d559b1ff8996875bad5da2af3d21eb1d5888645855650e549396f"
@@ -39,11 +42,11 @@ def schedule(items, smoke, profile="preview", repeats=None):
 
 
 def settings(items, domain, smoke, profile="preview", confirmation=False):
-    hard = profile == "challenge"
+    hard = profile in scope.CHALLENGES
     need(not confirmation or (hard and not smoke), "Invalid confirmation mode")
     repeats = 1 if smoke else 5 if confirmation else pack.TRIALS
-    return dict(version=VERSION, domain=domain, pack=challenge.PACK if hard else "v3-projects",
-                pack_code=controls.code_id() if hard else pack.code_id(),
+    return dict(version=VERSION, domain=domain, pack=scope.CHALLENGES[profile].PACK if hard else "v3-projects",
+                pack_code=controls.code_id(profile) if hard else pack.code_id(),
                 code=code_id(), worker_code=ops.RELEASE, track="challenge" if hard else "projects",
                 case_seed=pack.SEED, smoke=smoke, repeats=repeats,
                 temperature=pack.TEMP, max_tokens=8192, timeout_s=300,
@@ -54,20 +57,24 @@ def settings(items, domain, smoke, profile="preview", confirmation=False):
 def validate(manifest, *, reading=False):
     p = manifest["protocol"]
     need(manifest["protocol_id"] == fingerprint(p), "Changed protocol")
-    legacy = {PREVIOUS: PREVIOUS_CODE, PRIOR_DASHBOARD: PRIOR_CODE}
+    legacy = {PREVIOUS: PREVIOUS_CODE, PRIOR_DASHBOARD: PRIOR_CODE, PRIOR_CHALLENGE: CHALLENGE_CODE}
     previous = reading and p.get("version") in legacy
     need(p.get("version") == VERSION or previous, "Expected a v4 preview run")
     need(type(p["smoke"]) is bool and type(p["windows"]) is bool
          and type(p["context"]) is int and p["context"] > 0
          and re.fullmatch(r"sha256:[a-f0-9]{64}", p["image"])
          and re.fullmatch(r"auto|off|[0-9]+", p["gpu_sampling"]), "Invalid run settings")
-    hard = p["pack"] == challenge.PACK
-    need(not (previous and hard), "Unknown historical pack")
-    profile = "challenge" if hard else "preview"
+    profiles = {module.PACK: name for name, module in scope.CHALLENGES.items()}
+    profile = profiles.get(p["pack"], "preview")
+    hard = profile != "preview"
+    if previous and hard:
+        need(p["version"] == PRIOR_CHALLENGE and p["pack"] == challenge.PACK, "Unknown historical pack")
     items = scope.projects(p["domain"], p["smoke"], profile)
     expected = settings(items, p["domain"], p["smoke"], profile, p["repeats"] == 5)
     if previous:
         expected.update(version=p["version"], code=legacy[p["version"]])
+        if hard:
+            expected["pack_code"] = CHALLENGE_PACK_CODE
     need(all(p[key] == v for key, v in expected.items()), "Wrong protocol, schedule or source")
     need(len(p["tasks"]) == len(items), "Wrong project count for domain")
     for project, saved in zip(items, p["tasks"]):
@@ -93,7 +100,7 @@ def comparison_path(folder):
 def plan(args):
     from . import report
     items = scope.projects(args.domain, args.smoke, args.profile)
-    hard = args.profile == "challenge"
+    hard = args.profile in scope.CHALLENGES
     need(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", args.label), "Use a simple run label")
     need(args.model and args.model.strip(), "Specify --model with the exact served ID")
     need(args.context > 0, "Record the actual positive --context")
@@ -103,7 +110,7 @@ def plan(args):
     ops.linux_engine()
     image = evaluate.image_id()
     # Receive the existing complete worker receipt. Filtering never runs unselected jobs.
-    info = controls.verify(image) if hard else pack.verify(image)
+    info = controls.verify(image, args.profile) if hard else pack.verify(image)
     manifest = pack.manifest(args, items, info, image)
     p = manifest["protocol"]
     p.update(settings(items, args.domain, args.smoke, args.profile, args.confirmation))
@@ -114,7 +121,7 @@ def plan(args):
     kind = "smoke" if args.smoke else "projects"
     if args.confirmation:
         kind = "confirmation"
-    folder = (RUNS / "challenge" if hard else RUNS) / f"{args.label}-{args.domain}-{kind}"
+    folder = (RUNS / args.profile if hard else RUNS) / f"{args.label}-{args.domain}-{kind}"
     archive = Path(str(folder) + ".zip")
     need(not archive.exists() and not folder.is_symlink(), "Run output is already in use")
     if args.match:

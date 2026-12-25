@@ -18,15 +18,16 @@ from tools.operations import need
 from v3 import protocol as pack
 from v3.catalog import CORE, DEV, ROOT, TOTAL
 
-from . import PACK, suite
+from ..scope import CHALLENGES
 
 RECEIPTS = ROOT / "checks" / "challenge"
 
 
-def code_id():
+def code_id(profile="challenge"):
+    roots = {Path(module.__file__).parent for module in (CHALLENGES["challenge"], CHALLENGES[profile])}
     return fingerprint([pack.code_id(), {
-        f.name: hashlib.sha256(f.read_bytes()).hexdigest()
-        for f in Path(__file__).parent.glob("*.py")
+        f.parent.name + "/" + f.name: hashlib.sha256(f.read_bytes()).hexdigest()
+        for root in roots for f in root.glob("*.py")
     }])
 
 
@@ -75,39 +76,40 @@ def control(t, image):
     return record
 
 
-def path_for(code, image):
+def path_for(code, image, profile="challenge"):
     need(re.fullmatch(r"sha256:[a-f0-9]{64}", image), "A Docker image ID is required")
-    return RECEIPTS / (fingerprint([PACK, code, image]) + ".json")
+    root = RECEIPTS if profile == "challenge" else RECEIPTS / profile
+    return root / (fingerprint([CHALLENGES[profile].PACK, code, image]) + ".json")
 
 
-def verify(image):
-    code = code_id()
-    path = path_for(code, image)
-    need(path.is_file(), "Missing matching controls. Run ct4 setup --profile challenge.")
+def verify(image, profile="challenge"):
+    code = code_id(profile)
+    path = path_for(code, image, profile)
+    need(path.is_file(), f"Missing matching controls. Run ct4 setup --profile {profile}.")
     data = json.loads(path.read_text())
     digest = data.pop("digest")
-    projects = suite()
-    need(digest == fingerprint(data) and data["pack"] == PACK and data["code"] == code
+    projects = CHALLENGES[profile].suite()
+    need(digest == fingerprint(data) and data["pack"] == CHALLENGES[profile].PACK and data["code"] == code
          and data["image"] == image and data["tasks"] == [pack.descriptor(t) for t in projects]
          and set(data["controls"]) == {t.id for t in projects}, "Mismatched Challenge controls")
     return [validate(t, data["controls"][t.id]) for t in projects]
 
 
-def setup(jobs):
+def setup(jobs, profile="challenge"):
     need(1 <= jobs <= 8, "Choose 1 to 8 workers.")
     ops.linux_engine()
     image = evaluate.image_id()
-    code = code_id()
-    path = path_for(code, image)
+    code = code_id(profile)
+    path = path_for(code, image, profile)
     if path.exists():
-        print(f"Reused {len(verify(image))} verified Challenge projects. No inference.")
+        print(f"Reused {len(verify(image, profile))} verified Challenge projects. No inference.")
         return
     actual = ops.docker_output("run", "--rm", "--pull=never", "--network=none",
                                "--read-only", "--cap-drop=ALL", "--user", "65534:65534",
                                "--entrypoint", "/usr/bin/sha256sum", image, "/opt/launch.py")
     need(actual.split()[:1] == [hashlib.sha256((ROOT/"labworker/launch.py").read_bytes()).hexdigest()],
          "Worker launcher differs from this release.")
-    projects = suite()
+    projects = CHALLENGES[profile].suite()
     records = {}
     with ProcessPoolExecutor(jobs) as pool:
         results = pool.map(control, projects, [image]*len(projects))
@@ -115,25 +117,25 @@ def setup(jobs):
             records[t.id] = result
             print(f"[{len(records)}/{len(projects)}] {t.id} both solutions passed, "
                   "starter and three faults detected", flush=True)
-    need(code == code_id(), "Challenge sources changed during setup")
-    data = dict(pack=PACK, code=code, image=image, tasks=[pack.descriptor(t) for t in projects],
+    need(code == code_id(profile), "Challenge sources changed during setup")
+    data = dict(pack=CHALLENGES[profile].PACK, code=code, image=image, tasks=[pack.descriptor(t) for t in projects],
                 controls=records)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x") as f:
         json.dump(dict(data, digest=fingerprint(data)), f, indent=2, allow_nan=False)
-    print(f"{len(verify(image))} Challenge projects verified. No inference.")
+    print(f"{len(verify(image, profile))} Challenge projects verified. No inference.")
 
 
-def doctor(strict):
-    state = dict(pack=PACK, worker=evaluate.IMAGE, verified_controls=0, issues=[])
+def doctor(strict, profile="challenge"):
+    state = dict(pack=CHALLENGES[profile].PACK, worker=evaluate.IMAGE, verified_controls=0, issues=[])
     try:
         ops.linux_engine()
         state["image"] = evaluate.image_id()
-        state["verified_controls"] = len(verify(state["image"]))
+        state["verified_controls"] = len(verify(state["image"], profile))
         state["transport"] = ops.route(os.getenv("LEB_TRANSPORT") or "auto")
         ops.ready_transport(SimpleNamespace(windows=state["transport"] == "windows"))
     except (OSError, ValueError, TypeError, KeyError, InfrastructureError, subprocess.SubprocessError) as e:
         state["issues"].append(str(e))
-    state["ready"] = not state["issues"] and state["verified_controls"] == 8
+    state["ready"] = not state["issues"] and state["verified_controls"] == len(CHALLENGES[profile].suite())
     ops.emit(state)
     return int(strict and not state["ready"])

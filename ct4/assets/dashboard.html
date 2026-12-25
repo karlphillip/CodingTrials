@@ -51,6 +51,12 @@
     <div id="repair-chart"></div>
    </section>
   </div>
+  <section class="panel" id="diagnostics">
+   <div class="panel-head"><h2>Efficiency and repeatability</h2><span>Whole run</span></div>
+   <div class="scroll" id="observations"></div>
+   <p class="note">Time and tokens per assisted solve include failed attempts and rejected repairs. Identical replies compare exact nonempty text. Source comparisons require two complete, parseable submissions. Identical output alone cannot establish seed reuse.</p>
+   <p class="note" id="calibration"></p>
+  </section>
   <section id="projects" class="panel">
    <div class="panel-head"><h2>Projects <span id="match-count"></span></h2><span id="result-stage"></span></div>
    <div class="filters">
@@ -59,6 +65,10 @@
     <select id="filter" aria-label="Filter by outcome">
      <option value="all">All outcomes</option><option value="miss">Any failure</option>
      <option value="fixed">Fixed by repair</option><option value="stable">Passed every trial</option>
+     <option value="budget">Generation budget miss</option>
+     <option value="duplicate">Repeated direct or repair text</option>
+     <option value="unchanged">Unchanged repair</option>
+     <option id="flagged" value="flagged">Calibration flag</option>
      <option id="diff" value="diff">Different outcomes</option>
     </select>
     <select id="sort" aria-label="Project order"><option value="miss">Most failures</option>

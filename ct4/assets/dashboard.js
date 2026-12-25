@@ -125,6 +125,34 @@ const statusName = value => value === "pass" ? "Passed" :
 const language = p => p.lang === "py" ? "Python" : "C++";
 const passed = r => r[stage].status === "pass";
 
+const flags = new Map((data.calibration?.results || []).map(p => [p.id, p.flags]));
+const share = v => v.comparable ? v.identical + "/" + v.comparable +
+  " (" + (100 * v.identical / v.comparable).toFixed(1) + "%)" : "No comparable pairs";
+const metric = n => n == null ? "Unknown" : num(Number(n.toFixed(2)));
+const identical = value => value == null ? "Unknown" : value ? "Same" : "Changed";
+function observations(runs) {
+  const names = [
+    ["Completion tokens / request second", r => metric(r.efficiency.completion_tokens_per_request_second)],
+    ["Active seconds / assisted solve", r => metric(r.efficiency.active_seconds_per_assisted_solve)],
+    ["Completion tokens / assisted solve", r => metric(r.efficiency.completion_tokens_per_assisted_solve)],
+    ["Projects with identical first replies", r => share(r.repetition.direct)],
+    ["Projects with identical repair replies", r => share(r.repetition.repair)],
+    ["Unchanged reply among attempted repairs", r => share(r.repairs.same_reply_attempted)],
+    ["Unchanged source among attempted repairs", r => share(r.repairs.same_source_attempted)],
+    ["Unchanged reply among accepted repairs", r => share(r.repairs.same_reply_accepted)],
+    ["Repair requests over budget", r => r.repairs.budget_misses]
+  ];
+  $("observations").innerHTML = '<table class="facts"><thead><tr><th>Metric</th>' +
+    runs.map((r, i) => '<th>' + badge(i) + ' ' + esc(r.label) + '</th>').join("") +
+    '</tr></thead><tbody>' + names.map(([name, get]) => '<tr><td>' + name + '</td>' +
+      runs.map(r => '<td>' + esc(get(r)) + '</td>').join("") + '</tr>').join("") + '</tbody></table>';
+  const c = data.calibration;
+  $("calibration").hidden = !c;
+  if (c) $("calibration").textContent = "Calibration across all " + c.models.length + " models · " +
+    (Object.entries(c.totals).map(([k, v]) => statusName(k) + " " + v).join(" · ") || "No flags") +
+    ". " + c.caution;
+}
+
 function trialView(id) {
   function grade(g) {
     const detail = g.status === "wrong_answer" && g.stress_failed && g.total - g.passed === g.stress_failed
@@ -133,10 +161,17 @@ function trialView(id) {
   }
   const lines = rowsFor(id).flatMap((trials, i) => trials.map(r => {
     const decision = !r.attempted ? "No repair" : r.selected === "repair" ? "Accepted" : "Rejected";
+    const change = r.attempted ? esc(identical(r.same_reply)) + " / " + esc(identical(r.same_source)) : "—";
+    const repair = r.attempted ? decision + " · " + esc(statusName(r.repair_status)) : decision;
     return `<tr><td>${badge(i)} Trial ${r.trial}</td><td>${grade(r.direct)}</td>
-      <td>${decision}</td><td>${grade(r.assisted)}</td><td>${duration(r[stage].seconds)}</td></tr>`;
+      <td>${repair}</td><td>${change}</td><td>${grade(r.assisted)}</td><td>${duration(r[stage].seconds)}</td></tr>`;
   }));
-  return `<table class="trials"><thead><tr><th>Run</th><th>First attempt</th><th>Repair</th>
+  const repeats = active().map((r, i) => {
+    const group = r.repetition.projects[id];
+    const label = v => v.distinct + " distinct / " + v.observed + " observed of " + v.requests;
+    return badge(i) + " First replies · " + label(group.direct) + " · Repairs · " + label(group.repair);
+  });
+  return repeats.join("<br>") + `<table class="trials"><thead><tr><th>Run</th><th>First attempt</th><th>Repair · development</th><th>Reply / source</th>
     <th>After policy</th><th>Trial time</th></tr></thead><tbody>${lines.join("")}</tbody></table>`;
 }
 
@@ -152,7 +187,7 @@ function projectRow(project) {
   return `<tr><td><button class="toggle" aria-expanded="false" aria-controls="detail-${id}" data-project="${id}">
     <span class="arrow" aria-hidden="true">›</span><code>${id}</code><span>${esc(project.title)}</span>
     </button></td><td>${esc(project.domain)}</td><td>${language(project)}</td>
-    <td>${esc(project.difficulty)}</td>${results.join("")}</tr>
+    <td>${esc(project.difficulty)}${(flags.get(project.id) || []).map(k => "<br><small>" + esc(statusName(k)) + "</small>").join("")}</td>${results.join("")}</tr>
     <tr id="detail-${id}" hidden><td colspan="${4 + results.length}"></td></tr>`;
 }
 
@@ -170,6 +205,13 @@ function projects() {
     if (filter === "miss" && !misses || filter === "stable" && misses) continue;
     if (filter === "fixed" && !all.some(fixed)) continue;
     if (filter === "diff" && !groups[0].some((t, i) => passed(t) !== passed(groups[1][i]))) continue;
+    if (filter === "budget" && !all.some(t => ["truncated","generation_timeout"].includes(t[stage].status))) continue;
+    if (filter === "unchanged" && !all.some(t => t.same_reply)) continue;
+    if (filter === "flagged" && !flags.get(p.id)?.length) continue;
+    if (filter === "duplicate" && !active().some(r => {
+      const group = r.repetition.projects[p.id];
+      return group.direct.duplicates || group.repair.duplicates;
+    })) continue;
     const slow = all.reduce((sum, t) => sum + t[stage].seconds, 0);
     found.push({p, miss: misses, slow});
   }
@@ -196,7 +238,19 @@ function details(runs) {
     ["Median trial time", r => r[stage].median_s.toFixed(2) + " s"],
     ["P95 trial time", r => r[stage].p95_s.toFixed(2) + " s"],
     ["Core passes retained under stress", r => `${r[stage].solved} of ${r[stage].core_solved}`],
-    ...Array.from(counts).sort().map(k => [statusName(k), r => r[stage].status_counts[k] || 0]),
+    ["Generation budget misses", r => r[stage].budget_misses],
+    ["Wrong answers", r => r[stage].wrong_answers],
+    ["Other failures", r => r[stage].other_failures],
+    ...Array.from(counts).filter(k => k !== "wrong_answer").sort().map(k => [statusName(k), r => r[stage].status_counts[k] || 0]),
+    ["Sampling across all requests"],
+    ["Requested temperature / token limit", r => r.sampling.requested.temperature + " / " + num(r.sampling.requested.max_tokens)],
+    ["Schedule seed", r => r.sampling.case_seed],
+    ["Requested generation seed", () => "Not sent"],
+    ...Object.keys(runs[0].sampling.provider).map(k => ["Provider " + k.replaceAll("_", " "), r => {
+      const info = r.sampling.provider[k];
+      const summary = info.constant == null ? info.distinct + " distinct" : String(info.constant);
+      return (info.coverage ? summary : "Unknown") + " · " + info.coverage + "/" + r.requests + " reported";
+    }]),
     ["Entire run"],
     ["Requests", r => r.requests], ["Model request time", r => duration(r.request_s)],
     ["Measured active time", r => duration(r.active_s)],
@@ -218,6 +272,7 @@ function redraw() {
   $("cards").innerHTML = runs.map(card).join("");
   plotDomains(runs);
   plotRepairs(runs);
+  observations(runs);
   details(runs);
   page = 0;
   projects();
@@ -258,7 +313,7 @@ $("export").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 5000);
 };
 const challenge = data.pack === "challenge-1";
-$("version").textContent = challenge ? "v4 Challenge" : data.version.startsWith("4.") ? "v4 preview" : "v3";
+$("version").textContent = data.pack === "challenge-2" ? "v4 Challenge 2" : challenge ? "v4 Challenge" : data.version.startsWith("4.") ? "v4 preview" : "v3";
 $("heading").textContent = multi ? "Model comparison" : data.smoke ? "Smoke test" : "Benchmark results";
 const scope = data.domain === "all" ? (challenge ? "C++ and Graphics" : "All domains") : data.domains[0] + " only";
 const count = data.projects.length;
@@ -271,6 +326,7 @@ $("subtitle").textContent = (data.smoke ? "Unranked · " : data.repeats === 5 ? 
 for (const d of data.domains) $("domain").add(new Option(d, d));
 if (data.domains.length === 1) $("domain").hidden = true;
 if (!multi) $("diff").remove();
+if (!data.calibration) $("flagged").remove();
 redraw();
 if (count === 1) document.querySelector(".toggle").click();
 $("fallback").hidden = true;

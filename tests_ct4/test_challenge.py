@@ -200,6 +200,9 @@ class Workflow(unittest.TestCase):
         data = dashboard.verified_data([a, b])
         self.assertEqual(data["domains"], ["C++", "Graphics"])
         self.assertEqual(data["pack"], "challenge-1")
+        self.assertEqual(data["calibration"], calibration.summarize(data))
+        self.assertEqual(data["runs"][1]["repetition"]["repair"]["identical"], 8)
+        self.assertEqual(data["runs"][1]["repairs"]["same_reply_attempted"]["identical"], 0)
         self.assertIn("C++ and Graphics", (a / "report.md").read_text())
         self.assertEqual(data["runs"][1]["repairs"]["fixes"], 24)
         out = self.home / "audit.json"

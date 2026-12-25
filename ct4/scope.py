@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from tools.operations import need
 from v3.catalog import suite
 
-from . import challenge
+from . import challenge, expanded
 
 
 @dataclass(frozen=True)
@@ -47,14 +47,15 @@ def choose(domain, available):
     return (domain,)
 
 
-RUNNABLE = ("preview", "challenge")
+CHALLENGES = {"challenge": challenge, "challenge-2": expanded}
+RUNNABLE = ("preview", *CHALLENGES)
 
 
 def projects(domain, smoke=False, profile="preview"):
     need(profile in RUNNABLE, "This profile is a design inventory only")
     available = challenge.DOMAINS if profile == "challenge" else CORE
     titles = {DOMAINS[key].title for key in choose(domain, available)}
-    catalog = challenge.suite if profile == "challenge" else suite
+    catalog = CHALLENGES[profile].suite if profile in CHALLENGES else suite
     items = [t for t in catalog(smoke) if t.domain in titles]
     need({t.domain for t in items} == titles, "Missing requested domain")
     return items
@@ -74,7 +75,7 @@ PROFILES = {"pilot": 1, "quick": 1, "standard": 3, "research": 3}
 
 def inventory(domain, profile, smoke=False, confirmation=False):
     """Provide an offline preview even on a machine without a worker or server."""
-    need(not confirmation or (profile == "challenge" and not smoke),
+    need(not confirmation or (profile in CHALLENGES and not smoke),
          "Confirmation requires a non-smoke Challenge run")
     if profile in RUNNABLE:
         rows = [dict(id=t.id, domain=t.domain, language=t.lang, title=t.title,
