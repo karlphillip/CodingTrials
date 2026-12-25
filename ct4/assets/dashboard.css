@@ -96,7 +96,7 @@ th:last-child,td:last-child {padding-right:0}
 .facts td:first-child {font-weight:400}
 .repairs .facts tr:last-child td {font-weight:700;color:var(--ink);padding-bottom:0}
 .repairs .facts td:not(:first-child) {width:27%}
-#projects,#details {margin-bottom:18px}
+#diagnostics,#projects,#details {margin-bottom:18px}
 #match-count {display:inline-block;font-size:12px;background:var(--light);padding:3px 8px;vertical-align:2px;border-radius:15px}
 .filters {gap:10px;font-size:13px;margin:0 0 16px}
 .filters input {flex:1}

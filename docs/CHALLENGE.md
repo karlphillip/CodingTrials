@@ -1,5 +1,7 @@
 # CodingTrials v4 Challenge
 
+For the four-domain collection use [Challenge 2](CHALLENGE-2.md). This guide covers the original eight projects. After upgrading to preview.4, prepare a fresh receipt for this profile before new runs. Completed preview.3 evidence remains readable without setup.
+
 This opt-in pilot contains four C++ engineering and four 3D graphics projects. All eight use C++20. They exercise the proposed Expert slots from the v4 design. **Challenge is a provisional label.** No success rate on a local or frontier model is implied. The default preview retains the original Intermediate, Advanced and Expert projects.
 
 ## Use a coding agent

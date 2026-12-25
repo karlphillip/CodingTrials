@@ -61,7 +61,7 @@ def run_data(m, rows, stats):
                 trials=trials, **{s: stage_data([r[s] for r in rows], stats[s]) for s in STAGES})
 
 
-def build(records):
+def build(records, folders=None):
     first = records[0][0]
     p = first["protocol"]
     for other, _, _ in records[1:]:
@@ -74,11 +74,26 @@ def build(records):
     projects = [{key: t[key] for key in ("id", "domain", "title", "lang", "difficulty")}
                 for t in p["tasks"]]
     # Historical exports must continue reproducing their original sealed JSON.
-    extras = dict(pack=challenge.PACK) if hard else {}
-    return dict(schema=SCHEMA, version=p["version"], protocol_id=first["protocol_id"], **extras,
+    extras = dict(pack=p["pack"]) if p.get("pack") in (challenge.PACK, "challenge-2") else {}
+    data = dict(schema=SCHEMA, version=p["version"], protocol_id=first["protocol_id"], **extras,
                 domain=p.get("domain", "all"), domains=domains, smoke=p["smoke"],
                 context=p["context"], repeats=p["repeats"], projects=projects,
                 runs=[run_data(*record) for record in records])
+    if folders is not None:
+        from . import calibration, diagnostics
+        for run, (m, rows, _), folder in zip(data["runs"], records, folders, strict=True):
+            diagnostics.enrich(run, m, rows, folder)
+        if (not p["smoke"] and len(records) >= 2
+                and len({run["model"] for run in data["runs"]}) == len(records)):
+            data["calibration"] = calibration.summarize(data)
+    return data
+
+
+def sealed(folder, manifest, rows, stats):
+    # Reproduce historical sidecars exactly. Standalone exports can add new diagnostics.
+    historical = (protocol.PREVIOUS, protocol.PRIOR_DASHBOARD, protocol.PRIOR_CHALLENGE)
+    folders = None if manifest["protocol"]["version"] in historical else [folder]
+    return build([(manifest, rows, stats)], folders)
 
 
 def fallback(data):
@@ -101,6 +116,8 @@ def render(data):
 
     title = ("Challenge · " + scope.title(data["domain"], "challenge")
              if data.get("pack") == challenge.PACK else scope.title(data["domain"]))
+    if data.get("pack") == "challenge-2":
+        title = "Challenge 2 · " + title
     if data["smoke"]:
         title += " · Unranked smoke"
     # An HTML parser recognizes script end tags even inside a JSON string.
@@ -135,7 +152,7 @@ def verified_data(folders, out=None):
         seen.add(receipt["digest"])
         load = evidence.load if receipt["version"] == v3.VERSION else report.load
         records.append(load(folder))
-    return build(records)
+    return build(records, folders)
 
 
 def export(folders, out):

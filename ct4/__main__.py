@@ -21,7 +21,7 @@ def parse(argv):
     listing = cmds.add_parser("list", help="preview the selection without a model or worker")
     listing.add_argument("--json", action="store_true")
     listing.add_argument("--profile", default="preview", choices=(*scope.RUNNABLE, *scope.PROFILES),
-                         help="preview and challenge are runnable. Other profiles are planned slots")
+                         help="preview, challenge and challenge-2 are runnable. Other profiles are planned slots")
     run = cmds.add_parser("run", help="benchmark all projects or one domain")
     controls = cmds.add_parser("native-controls", help="test trusted bundled controls only, no receipt")
     setup = cmds.add_parser("setup", help="verify this pack on the installed Docker worker")
@@ -61,8 +61,8 @@ def parse(argv):
     review.add_argument("folders", type=input_path, nargs="+", metavar="FOLDER")
     review.add_argument("--out", type=input_path, metavar="FILE.json")
     args = app.parse_args(argv)
-    if getattr(args, "confirmation", False) and (args.profile != "challenge" or args.smoke):
-        app.error("--confirmation requires --profile challenge without --smoke")
+    if getattr(args, "confirmation", False) and (args.profile not in scope.CHALLENGES or args.smoke):
+        app.error("--confirmation requires a Challenge profile without --smoke")
     if hasattr(args, "domain"):
         if args.domain and len(args.domain) != 1:
             app.error("Specify --domain once, or omit it to run all domains")
@@ -85,19 +85,19 @@ def main(argv=None):
                     print(f"{task['id']:7} {task['domain']:26} {task.get('title', '')}".rstrip())
                 print(f"Projects {data['projects']} · repeats {data['repeats']} · trials {data['trials']}")
         elif args.action == "setup":
-            if args.profile == "challenge":
-                challenge_controls.setup(args.jobs)
+            if args.profile in scope.CHALLENGES:
+                challenge_controls.setup(args.jobs, args.profile)
             else:
                 pack.setup(jobs=args.jobs)
         elif args.action == "doctor":
-            if args.profile == "challenge":
-                return challenge_controls.doctor(args.require_ready)
+            if args.profile in scope.CHALLENGES:
+                return challenge_controls.doctor(args.require_ready, args.profile)
             from v3.cli import doctor
             return doctor(args.require_ready)
         elif args.action == "native-controls":
             items = scope.projects(args.domain, args.smoke, args.profile)
             for i, t in enumerate(items, 1):
-                if args.profile == "challenge":
+                if args.profile in scope.CHALLENGES:
                     challenge_controls.control(t, evaluate.NATIVE)
                     result = "two solutions, starter and three faults OK"
                 else:

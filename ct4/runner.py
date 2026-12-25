@@ -10,7 +10,7 @@ from tools.operations import need
 from v3 import results as evidence
 from v3 import runner as worker
 
-from . import dashboard, protocol, report, scope
+from . import dashboard, diagnostics, protocol, report, scope
 
 
 def prepare(folder, manifest, resume):
@@ -59,7 +59,8 @@ def execute(manifest, folder, resume=False):
                 print(f"[{len(rows)+1}/{len(order)}] {task_id} trial {n}", end=" ", flush=True)
                 begin = time.monotonic()
                 cost = dict(request_s=0.0, requests=0)
-                row = worker.trial(items[task_id], n, manifest, folder, cost)
+                with diagnostics.observe(manifest):
+                    row = worker.trial(items[task_id], n, manifest, folder, cost)
                 row["clock"] = dict(session=key, start_s=round(begin-start, 6),
                                     end_s=round(time.monotonic()-start, 6),
                                     fresh_calls=cost["requests"],
