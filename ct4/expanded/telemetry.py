@@ -44,7 +44,7 @@ Row replay(const Row& a) {
     int n=a[0], b=a[1], w=a[2];
     std::map<int,double> pending;
     Row out;
-    for(size_t i=4;i<a.size();i+=2) {
+    for(std::size_t i=4;i<a.size();i+=2) {
         int p=a[i];
         if(distance_mod(p,b,n)<w) pending.emplace(p,a[i+1]);
         Row delivered;
@@ -67,7 +67,7 @@ Row replay(const Row& a) {
     int n=a[0], b=a[1], w=a[2];
     std::deque<int> buffer(w,-1);
     Row out;
-    for(size_t i=4;i<a.size();i+=2) {
+    for(std::size_t i=4;i<a.size();i+=2) {
         int d=distance_mod(a[i],b,n);
         if(d<w && buffer[d]<0) buffer[d]=a[i+1];
         Row ready;
@@ -93,7 +93,7 @@ Row replay(const Row& a) {
     int b=a[1];
     Row out;
     std::map<int,double> pending;
-    for(size_t i=4;i<a.size();i+=2) {
+    for(std::size_t i=4;i<a.size();i+=2) {
         int p=a[i];
         if(p>=b) pending[p]=a[i+1];
         Row ready;

@@ -53,7 +53,7 @@ Row replay(const Row& a) {
     std::map<int,Block> table;
     int capacity=a[0], freeBytes=capacity;
     Row out;
-    for(size_t i=3;i<a.size();i+=4) {
+    for(std::size_t i=3;i<a.size();i+=4) {
         int op=a[i], z=a[i+2], step=a[i+3];
         auto& b=table[int(a[i+1])];
         if(op==1 && b.start<0) {
@@ -83,7 +83,7 @@ Row replay(const Row& a) {
     Row out;
     std::map<int,int> addresses;
     int tail=0, freeBytes=a[0];
-    for(size_t i=3;i<a.size();i+=4) {
+    for(std::size_t i=3;i<a.size();i+=4) {
         int id=a[i+1], size=a[i+2];
         if(a[i]==1 && !addresses.count(id)) {
             int p=align_up(tail,a[i+3]);

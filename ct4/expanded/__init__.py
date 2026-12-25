@@ -45,7 +45,7 @@ def python_project(key, title, spec, cases, oracle, reference, alternate, starte
 def cpp_project(key, title, spec, cases, oracle, api, reference, alternate, starter, faults):
     # The locked probe exercises a public policy API independently of the state machine.
     locked = {"types.hpp": (SHARED / "types.hpp").read_text(),
-              "api.hpp": '#pragma once\n#include "types.hpp"\n' + api,
+              "api.hpp": '#pragma once\n#include <cstddef>\n#include "types.hpp"\n' + api,
               "main.cpp": '#include "api.hpp"\n' + """
 Row solve(const Row& input) {
     Row out = probe(input);

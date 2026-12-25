@@ -54,7 +54,7 @@ Row replay(const Row& a) {
     Row best(n,-1);
     best[0]=a[1];
     for(int pass=1;pass<n;++pass) {
-        for(size_t i=5;i<a.size();i+=5) {
+        for(std::size_t i=5;i<a.size();i+=5) {
             int u=a[i], v=a[i+1];
             if(best[u]<0) continue;
             int arrival=depart(best[u],a[i+2],a[i+3])+a[i+4];
@@ -70,7 +70,7 @@ STARTER = """
 Row replay(const Row& a) {
     Row best(int(a[0]),-1);
     best[0]=a[1];
-    for(size_t i=5;i<a.size();i+=5) {
+    for(std::size_t i=5;i<a.size();i+=5) {
         int u=a[i], v=a[i+1];
         if(best[u]>=0) best[v]=depart(best[u],a[i+2],a[i+3])+a[i+4];
     }
@@ -91,6 +91,6 @@ def build():
     0<=f<p, 0<=start,test<=10000. No dependence on previous calls.
     """, records(), oracle, API, POLICY, REPLAY,
                       (POLICY.replace("return t+(f+p-t%p)%p;", "while(t%p!=f) ++t; return t;"),
-                       REPLAY.replace("size_t i=5;i<a.size();i+=5", "int i=int(a.size())-5;i>=5;i-=5")),
+                       REPLAY.replace("std::size_t i=5;i<a.size();i+=5", "int i=int(a.size())-5;i>=5;i-=5")),
                       ("t+(f+p-t%p)%p", "t"), ("pass<n", "pass<2"),
                       (" || arrival<best[v]", ""), STARTER)

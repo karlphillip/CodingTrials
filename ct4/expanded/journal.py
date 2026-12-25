@@ -50,7 +50,7 @@ Row replay(const Row& a) {
     Page disk{}, live{};
     std::vector<Page> undo;
     Row out;
-    for(size_t i=2;i<a.size();i+=3) {
+    for(std::size_t i=2;i<a.size();i+=3) {
         int op=a[i];
         if(op==1) live[int(a[i+1])]+=a[i+2];
         if(op==2) undo.push_back(live);
@@ -75,7 +75,7 @@ Row replay(const Row& a) {
     std::array<int,4> live{}, snapshot{}, disk{};
     bool open=false;
     Row out;
-    for(size_t i=2;i<a.size();i+=3) {
+    for(std::size_t i=2;i<a.size();i+=3) {
         int op=a[i];
         if(op==1) live[int(a[i+1])]+=a[i+2];
         if(op==2) { snapshot=live; open=true; }
