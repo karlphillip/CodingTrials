@@ -66,6 +66,7 @@ def build(records, folders=None):
     p = first["protocol"]
     for other, _, _ in records[1:]:
         need(not p["smoke"] and not other["protocol"]["smoke"], "Smoke runs are unranked")
+        need("study" not in p and "study" not in other["protocol"], "Unranked studies use budget-report")
         need(first["protocol_id"] == other["protocol_id"],
              "Incompatible runs. Use identical protocols and domains.")
     hard = p.get("pack") == challenge.PACK
@@ -74,15 +75,21 @@ def build(records, folders=None):
     projects = [{key: t[key] for key in ("id", "domain", "title", "lang", "difficulty")}
                 for t in p["tasks"]]
     # Historical exports must continue reproducing their original sealed JSON.
-    extras = dict(pack=p["pack"]) if p.get("pack") in (challenge.PACK, "challenge-2") else {}
+    extras = dict(pack=p["pack"]) if p.get("pack") in ("challenge-1", "challenge-2", "challenge-3") else {}
+    if "study" in p:
+        extras.update(study=p["study"], max_tokens=p["max_tokens"], timeout_s=p["timeout_s"])
     data = dict(schema=SCHEMA, version=p["version"], protocol_id=first["protocol_id"], **extras,
                 domain=p.get("domain", "all"), domains=domains, smoke=p["smoke"],
                 context=p["context"], repeats=p["repeats"], projects=projects,
                 runs=[run_data(*record) for record in records])
     if folders is not None:
         from . import calibration, diagnostics
-        for run, (m, rows, _), folder in zip(data["runs"], records, folders, strict=True):
+        for run, (m, rows, stats), folder in zip(data["runs"], records, folders, strict=True):
             diagnostics.enrich(run, m, rows, folder)
+            if "device" in stats:
+                run["device"] = stats["device"]
+            if p["version"] == protocol.PREVIEW5:
+                diagnostics.request_details(run, rows)
         if (not p["smoke"] and len(records) >= 2
                 and len({run["model"] for run in data["runs"]}) == len(records)):
             data["calibration"] = calibration.summarize(data)
@@ -116,8 +123,10 @@ def render(data):
 
     title = ("Challenge · " + scope.title(data["domain"], "challenge")
              if data.get("pack") == challenge.PACK else scope.title(data["domain"]))
-    if data.get("pack") == "challenge-2":
-        title = "Challenge 2 · " + title
+    if data.get("pack") in ("challenge-2", "challenge-3"):
+        title = data["pack"].replace("-", " ").title() + " · " + title
+    if data.get("study"):
+        title += f" · Unranked study · {data['max_tokens']} tokens"
     if data["smoke"]:
         title += " · Unranked smoke"
     # An HTML parser recognizes script end tags even inside a JSON string.

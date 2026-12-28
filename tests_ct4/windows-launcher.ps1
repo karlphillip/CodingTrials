@@ -32,6 +32,8 @@ public class DomainControllerFixture {
 '@
     Test-DomainArguments 'run Full-A --plan' 'run|Full-A|--plan'
     Test-DomainArguments 'run Focus-A --domain vision --plan' 'run|Focus-A|--domain|vision|--plan'
+    Test-DomainArguments 'run Study --profile challenge-2 --domain graphics --project CG-032 --budget 16384 --plan' 'run|Study|--profile|challenge-2|--domain|graphics|--project|CG-032|--budget|16384|--plan'
+    Test-DomainArguments 'run Trial --profile challenge-3 --telemetry --plan' 'run|Trial|--profile|challenge-3|--telemetry|--plan'
     Test-DomainArguments 'list --domain C++' 'list|--domain|C++'
     Test-DomainArguments 'list --domain "3D graphics"' 'list|--domain|3D graphics'
     Test-DomainArguments 'run Pilot --profile challenge --domain cpp --smoke --plan' 'run|Pilot|--profile|challenge|--domain|cpp|--smoke|--plan'

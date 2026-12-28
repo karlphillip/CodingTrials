@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from tools.operations import need
 from v3.catalog import suite
 
-from . import challenge, expanded
+from . import advanced, challenge, expanded
 
 
 @dataclass(frozen=True)
@@ -47,7 +47,7 @@ def choose(domain, available):
     return (domain,)
 
 
-CHALLENGES = {"challenge": challenge, "challenge-2": expanded}
+CHALLENGES = {"challenge": challenge, "challenge-2": expanded, "challenge-3": advanced}
 RUNNABLE = ("preview", *CHALLENGES)
 
 

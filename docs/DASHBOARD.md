@@ -29,9 +29,19 @@ Choose a new HTML filename in an existing directory outside the inputs. The comm
 
 Multi-run dashboards require distinct completed runs with identical protocol IDs. Each unranked smoke run can be viewed individually. Separate domains, different settings bound by the protocol and different benchmark versions belong in separate dashboards.
 
-This release writes **4.0.0-preview.4** results. The exporter also reads verified v3 and preview.1 through preview.3 folders. Original archives keep their historical reports. Finish interrupted earlier runs on their original revisions ([preview.1](https://github.com/karlphillip/CodingTrials/commit/c1f7b029d63c101ed8e343f870bcdb17814a8224163a9ee6952edef7105604ab), [preview.3](https://github.com/karlphillip/CodingTrials/commit/fd3520970290d8eb9f0de72a1921c13fbe6850814d5ec37e1ae99170a2cd688b) or [preview.2](https://github.com/karlphillip/CodingTrials/commit/5ef59cd750477573cfc5d89bc54dd4cfb203d4d4a498211205b0810bf9ff4ae0)). Existing v2 evidence uses its original launcher.
+This release writes **4.0.0-preview.5** results. The exporter also reads verified v3 and preview.1 through [preview.4](PREVIEW-5.md#matched-runs-across-releases) folders. Original archives keep their historical reports. Finish interrupted earlier runs on their original revisions ([preview.1](https://github.com/karlphillip/CodingTrials/commit/c1f7b029d63c101ed8e343f870bcdb17814a8224163a9ee6952edef7105604ab), [preview.3](https://github.com/karlphillip/CodingTrials/commit/fd3520970290d8eb9f0de72a1921c13fbe6850814d5ec37e1ae99170a2cd688b) or [preview.2](https://github.com/karlphillip/CodingTrials/commit/5ef59cd750477573cfc5d89bc54dd4cfb203d4d4a498211205b0810bf9ff4ae0)). Existing v2 evidence uses its original launcher.
 
 [Challenge](CHALLENGE.md) dashboards include `pack: challenge-1` in JSON. A full Challenge run covers C++ and Graphics. It cannot be combined with a default run or a different repeat count. The offline `calibrate` command analyzes compatible runs without changing any score.
+
+## Matched models and hardware
+
+The comparison table lists all included models and updates when you switch stages. The pair selectors show where both models passed, only one passed or both failed at the same project and repeat position. Matching positions do not imply matching generation seeds or independent draws.
+
+Preview 5 adds request durations, completion tokens and finish reasons in `trials[].calls`. Truncations and generation timeouts include attempted repairs, even rejected ones. The `drafting` totals cover responses with valid numeric pairs from `timings`. Zero offers leave the acceptance rate undefined. No coverage leaves both counts unknown. These counters do not identify the drafting algorithm.
+
+Add `--telemetry` on every model in a new comparison to collect host RAM, GPU temperature and GPU power alongside memory. It changes the protocol and requires GPU monitoring enabled. Sampling targets five-second intervals. The `device` summary reports separate coverage counts, min available RAM, peak values and estimated device energy in Wh. Energy uses trapezoidal integration between consecutive valid readings at most ten seconds apart within one session. Check `observed_s` before comparing estimates. Missing fields remain unknown. Device samples can include unrelated work and miss short peaks. No wall-plug or per-process energy is measured.
+
+Single [budget studies](PREVIEW-5.md#study-generation-limits-separately) have individual dashboards. Compare caps with `budget-report` only.
 
 ## Diagnostic fields in new reports and offline exports
 

@@ -96,7 +96,7 @@ th:last-child,td:last-child {padding-right:0}
 .facts td:first-child {font-weight:400}
 .repairs .facts tr:last-child td {font-weight:700;color:var(--ink);padding-bottom:0}
 .repairs .facts td:not(:first-child) {width:27%}
-#diagnostics,#projects,#details {margin-bottom:18px}
+#overview,#diagnostics,#projects,#details {margin-bottom:18px}
 #match-count {display:inline-block;font-size:12px;background:var(--light);padding:3px 8px;vertical-align:2px;border-radius:15px}
 .filters {gap:10px;font-size:13px;margin:0 0 16px}
 .filters input {flex:1}
@@ -184,3 +184,8 @@ footer {padding:4px 0 25px;color:var(--muted);text-align:center;font-size:12px}
   * {print-color-adjust:exact}
   .panel {break-inside:avoid}
 }
+
+#overview th,#overview td {white-space:nowrap;padding-inline:12px}
+#overview td:first-child {white-space:normal;overflow-wrap:anywhere;min-width:170px}
+#overview .bar-score {display:block;background:linear-gradient(to right,#dbf5ee var(--score),#f1f5f9 var(--score));border-radius:5px;text-align:right;padding:5px 8px;min-width:78px}
+#paired {margin-top:14px}
