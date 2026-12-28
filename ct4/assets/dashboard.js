@@ -103,7 +103,7 @@ function plotRepairs(runs) {
     return `<div class="repair-line">${badge(i)}<div class="track">${widths.join("")}</div>
             <strong>${fixes}/${attempted} fixed</strong></div>`;
   });
-  if (data.projects.length === 1 && !runs[0].repairs.attempted) {
+  if (!multi && data.projects.length === 1 && !runs[0].repairs.attempted) {
     $("repair-chart").innerHTML = chart[0] +
       '<p class="note">The first answer passed development checks, so it was used for the final score.</p>';
     return;
@@ -163,8 +163,9 @@ function trialView(id) {
     const decision = !r.attempted ? "No repair" : r.selected === "repair" ? "Accepted" : "Rejected";
     const change = r.attempted ? esc(identical(r.same_reply)) + " / " + esc(identical(r.same_source)) : "—";
     const repair = r.attempted ? decision + " · " + esc(statusName(r.repair_status)) : decision;
+    const counts = r.calls ? Object.values(r.calls).map(c => num(c.completion_tokens)).join(" / ") : "—";
     return `<tr><td>${badge(i)} Trial ${r.trial}</td><td>${grade(r.direct)}</td>
-      <td>${repair}</td><td>${change}</td><td>${grade(r.assisted)}</td><td>${duration(r[stage].seconds)}</td></tr>`;
+      <td>${repair}</td><td>${change}</td><td>${grade(r.assisted)}</td><td>${duration(r[stage].seconds)}</td><td>${esc(counts)}</td></tr>`;
   }));
   const repeats = active().map((r, i) => {
     const group = r.repetition.projects[id];
@@ -172,7 +173,7 @@ function trialView(id) {
     return badge(i) + " First replies · " + label(group.direct) + " · Repairs · " + label(group.repair);
   });
   return repeats.join("<br>") + `<table class="trials"><thead><tr><th>Run</th><th>First attempt</th><th>Repair · development</th><th>Reply / source</th>
-    <th>After policy</th><th>Trial time</th></tr></thead><tbody>${lines.join("")}</tbody></table>`;
+    <th>After policy</th><th>Trial time</th><th>Tokens · first / repair</th></tr></thead><tbody>${lines.join("")}</tbody></table>`;
 }
 
 function projectRow(project) {
@@ -251,6 +252,22 @@ function details(runs) {
       const summary = info.constant == null ? info.distinct + " distinct" : String(info.constant);
       return (info.coverage ? summary : "Unknown") + " · " + info.coverage + "/" + r.requests + " reported";
     }]),
+    ...(runs[0].drafting ? [
+      ["Draft counters reported", r => r.drafting.coverage + "/" + r.requests],
+      ["Drafts accepted / offered", r => num(r.drafting.accepted) + " / " + num(r.drafting.offered)],
+      ["Draft acceptance", r => r.drafting.acceptance == null ? "Unknown" : pct(100*r.drafting.acceptance)],
+      ["Truncated responses including repairs", r => r.truncations],
+      ["Request timeouts including repairs", r => r.generation_timeouts]
+    ] : []),
+    ...(runs[0].device ? [
+      ["Device samples"],
+      ["Lowest available RAM (MiB)", r => num(r.device.min_available_ram_mib)],
+      ["Peak GPU temperature (°C)", r => metric(r.device.peak_gpu_c)],
+      ["Peak GPU power (W)", r => metric(r.device.peak_gpu_w)],
+      ["Estimated GPU energy (Wh) over sampled intervals", r => num(r.device.estimated_gpu_wh)],
+      ["Seconds covered by power estimates", r => metric(r.device.observed_s)],
+      ["RAM / temperature / power observations", r => [r.device.ram_samples,r.device.temperature_samples,r.device.power_samples].join(" / ")]
+    ] : []),
     ["Entire run"],
     ["Requests", r => r.requests], ["Model request time", r => duration(r.request_s)],
     ["Measured active time", r => duration(r.active_s)],
@@ -267,7 +284,33 @@ function details(runs) {
   $("protocol").textContent = "Protocol " + data.protocol_id;
 }
 
+function comparisonOverview() {
+  if (!multi) return;
+  $("overview").hidden = false;
+  $("overview-stage").textContent = stages[stage];
+  const cell = g => `<td><span class="bar-score" title="${ratio(g)}" style="--score:${pct(g.score)}">${pct(g.score)}</span></td>`;
+  const combined = data.domains.length > 1;
+  const header = ["Run", ...data.domains, ...(combined ? ["Score"] : []), "All repeats", "Active time", "Tokens/s"];
+  const rows = data.runs.map((r,k) => {
+    const score = r[stage], slot = selected.indexOf(k);
+    return `<tr><td>${slot < 0 ? "" : badge(slot)} ${esc(r.model)}<br><small>${esc(r.label)}</small></td>
+      ${data.domains.map(d => cell(score.domains[d])).join("")}${combined ? cell(score) : ""}
+      <td>${score.reliable_projects}/${data.projects.length}</td><td>${duration(r.active_s)}</td>
+      <td>${metric(r.efficiency.completion_tokens_per_request_second)}</td></tr>`;
+  });
+  $("overview-table").innerHTML = '<table class="facts"><thead><tr>' +
+    header.map(k => "<th>" + esc(k) + "</th>").join("") +
+    "</tr></thead><tbody>" + rows.join("") + "</tbody></table>";
+  const counts = [0,0,0,0];
+  for (const project of data.projects) {
+    const [a,b] = rowsFor(project.id);
+    a.forEach((v,i) => counts[Number(passed(v)) + 2*Number(passed(b[i]))]++);
+  }
+  $("paired").textContent = `Matched trial positions · Both passed ${counts[3]} · A only ${counts[1]} · B only ${counts[2]} · Neither ${counts[0]}. Repeats share project inputs.`;
+}
+
 function redraw() {
+  comparisonOverview();
   const runs = active();
   $("cards").innerHTML = runs.map(card).join("");
   plotDomains(runs);
@@ -313,15 +356,15 @@ $("export").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 5000);
 };
 const challenge = data.pack === "challenge-1";
-$("version").textContent = data.pack === "challenge-2" ? "v4 Challenge 2" : challenge ? "v4 Challenge" : data.version.startsWith("4.") ? "v4 preview" : "v3";
-$("heading").textContent = multi ? "Model comparison" : data.smoke ? "Smoke test" : "Benchmark results";
+$("version").textContent = data.pack === "challenge-3" ? "v4 Challenge 3" : data.pack === "challenge-2" ? "v4 Challenge 2" : challenge ? "v4 Challenge" : data.version.startsWith("4.") ? "v4 preview" : "v3";
+$("heading").textContent = multi ? "Model comparison" : data.study ? "Unranked budget study" : data.smoke ? "Smoke test" : "Benchmark results";
 const scope = data.domain === "all" ? (challenge ? "C++ and Graphics" : "All domains") : data.domains[0] + " only";
 const count = data.projects.length;
 if (count === 1) {
   document.querySelector(".charts").classList.add("tiny");
   document.querySelector(".filters").hidden = document.querySelector(".pages").hidden = true;
 }
-$("subtitle").textContent = (data.smoke ? "Unranked · " : data.repeats === 5 ? "Confirmation · " : "") +
+$("subtitle").textContent = (data.study ? num(data.max_tokens) + " tokens · " + data.timeout_s + "s deadline · " : data.smoke ? "Unranked · " : data.repeats === 5 ? "Confirmation · " : "") +
   `${scope}  ·  ${count} project${count === 1 ? "" : "s"} × ${data.repeats} trial${data.repeats === 1 ? "" : "s"}  ·  ${num(data.context)} context`;
 for (const d of data.domains) $("domain").add(new Option(d, d));
 if (data.domains.length === 1) $("domain").hidden = true;

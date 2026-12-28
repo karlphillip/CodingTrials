@@ -6,7 +6,7 @@ Load one model and enable its local API. If the agent cannot see the endpoint, t
 
 ## Pick a prompt
 
-For the optional eight-project engineering track use the [Challenge prompts and instructions](CHALLENGE.md). The following examples use the default preview.
+For [Challenge 3, monitoring and token-budget studies](PREVIEW-5.md) use the Preview 5 instructions. For the optional eight-project engineering track use the [Challenge prompts and instructions](CHALLENGE.md). The following examples use the default preview.
 
 ### First run
 
@@ -80,7 +80,7 @@ Give the agent the run labels or folders to select specific results. One run is 
 
 ## Instructions for the agent
 
-Follow only the requested operation. Use the 64-project preview by default. For Challenge 2 follow [CHALLENGE-2.md](CHALLENGE-2.md). For an original Challenge request, follow [CHALLENGE.md](CHALLENGE.md) for its worker checks, selection and budgets. A smoke run ends after its own report. For progress, resume, dashboard export or evidence verification, go directly to [progress and results](#progress-and-results).
+Follow only the requested operation. Use the 64-project preview by default. For Challenge 3 or token-budget studies follow [PREVIEW-5.md](PREVIEW-5.md). For Challenge 2 follow [CHALLENGE-2.md](CHALLENGE-2.md). For an original Challenge request, follow [CHALLENGE.md](CHALLENGE.md) for its worker checks, selection and budgets. A smoke run ends after its own report. For progress, resume, dashboard export or evidence verification, go directly to [progress and results](#progress-and-results).
 
 ### 1. Find the checkout and launchers
 

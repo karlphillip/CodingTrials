@@ -11,7 +11,7 @@ from tools.operations import need
 from v3 import results as evidence
 from v3.catalog import CORE, TOTAL
 
-from . import dashboard, protocol, scope
+from . import dashboard, protocol, scope, telemetry
 
 STAGES = ("direct", "assisted")
 
@@ -72,6 +72,8 @@ def summary(m, rows, sessions):
                  fixes=sum(r["assisted"]["solved"] and not r["direct"]["solved"] for r in rows),
                  sessions=len(sessions), active_s=round(measured, 4),
                  peak_mib=max((v[1] for s in sessions.values() for v in s["gpu"]["samples"]), default=None))
+    if p.get("telemetry"):
+        stats["device"] = telemetry.summary(sessions)
     for k in ("prompt_tokens", "completion_tokens"):
         stats[k] = sum(req[k] for req in calls) if all(type(req.get(k)) is int for req in calls) else None
     return stats
@@ -81,10 +83,12 @@ def title(m, stats):
     profile = next((name for name, module in scope.CHALLENGES.items()
                     if stats["pack"] == module.PACK), "preview")
     domain = scope.title(stats["domain"], profile)
-    name = {"challenge": "Challenge", "challenge-2": "Challenge 2"}.get(profile, "preview")
+    name = {"challenge": "Challenge", "challenge-2": "Challenge 2", "challenge-3": "Challenge 3"}.get(profile, "preview")
     mode = " · unranked smoke" if stats["smoke"] else ""
     if m["protocol"]["repeats"] == 5:
         mode = " · confirmation"
+    if "study" in m["protocol"]:
+        mode = f" · unranked budget study · {m['protocol']['max_tokens']} tokens"
     return f"CodingTrials v4 {name} · {domain}{mode} · {m['label']}"
 
 
@@ -114,15 +118,16 @@ def lines(m, stats):
         counts = stage["status_counts"]
         budget = counts.get("generation_timeout", 0) + counts.get("truncated", 0)
         wrong = counts.get("wrong_answer", 0)
-        other = stage["attempts"] - stage["solved"] - budget - wrong
+        extra = ", ".join(f"{name.replace('_', ' ')} × {n}" for name, n in sorted(counts.items())
+                          if name not in ("pass", "wrong_answer", "truncated", "generation_timeout"))
         result.append(f"{label} · {budget} generation budget misses, {wrong} wrong answers, "
-                      f"{other} other failures.")
+                      f"{extra or 'no other failures'}.")
     return "\n".join(result) + "\n"
 
 
 def artifacts(m, rows, sessions):
     names = evidence.artifacts(m, rows, sessions)
-    if m["protocol"]["version"] in (protocol.VERSION, protocol.PRIOR_DASHBOARD, protocol.PRIOR_CHALLENGE):
+    if m["protocol"]["version"] in (protocol.VERSION, protocol.PREVIEW4, protocol.PRIOR_DASHBOARD, protocol.PRIOR_CHALLENGE):
         names.append("dashboard.json")
     return names
 
@@ -165,7 +170,7 @@ def load(folder):
          "Completed evidence changed")
     stats = summary(m, rows, sessions)
     need(evidence.read(folder / "scores.json") == stats, "Scores do not reproduce")
-    if m["protocol"]["version"] in (protocol.VERSION, protocol.PRIOR_DASHBOARD, protocol.PRIOR_CHALLENGE):
+    if m["protocol"]["version"] in (protocol.VERSION, protocol.PREVIEW4, protocol.PRIOR_DASHBOARD, protocol.PRIOR_CHALLENGE):
         need(evidence.read(folder / "dashboard.json") == dashboard.sealed(folder, m, rows, stats),
              "Dashboard data does not reproduce")
     return m, rows, stats

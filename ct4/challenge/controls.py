@@ -24,7 +24,9 @@ RECEIPTS = ROOT / "checks" / "challenge"
 
 
 def code_id(profile="challenge"):
-    roots = {Path(module.__file__).parent for module in (CHALLENGES["challenge"], CHALLENGES[profile])}
+    target = CHALLENGES[profile]
+    modules = (CHALLENGES["challenge"], target, *getattr(target, "DEPENDENCIES", ()))
+    roots = {Path(module.__file__).parent for module in modules}
     return fingerprint([pack.code_id(), {
         f.parent.name + "/" + f.name: hashlib.sha256(f.read_bytes()).hexdigest()
         for root in roots for f in root.glob("*.py")

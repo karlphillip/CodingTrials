@@ -1,6 +1,8 @@
 # CodingTrials v4 Challenge 2
 
-Use `--profile challenge-2` for four equally weighted domains. This separate collection adds 12 projects and retains the four graphics projects from [Challenge 1](CHALLENGE.md) as anchors. Count those graphics projects once when describing coverage. Neither Challenge pack has a certified difficulty level. The default preview still covers 64 projects at three difficulty levels.
+Use `--profile challenge-2` for four equally weighted domains. This separate collection adds 12 projects and retains the four graphics projects from [Challenge 1](CHALLENGE.md) as anchors. Count those graphics projects once when describing coverage. No Challenge pack has a certified difficulty level. The default preview still covers 64 projects at three difficulty levels.
+
+For an existing Preview 4 comparison use [a separate checkout](PREVIEW-5.md#matched-runs-across-releases). [Challenge 3](PREVIEW-5.md) adds one project per domain under its own protocol.
 
 ## Start with a coding agent
 

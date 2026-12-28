@@ -15,7 +15,16 @@ from v3.catalog import ROOT
 from . import challenge, scope
 from .challenge import controls
 
-VERSION = "4.0.0-preview.4"
+PREVIEW5 = "4.0.0-preview.5"
+VERSION = PREVIEW5
+PREVIEW4 = "4.0.0-preview.4"
+PREVIEW4_CODE = "c001457a000ce0a59b3f8a88bddd9b457651dde2b6ae45e228d4a1a24febf559"
+PREVIEW4_PACKS = {
+    "challenge": "179de03bd90ea4652a23737ab131f857ea9820d36a89ba257bdc8d082a588417",
+    "challenge-2": "1bd21a15f4af6634fb4ed2d5961c52e5d61d40a425c3257c4ca53024a5bf7998",
+}
+BUDGETS = (8192, 16384, 32768)
+STUDY_TIMEOUT = 900
 PRIOR_CHALLENGE = "4.0.0-preview.3"
 CHALLENGE_CODE = "d228571682dec000fdf893be039b7dad537dd03dfcbe5c79d69518677077e064"
 CHALLENGE_PACK_CODE = "88e1800154d941cd99ab084fee9968c42f3f617dd41a4975b7e261811457facf"
@@ -41,7 +50,29 @@ def schedule(items, smoke, profile="preview", repeats=None):
     return [[key, trial] for key, trial in run.schedule({"protocol": full}) if key in ids]
 
 
-def settings(items, domain, smoke, profile="preview", confirmation=False):
+def selection(domain, smoke, profile, project):
+    items = scope.projects(domain, smoke, profile)
+    if project is None:
+        return items
+    subset = [t for t in items if t.id == project]
+    need(len(subset) == 1 and domain != "all", "Select one project within its --domain")
+    return subset
+
+
+def settings(items, domain, smoke, profile="preview", confirmation=False, *,
+             budget=None, project=None, telemetry=False):
+    need(type(telemetry) is bool, "Invalid telemetry mode")
+    extra = {}
+    if telemetry:
+        extra["telemetry"] = "device-v1"
+    if budget is not None:
+        need(profile in scope.CHALLENGES and not (smoke or confirmation)
+             and type(budget) is int and budget in BUDGETS, "Invalid token budget study")
+        extra["study"] = "token-budget"
+        if project is not None:
+            extra["project"] = project
+    else:
+        need(project is None, "--project requires --budget")
     hard = profile in scope.CHALLENGES
     need(not confirmation or (hard and not smoke), "Invalid confirmation mode")
     repeats = 1 if smoke else 5 if confirmation else pack.TRIALS
@@ -49,31 +80,46 @@ def settings(items, domain, smoke, profile="preview", confirmation=False):
                 pack_code=controls.code_id(profile) if hard else pack.code_id(),
                 code=code_id(), worker_code=ops.RELEASE, track="challenge" if hard else "projects",
                 case_seed=pack.SEED, smoke=smoke, repeats=repeats,
-                temperature=pack.TEMP, max_tokens=8192, timeout_s=300,
+                temperature=pack.TEMP, max_tokens=budget or 8192, timeout_s=STUDY_TIMEOUT if budget else 300,
                 stages=["direct", "assisted"], repair="on_development_failure",
-                grading="all-cases-all-builds", schedule=schedule(items, smoke, profile, repeats))
+                grading="all-cases-all-builds", schedule=schedule(items, smoke, profile, repeats), **extra)
 
 
 def validate(manifest, *, reading=False):
     p = manifest["protocol"]
     need(manifest["protocol_id"] == fingerprint(p), "Changed protocol")
-    legacy = {PREVIOUS: PREVIOUS_CODE, PRIOR_DASHBOARD: PRIOR_CODE, PRIOR_CHALLENGE: CHALLENGE_CODE}
+    legacy = {PREVIOUS: PREVIOUS_CODE, PRIOR_DASHBOARD: PRIOR_CODE, PRIOR_CHALLENGE: CHALLENGE_CODE,
+              PREVIEW4: PREVIEW4_CODE}
     previous = reading and p.get("version") in legacy
     need(p.get("version") == VERSION or previous, "Expected a v4 preview run")
     need(type(p["smoke"]) is bool and type(p["windows"]) is bool
          and type(p["context"]) is int and p["context"] > 0
+         and type(p["max_tokens"]) is int
          and re.fullmatch(r"sha256:[a-f0-9]{64}", p["image"])
          and re.fullmatch(r"auto|off|[0-9]+", p["gpu_sampling"]), "Invalid run settings")
     profiles = {module.PACK: name for name, module in scope.CHALLENGES.items()}
     profile = profiles.get(p["pack"], "preview")
     hard = profile != "preview"
-    if previous and hard:
+    study = "study" in p
+    need(not study or (not previous and p["study"] == "token-budget" and p["max_tokens"] in BUDGETS),
+         "Unknown budget study")
+    need("project" not in p or (study and isinstance(p["project"], str)), "Invalid project scope")
+    need("telemetry" not in p or (not previous and p["telemetry"] == "device-v1"
+                                   and p["gpu_sampling"] != "off"), "Invalid telemetry")
+    if previous and hard and p["version"] != PREVIEW4:
         need(p["version"] == PRIOR_CHALLENGE and p["pack"] == challenge.PACK, "Unknown historical pack")
-    items = scope.projects(p["domain"], p["smoke"], profile)
-    expected = settings(items, p["domain"], p["smoke"], profile, p["repeats"] == 5)
+    items = selection(p["domain"], p["smoke"], profile, p.get("project"))
+    expected = settings(items, p["domain"], p["smoke"], profile, p["repeats"] == 5,
+                        budget=p["max_tokens"] if study else None, project=p.get("project"),
+                        telemetry="telemetry" in p)
+    if study:
+        need(p["context"] > p["max_tokens"], "Token budget leaves no prompt space")
     if previous:
         expected.update(version=p["version"], code=legacy[p["version"]])
-        if hard:
+        if hard and p["version"] == PREVIEW4:
+            need(profile in PREVIEW4_PACKS, "Unknown Preview 4 collection")
+            expected["pack_code"] = PREVIEW4_PACKS[profile]
+        if hard and p["version"] == PRIOR_CHALLENGE:
             expected["pack_code"] = CHALLENGE_PACK_CODE
     need(all(p[key] == v for key, v in expected.items()), "Wrong protocol, schedule or source")
     need(len(p["tasks"]) == len(items), "Wrong project count for domain")
@@ -88,6 +134,7 @@ def validate(manifest, *, reading=False):
 def compatible(a, b):
     left, right = a["protocol"], b["protocol"]
     need(not left["smoke"] and not right["smoke"], "Smoke runs are unranked")
+    need("study" not in left and "study" not in right, "Unranked studies use budget-report")
     need(left["pack"] == right["pack"], "Different project packs")
     need(left["domain"] == right["domain"], "Different domains. Match the same scope.")
     need(a["protocol_id"] == b["protocol_id"], "Different protocols. Check the plan settings.")
@@ -99,7 +146,9 @@ def comparison_path(folder):
 
 def plan(args):
     from . import report
-    items = scope.projects(args.domain, args.smoke, args.profile)
+    items = selection(args.domain, args.smoke, args.profile, args.project)
+    if args.budget:
+        need(not args.match and args.context > args.budget, "Studies require prompt space and no --match")
     hard = args.profile in scope.CHALLENGES
     need(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", args.label), "Use a simple run label")
     need(args.model and args.model.strip(), "Specify --model with the exact served ID")
@@ -113,7 +162,8 @@ def plan(args):
     info = controls.verify(image, args.profile) if hard else pack.verify(image)
     manifest = pack.manifest(args, items, info, image)
     p = manifest["protocol"]
-    p.update(settings(items, args.domain, args.smoke, args.profile, args.confirmation))
+    p.update(settings(items, args.domain, args.smoke, args.profile, args.confirmation,
+                      budget=args.budget, project=args.project, telemetry=args.telemetry))
     manifest["protocol_id"] = fingerprint(p)
     validate(manifest)
     if args.match:
@@ -122,6 +172,9 @@ def plan(args):
     if args.confirmation:
         kind = "confirmation"
     folder = (RUNS / args.profile if hard else RUNS) / f"{args.label}-{args.domain}-{kind}"
+    if args.budget:
+        target = args.project or args.domain
+        folder = RUNS / "studies" / args.profile / f"{args.label}-{target}-{args.budget}"
     archive = Path(str(folder) + ".zip")
     need(not archive.exists() and not folder.is_symlink(), "Run output is already in use")
     if args.match:

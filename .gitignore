@@ -2,6 +2,7 @@
 /runs/
 /checks/
 /reports/
+/benchmark-logs/
 /results/
 /artifacts/
 /local/

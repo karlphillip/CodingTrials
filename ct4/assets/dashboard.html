@@ -39,6 +39,11 @@
     <button data-stage="assisted" aria-pressed="true">After policy</button>
    </div>
   </div>
+  <section id="overview" class="panel" hidden>
+   <div class="panel-head"><h2>All models</h2><span id="overview-stage"></span></div>
+   <div class="scroll" id="overview-table"></div>
+   <p class="note" id="paired"></p>
+  </section>
   <div id="cards" class="grid" aria-live="polite"></div>
   <div class="grid charts">
    <section class="panel domain">
@@ -80,7 +85,7 @@
   <section id="details" class="panel">
    <div class="panel-head"><h2>Run details</h2><span id="details-stage"></span></div>
    <div id="metrics"></div>
-   <p class="note">A trial passes when every case and required build passes. After policy uses a repair only if it passes development checks. Trial time includes model requests through the selected stage. Active time excludes offline gaps and may omit unsaved work. GPU memory includes other applications. Missing usage is unknown.</p>
+   <p class="note">A trial passes when every case and required build passes. After policy uses a repair only if it passes development checks. Trial time includes model requests through the selected stage. Active time excludes offline gaps and may omit unsaved work. Device readings include other applications. Energy covers sampled GPU intervals only. Missing usage is unknown.</p>
    <p class="protocol" id="protocol"></p>
   </section>
   <footer>Generated locally by CodingTrials · Open this file offline or export the underlying JSON.</footer>

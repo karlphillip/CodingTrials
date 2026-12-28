@@ -10,7 +10,7 @@ from tools.operations import need
 from v3 import results as evidence
 from v3 import runner as worker
 
-from . import dashboard, diagnostics, protocol, report, scope
+from . import dashboard, diagnostics, protocol, report, runtime, scope, telemetry
 
 
 def prepare(folder, manifest, resume):
@@ -45,7 +45,8 @@ def execute(manifest, folder, resume=False):
         key = f"{len(reporting.read_sessions(folder))+1:03}"
         path = folder / "sessions" / (key + ".json")
         need(not path.exists(), "Duplicate session")
-        memory = worker.Memory(p["gpu_sampling"], start)
+        sampler = telemetry.Device if p.get("telemetry") else worker.Memory
+        memory = sampler(p["gpu_sampling"], start)
         info = dict(started_utc=run.utc(), resumed=resume, initial_rows=len(rows))
 
         def stamp(state):
@@ -85,18 +86,16 @@ def benchmark(args):
     p = m["protocol"]
     if args.plan:
         n = len(p["schedule"])
-        ops.emit(dict(version=p["version"], pack=p["pack"], domain=p["domain"],
+        ops.emit(dict(max_tokens=p["max_tokens"], timeout_s=p["timeout_s"],
+                      study=p.get("study"), project=p.get("project"), telemetry=p.get("telemetry"),
+                      ranked=not p["smoke"] and "study" not in p, version=p["version"], pack=p["pack"], domain=p["domain"],
                       protocol=m["protocol_id"], label=m["label"], model=m["model"],
                       context=p["context"], transport=ops.route(args.transport), smoke=p["smoke"],
                       projects=len(p["tasks"]), trials=p["repeats"], direct_budget=n,
                       repair_budget=n, requests_sent=0, output=str(folder),
                       comparison=str(protocol.comparison_path(folder)) if args.match else None))
         return
-    listing = ops.discover(args)
-    models = [v for v in listing.get("data", []) if isinstance(v, dict) and v.get("id") == m["model"]]
-    need(len(models) == 1, "The exact model must be advertised once")
-    reported = models[0].get("context_length")
-    need(reported is None or int(reported) == p["context"], "Server context differs from --context")
+    runtime.advertised(args)
     print(f"CodingTrials v4 · {p['pack']} · {scope.title(p['domain'], args.profile)} · "
           f"{len(p['tasks'])} projects")
     stats = execute(m, folder, args.resume)

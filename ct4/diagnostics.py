@@ -44,18 +44,24 @@ def observe(manifest):
         owner = threading.get_ident()
         request, sample = transport.request, transport.sample
         current = {}
+        drafts = {}
 
         def receive(url, windows, path, timeout, body=None):
             data = request(url, windows, path, timeout, body)
             if threading.get_ident() == owner and path == "chat/completions":
                 current.update(reported(data))
+                if isinstance(data, dict):
+                    drafts.update(draft_counts(data.get("timings")))
             return data
 
         def annotate(m, messages):
             if threading.get_ident() != owner or m is not manifest:
                 return sample(m, messages)
             current.clear()
+            drafts.clear()
             reply = sample(m, messages)
+            if drafts:
+                reply = dict(reply, draft_counts=drafts.copy())
             return dict(reply, reported_sampling=current.copy()) if current else reply
 
         try:
@@ -135,3 +141,34 @@ def enrich(run, manifest, rows, folder):
         summary.update(budget_misses=budget, wrong_answers=counts["wrong_answer"],
                        other_failures=summary["attempts"]-summary["solved"]-budget-counts["wrong_answer"])
     run["repairs"]["budget_misses"] = sum(t["repair_status"] in BUDGET for t in run["trials"])
+
+
+def draft_counts(timings):
+    """Recognize only complete pairs of numeric counters. Missing differs from zero."""
+    if isinstance(timings, dict):
+        for offered, accepted in (("drafts_offered", "drafts_accepted"), ("draft_n", "draft_n_accepted")):
+            n, k = timings.get(offered), timings.get(accepted)
+            if type(n) is int and type(k) is int and 0 <= k <= n <= 2**53:
+                return dict(offered=n, accepted=k)
+    return {}
+
+
+def request_details(run, rows):
+    counts = []
+    failures = Counter()
+    for trial, row in zip(run["trials"], rows, strict=True):
+        trial["calls"] = {}
+        for stage, call in row["requests"].items():
+            failures[call["failure"]] += 1
+            pair = call.get("draft_counts")
+            if pair:
+                counts.append(pair)
+            trial["calls"][stage] = dict(completion_tokens=call.get("completion_tokens"),
+                                         finish_reason=call.get("finish_reason"),
+                                         seconds=call["generation_s"])
+    run["truncations"] = failures["truncated"]
+    run["generation_timeouts"] = failures["generation_timeout"]
+    offered = sum(v["offered"] for v in counts) if counts else None
+    accepted = sum(v["accepted"] for v in counts) if counts else None
+    run["drafting"] = dict(coverage=len(counts), offered=offered, accepted=accepted,
+                           acceptance=rate(accepted, offered))

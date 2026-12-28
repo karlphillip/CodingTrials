@@ -41,6 +41,16 @@ On Linux use `python3 -B -m ct4`. Both examples work offline.
 
 ### Try the Challenge track
 
+[Preview 5 and Challenge 3](docs/PREVIEW-5.md) add four engineering projects to Challenge 2. Run 20 projects across four domains or five in one domain. You can also watch checkpoint progress with `status`, inspect a local model without generation and compare token budgets in a separate unranked study.
+
+```text
+Follow docs/PREVIEW-5.md. Prepare missing Challenge 3 controls on my
+existing worker and run one unranked smoke across the four new projects.
+Verify the report and open the dashboard. Stop before scored inference.
+```
+
+#### Challenge 2
+
 [Challenge 2](docs/CHALLENGE-2.md) covers Python, multi-file C++20, computer vision and graphics. Run all 16 projects or just four in one domain. Each scored project has three repeats by default.
 
 ```text
@@ -49,7 +59,7 @@ and run the four-domain Challenge 2 smoke test once. Open the dashboard
 and stop before scoring.
 ```
 
-List the new collection offline with `list --profile challenge-2`. For an upgrade, prepare the independent controls with `setup --profile challenge-2 --jobs 2`. The current release can verify earlier completed runs and [export updated views](docs/DASHBOARD.md) without inference. New scored comparisons require the same protocol.
+List Challenge 2 offline with `list --profile challenge-2`. For an upgrade, prepare the independent controls with `setup --profile challenge-2 --jobs 2`. The current release can verify earlier completed runs and [export updated views](docs/DASHBOARD.md) without inference. New scored comparisons require the same protocol.
 
 #### Original Challenge collection
 
