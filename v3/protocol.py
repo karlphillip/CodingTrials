@@ -22,12 +22,20 @@ RECEIPTS = ROOT / "checks" / "v3"
 RUNS = ROOT / "runs" / "v3"
 
 
-def code_id():
+def source_id():
+    """Exact source fingerprint, including the launcher and command parser."""
     paths = [ROOT / "codingtrials.py", ROOT / "codingtrials.cmd", ROOT / "tools/operations.py"]
     paths += sorted((ROOT / "v3").rglob("*.py"))
     return fingerprint([evaluate.code_id(), {
         str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths
     }])
+
+
+def code_id():
+    """Evaluation release used for control receipts, comparisons and resuming."""
+    from tools.v3_releases import EVALUATOR_BY_SOURCE
+    source = source_id()
+    return EVALUATOR_BY_SOURCE.get(source, source)
 
 
 def descriptor(t):
