@@ -1,0 +1,369 @@
+{
+  "schema": 1,
+  "domain": "python",
+  "projects": [
+    {
+      "id": "py31",
+      "title": "Overlapping feature rollouts",
+      "language": "py",
+      "difficulty": "intermediate",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconcile feature flags written over overlapping ranges.",
+      "expected_result": "Sorted live intervals after replacements, deletions and coalescing.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "py32",
+      "title": "Cyclic sensor sequence numbers",
+      "language": "py",
+      "difficulty": "intermediate",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Unwrap cyclic sensor counters.",
+      "expected_result": "Absolute sequence values relative to the preceding unwrapped observation.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "py33",
+      "title": "Windowed alarm debounce",
+      "language": "py",
+      "difficulty": "intermediate",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Detect threshold crossings in a rolling event stream.",
+      "expected_result": "Indices of upward crossings after channel-specific expiry.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "py34",
+      "title": "Sparse shard pagination",
+      "language": "py",
+      "difficulty": "intermediate",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Paginate versioned records across sparse shards.",
+      "expected_result": "At most the page limit of winning live records in increasing ID order.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "py35",
+      "title": "Nested transaction visibility",
+      "language": "py",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [
+        "preview"
+      ],
+      "goal": "Resolve nested writes, deletes and rollbacks.",
+      "expected_result": "Read results respecting inner commits and subsequent outer rollbacks.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "py36",
+      "title": "Weighted cache with leases",
+      "language": "py",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Manage a weighted cache with expiring leases.",
+      "expected_result": "Read sizes or miss markers under expiry, promotion and eviction.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "py37",
+      "title": "Quoted records across socket reads",
+      "language": "py",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Parse quoted records across arbitrary socket boundaries.",
+      "expected_result": "Field lengths with record separators even when quotes or CRLF split.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "py38",
+      "title": "Pinned build dependency order",
+      "language": "py",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Schedule prerequisites on a fixed worker pool.",
+      "expected_result": "Completion times by job ID or a cycle marker.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "py39",
+      "title": "Rolling median with missing samples",
+      "language": "py",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Compute rolling medians with missing observations.",
+      "expected_result": "Twice the median per positional window or the empty-window sentinel.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "py40",
+      "title": "Route fares with one transfer coupon",
+      "language": "py",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Plan a hop-limited route with a single optional discount.",
+      "expected_result": "Minimum fare and tie-broken path or the unreachable marker.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "py41",
+      "title": "Rollback of bad deployments",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Order rollback across cyclic deployment dependencies.",
+      "expected_result": "Sorted affected groups in rollback order with component separators.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "py42",
+      "title": "Schema migration alignment",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Align schemas with weighted edits and swaps.",
+      "expected_result": "Minimum edit cost and modular count of optimal alignments.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "py43",
+      "title": "Deadline-aware batch admission",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Select compatible time intervals by profit.",
+      "expected_result": "Optimal profit, duration and tie-broken job indices.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "py44",
+      "title": "Versioned range sums",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Answer queries over branching range updates.",
+      "expected_result": "Range sums from the requested versions without mutating their ancestors.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "py45",
+      "title": "Watermarks and one-to-one pairing",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Pair two event streams under advancing watermarks.",
+      "expected_result": "One-to-one index pairs in finalization order with unmatched events marked.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "py46",
+      "title": "Retry calendar for shared resources",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Schedule retries under worker and resource contention.",
+      "expected_result": "Final success times in job order after the required backoffs.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "PY-041",
+      "title": "Recover late sensor windows under duplicate delivery",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-2",
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [
+        "challenge-2"
+      ],
+      "goal": "Aggregate out-of-order events under duplicate delivery.",
+      "expected_result": "Discard count and window sums ordered by exclusive end time.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "PY-042",
+      "title": "Replay expiring leases with queued renewals",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-2",
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Replay expiring leases and priority renewals.",
+      "expected_result": "Waiting and active counts with sorted active IDs after each record.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "PY-043",
+      "title": "Compose overlapping range migrations without losing aliases",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-2",
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Translate overlapping ranges while retaining collisions.",
+      "expected_result": "Ordered maximal intervals of constant positive multiplicity.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "PY-044",
+      "title": "Resynchronize a chunked, escaped byte stream",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-2",
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Recover frames across escaped chunk boundaries.",
+      "expected_result": "Error counts and valid payloads in stream order without checksum bytes.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "PY-045",
+      "title": "Schedule dependent inference jobs before sensor deadlines",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [
+        "challenge-3",
+        "complete"
+      ],
+      "goal": "Schedule inference under release times, dependencies and mode changes.",
+      "expected_result": "Optimal reward, finishing time and tie-broken job order.",
+      "framework_versions": [
+        "4"
+      ]
+    }
+  ]
+}

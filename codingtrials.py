@@ -97,8 +97,8 @@ def main(argv=None):
     try:
         if os.name == "nt":
             return handoff(raw)
-        if sys.version_info < (3, 11) or platform.system() != "Linux":
-            raise RuntimeError("Use Linux with Python 3.11+ for the v2 controller.")
+        if sys.version_info < (3, 11) or platform.system() not in ("Linux", "Darwin"):
+            raise RuntimeError("Use Python 3.11+ on Linux, WSL or macOS.")
         os.chdir(ROOT)
         from bench.grader import InfrastructureError
         from tools import operations

@@ -1,0 +1,374 @@
+{
+  "schema": 1,
+  "domain": "graphics",
+  "projects": [
+    {
+      "id": "cg31",
+      "title": "Triangle strip restart",
+      "language": "py",
+      "difficulty": "intermediate",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Restart triangle strips without losing winding.",
+      "expected_result": "Flattened nondegenerate triangles with parity reset at every restart.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cg32",
+      "title": "Octahedral normal decoding",
+      "language": "cpp",
+      "difficulty": "intermediate",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Decode an octahedral normal map.",
+      "expected_result": "Unit XYZ vectors on both hemispheres, including fold boundaries.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cg33",
+      "title": "Seam-preserving mesh indexing",
+      "language": "py",
+      "difficulty": "intermediate",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Build a shared vertex buffer without destroying seams.",
+      "expected_result": "A vertex count and first-use indices with private vertices for missing normals.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cg34",
+      "title": "Perspective depth reconstruction",
+      "language": "cpp",
+      "difficulty": "intermediate",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Recover view distances from finite and infinite depth buffers.",
+      "expected_result": "Positive distances or the invalid sentinel, including reversed Z.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cg35",
+      "title": "Affine normal transport",
+      "language": "py",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Transform normals across reflected or singular frames.",
+      "expected_result": "A normalized inverse-transpose normal or an empty result for undefined directions.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cg36",
+      "title": "Ray and axis-aligned box intervals",
+      "language": "cpp",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Clip rays against closed boxes.",
+      "expected_result": "Entry and exit intervals for hits with parallel axes and tangencies handled.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cg37",
+      "title": "Welded half-edge adjacency",
+      "language": "py",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Recover adjacency from oriented mesh edges.",
+      "expected_result": "A neighbor or the prescribed boundary, winding or degeneracy code per edge.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cg38",
+      "title": "Stable fragment compositing",
+      "language": "cpp",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Blend overlapping translucent fragments.",
+      "expected_result": "Premultiplied RGBA in stable front-to-back order.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cg39",
+      "title": "Shortest arc pose interpolation",
+      "language": "py",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [
+        "preview"
+      ],
+      "goal": "Interpolate rotations across antipodal quaternion representations.",
+      "expected_result": "A unit orientation on the shortest arc even at extreme magnitudes.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cg40",
+      "title": "Toroidal texture filtering",
+      "language": "cpp",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Filter a repeating texture across its seams.",
+      "expected_result": "Bilinear samples that wrap at both borders and respect texel centers.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cg41",
+      "title": "Simultaneous voxel crossings",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Traverse a grid when several faces are crossed at once.",
+      "expected_result": "Ordered voxel indices for positive-length intersections only.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cg42",
+      "title": "Fixed-point raster ownership",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Assign shared raster edges deterministically.",
+      "expected_result": "A row-major map of first covering triangle IDs with uncovered samples marked.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cg43",
+      "title": "Nearest mesh feature in 3D",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Project a query onto a possibly collapsed triangle.",
+      "expected_result": "The closest point on the convex hull and its squared distance.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cg44",
+      "title": "Origin-independent polyline sampling",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Sample a path at large world coordinates.",
+      "expected_result": "Local XYZ positions preserving submillimeter detail through origin shifts.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cg45",
+      "title": "Frustum culling under shear",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Cull transformed boxes against clipping planes.",
+      "expected_result": "One classification per plane and an overall classification under shear.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cg46",
+      "title": "Tangent frame handedness",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct a tangent basis from positions and UVs.",
+      "expected_result": "An orthonormal tangent and handedness sign or an empty result for degeneracy.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "CG-008",
+      "title": "Camera jitter across nested world origins",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge",
+        "challenge-2",
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [
+        "challenge",
+        "challenge-2"
+      ],
+      "goal": "Project moving landmarks through nested frame changes.",
+      "expected_result": "Stable two-frame projections preserving submillimeter camera motion.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "CG-016",
+      "title": "Simplify a mesh without merging shells",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge",
+        "challenge-2",
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Collapse eligible mesh edges while preserving topology.",
+      "expected_result": "Accepted collapses and final oriented faces in the prescribed order.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "CG-024",
+      "title": "Balance environment and point light samples",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge",
+        "challenge-2",
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Combine environment and point light sampling.",
+      "expected_result": "Finite summed RGB estimates under extreme probability densities.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "CG-032",
+      "title": "Track a camera through joint limits and singular poses",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge",
+        "challenge-2",
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Track a gimbal target within joint limits.",
+      "expected_result": "Globally closest feasible poses even at singularities and unreachable targets.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "CG-045",
+      "title": "Resolve subpixel visibility and perspective attributes",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [
+        "challenge-3",
+        "complete"
+      ],
+      "goal": "Resolve subpixel depth and interpolate varying attributes.",
+      "expected_result": "Per-sample winner IDs and perspective-correct attributes with empty markers.",
+      "framework_versions": [
+        "4"
+      ]
+    }
+  ]
+}

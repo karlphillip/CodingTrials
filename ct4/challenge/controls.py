@@ -24,12 +24,12 @@ RECEIPTS = ROOT / "checks" / "challenge"
 
 
 def code_id(profile="challenge"):
-    target = CHALLENGES[profile]
-    modules = (CHALLENGES["challenge"], target, *getattr(target, "DEPENDENCIES", ()))
-    roots = {Path(module.__file__).parent for module in modules}
-    return fingerprint([pack.code_id(), {
-        f.parent.name + "/" + f.name: hashlib.sha256(f.read_bytes()).hexdigest()
-        for root in roots for f in root.glob("*.py")
+    # Include the shared builders and relocated domain implementations.
+    paths = [*sorted((ROOT / "domains").rglob("*.py")),
+             *sorted((ROOT / "ct4" / "challenge").glob("*.py")),
+             ROOT / "ct4" / "expanded.py", ROOT / "ct4" / "advanced.py"]
+    return fingerprint([CHALLENGES[profile].PACK, pack.code_id(), {
+        f.relative_to(ROOT).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest() for f in paths
     }])
 
 

@@ -86,7 +86,7 @@ def benchmark(args):
     p = m["protocol"]
     if args.plan:
         n = len(p["schedule"])
-        ops.emit(dict(max_tokens=p["max_tokens"], timeout_s=p["timeout_s"],
+        ops.emit(dict(difficulty=p.get("difficulty"), max_tokens=p["max_tokens"], timeout_s=p["timeout_s"],
                       study=p.get("study"), project=p.get("project"), telemetry=p.get("telemetry"),
                       ranked=not p["smoke"] and "study" not in p, version=p["version"], pack=p["pack"], domain=p["domain"],
                       protocol=m["protocol_id"], label=m["label"], model=m["model"],
