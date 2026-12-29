@@ -11,7 +11,7 @@ from tools.operations import need
 
 from .core import results as evidence
 from .core.catalog import CORE, TOTAL
-from . import dashboard, protocol, scope, telemetry
+from . import dashboard, protocol, scope, seeds, telemetry
 
 STAGES = ("direct", "assisted")
 
@@ -24,6 +24,8 @@ def checked_rows(folder, manifest, *, complete=True, reading=False):
     need([[r["id"], r["trial"]] for r in rows] == expected, "Missing, duplicate or wrong trial")
     evidence.evidence(folder, manifest, rows, items)
     for r in rows:
+        for stage, call in r["requests"].items():
+            seeds.verify(manifest["protocol"], r["id"], r["trial"], stage, call)
         for stage in STAGES:
             g = r[stage]
             need(g["total"] == TOTAL and g["solved"] == (g["status"] == "pass")
@@ -131,7 +133,7 @@ def lines(m, stats):
 
 def artifacts(m, rows, sessions):
     names = evidence.artifacts(m, rows, sessions)
-    if m["protocol"]["version"] in (protocol.VERSION, protocol.PREVIEW5, protocol.PREVIEW4, protocol.PRIOR_DASHBOARD, protocol.PRIOR_CHALLENGE):
+    if m["protocol"]["version"] in (protocol.VERSION, protocol.PREVIEW6, protocol.PREVIEW5, protocol.PREVIEW4, protocol.PRIOR_DASHBOARD, protocol.PRIOR_CHALLENGE):
         names.append("dashboard.json")
     return names
 
@@ -174,7 +176,7 @@ def load(folder):
          "Completed evidence changed")
     stats = summary(m, rows, sessions)
     need(evidence.read(folder / "scores.json") == stats, "Scores do not reproduce")
-    if m["protocol"]["version"] in (protocol.VERSION, protocol.PREVIEW5, protocol.PREVIEW4, protocol.PRIOR_DASHBOARD, protocol.PRIOR_CHALLENGE):
+    if m["protocol"]["version"] in (protocol.VERSION, protocol.PREVIEW6, protocol.PREVIEW5, protocol.PREVIEW4, protocol.PRIOR_DASHBOARD, protocol.PRIOR_CHALLENGE):
         need(evidence.read(folder / "dashboard.json") == dashboard.sealed(folder, m, rows, stats),
              "Dashboard data does not reproduce")
     return m, rows, stats

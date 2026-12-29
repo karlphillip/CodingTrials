@@ -154,6 +154,7 @@ class Planning(unittest.TestCase):
         args = cli.parse(self.base + ["--telemetry", "--gpu", "auto"])
         args.profile = "challenge-3"
         m, _, _ = protocol.plan(args)
+        m["protocol"].pop("generation_seeds")
         p = dict(m["protocol"], version=protocol.PREVIEW5, code=protocol.PREVIEW5_CODE,
                  pack_code=protocol.PREVIEW5_PACKS[args.profile])
         archived = dict(m, protocol=p, protocol_id=fingerprint(p))

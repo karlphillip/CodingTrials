@@ -90,7 +90,7 @@ class Collection(unittest.TestCase):
 
         def respond(url, windows, path, timeout, body):
             self.assertEqual(body["temperature"], 0.2)
-            self.assertNotIn("seed", body)
+            self.assertGreater(body["seed"], 0)
             self.assertEqual(path, "chat/completions")
             return dict(choices=[dict(message=dict(content=replies[body["messages"][0]["content"]]),
                                       finish_reason="stop")],
@@ -110,7 +110,8 @@ class Collection(unittest.TestCase):
         self.assertIsNone(run["efficiency"]["completion_tokens_per_request_second"])
         self.assertEqual(run["sampling"]["provider"]["seed"], dict(coverage=4, constant=82, distinct=1))
         self.assertEqual(run["sampling"]["provider"]["temperature"]["constant"], 0.25)
-        self.assertIsNone(run["sampling"]["requested"]["seed"])
+        self.assertEqual(run["sampling"]["requested"]["seed"], "distinct")
+        self.assertEqual(run["sampling"]["seed_check"]["mismatched"], 4)
         self.assertEqual(run["repetition"]["direct"]["comparable"], 0)
         args.smoke, args.confirmation, args.domain = False, True, "cpp"
         confirmed, _, _ = protocol.plan(args)
@@ -122,6 +123,7 @@ class Collection(unittest.TestCase):
     def test_prior_challenge_read_only(self):
         tasks = scope.projects("cpp", profile="challenge")
         p = protocol.settings(tasks, "cpp", False, "challenge")
+        p.pop("generation_seeds")
         p.update(version=protocol.PRIOR_CHALLENGE, code=protocol.CHALLENGE_CODE,
                  pack_code=protocol.CHALLENGE_PACK_CODE, context=131072, image=IMAGE, windows=True,
                  gpu_sampling="auto", tasks=[controls.validate(t, record(t)) for t in tasks])
@@ -174,6 +176,6 @@ class Evidence(unittest.TestCase):
         self.assertEqual(diagnostics.repeat_stats(["a", "a", "b"])["duplicates"], 1)
         before = transport.request, transport.sample
         with self.assertRaises(RuntimeError):
-            with diagnostics.observe({}):
+            with diagnostics.observe({}, "P", 1):
                 raise RuntimeError()
         self.assertEqual(before, (transport.request, transport.sample))

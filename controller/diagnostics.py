@@ -8,6 +8,7 @@ import threading
 from engineering import transport
 from engineering.tasks import parse_submission
 
+from . import seeds
 from .core.results import read
 from .calibration import BUDGET
 
@@ -34,8 +35,8 @@ def reported(data):
 
 
 @contextmanager
-def observe(manifest):
-    """Bridge the frozen synchronous selector without changing its request or decision.
+def observe(manifest, project, repeat):
+    """Apply the protocol at the frozen synchronous selector's transport boundary.
 
     Only the owning controller thread can annotate a reply. Clear observations on
     every call (including deadlines) and restore the frozen entry points on exit.
@@ -45,10 +46,17 @@ def observe(manifest):
         request, sample = transport.request, transport.sample
         current = {}
         drafts = {}
+        active = None
 
         def receive(url, windows, path, timeout, body=None):
+            captured = (threading.get_ident() == owner and active is not None
+                        and path == "chat/completions")
+            if captured and body["messages"] != active[0]:
+                raise ValueError("Unexpected generation request")
+            if captured and active[1] is not None:
+                body = dict(body, seed=active[1])
             data = request(url, windows, path, timeout, body)
-            if threading.get_ident() == owner and path == "chat/completions":
+            if captured:
                 current.update(reported(data))
                 if isinstance(data, dict):
                     drafts.update(draft_counts(data.get("timings")))
@@ -57,9 +65,20 @@ def observe(manifest):
         def annotate(m, messages):
             if threading.get_ident() != owner or m is not manifest:
                 return sample(m, messages)
+            nonlocal active
+            # Infer the leg from the frozen selector's conversation, not call
+            # count. A resumed trial can begin with just the repair request.
+            stage = {1: "direct", 3: "repair"}[len(messages)]
+            seed = seeds.requested(manifest["protocol"], project, repeat, stage)
             current.clear()
             drafts.clear()
-            reply = sample(m, messages)
+            active = (messages, seed)
+            try:
+                reply = sample(m, messages)
+            finally:
+                active = None
+            if seed is not None:
+                reply = dict(reply, requested_seed=seed)
             if drafts:
                 reply = dict(reply, draft_counts=drafts.copy())
             return dict(reply, reported_sampling=current.copy()) if current else reply
@@ -131,6 +150,8 @@ def enrich(run, manifest, rows, folder):
         provider={k: dict(coverage=len(metadata[k]), distinct=len(set(metadata[k])),
                           constant=metadata[k][0] if len(set(metadata[k])) == 1 else None)
                   for k in FIELDS})
+    if "generation_seeds" in p:
+        seed_diagnostics(run, p, rows)
     run["efficiency"] = dict(completion_tokens_per_request_second=rate(run["completion_tokens"], run["request_s"]),
                              active_seconds_per_assisted_solve=rate(run["active_s"], run["assisted"]["solved"]),
                              completion_tokens_per_assisted_solve=rate(run["completion_tokens"], run["assisted"]["solved"]))
@@ -172,3 +193,37 @@ def request_details(run, rows):
     accepted = sum(v["accepted"] for v in counts) if counts else None
     run["drafting"] = dict(coverage=len(counts), offered=offered, accepted=accepted,
                            acceptance=rate(accepted, offered))
+
+
+def seed_diagnostics(run, protocol, rows):
+    """Report support separately from response diversity. An echo is not proof."""
+    policy = protocol["generation_seeds"]
+    sampling = run["sampling"]
+    sampling["generation_seeds"] = policy
+    sampling["requested"]["seed"] = policy["mode"]
+    counts = Counter()
+    for row, trial in zip(rows, run["trials"], strict=True):
+        trial["requested_seeds"] = {}
+        for stage, call in row["requests"].items():
+            seed = call.get("requested_seed")
+            trial["requested_seeds"][stage] = seed
+            observed = (trial["sampling"][stage] or {}).get("seed")
+            if seed is None:
+                counts["omitted"] += 1
+            elif observed is None:
+                counts["unreported"] += 1
+            else:
+                counts["matched" if observed == seed else "mismatched"] += 1
+    sampling["seed_check"] = {key: counts[key] for key in
+                              ("matched", "mismatched", "unreported", "omitted")}
+    warnings = []
+    if counts["mismatched"]:
+        warnings.append(f'{counts["mismatched"]} reported seeds differ from the request.')
+    if counts["unreported"]:
+        warnings.append(f'{counts["unreported"]} requested seeds were not reported by the provider.')
+    for stage in ("direct", "repair"):
+        same = run["repetition"][stage]["identical"]
+        if same:
+            warnings.append(f"{same} projects returned identical {stage} replies across repeats. "
+                            "Repeated text can limit evidence of diversity.")
+    sampling["warnings"] = warnings

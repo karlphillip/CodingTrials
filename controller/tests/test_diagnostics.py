@@ -170,6 +170,7 @@ class Budget(unittest.TestCase):
 
     def test_archive_version_is_read_only(self):
         m = protocol.plan(cli.parse(self.base))[0]
+        m["protocol"].pop("generation_seeds")
         p = dict(m["protocol"], version=protocol.PREVIEW4, code=protocol.PREVIEW4_CODE,
                  pack_code=protocol.PREVIEW4_PACKS["challenge-2"])
         old = dict(m, protocol=p, protocol_id=fingerprint(p))
