@@ -1,5 +1,5 @@
 """Alignment, pinned suballocations and stale client handles."""
-from ct4.challenge.policies import build_pair
+from controller.challenge.policies import build_pair
 
 
 def records():

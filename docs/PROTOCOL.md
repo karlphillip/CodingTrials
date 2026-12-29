@@ -38,7 +38,7 @@ codingtrials.cmd vision runs/A-projects --replay --out ../A-vision-audit.json
 
 ## Changing the framework
 
-Keep protocol-preserving workflow improvements in the launcher, tools, supplements and tests. The release fingerprint covers `lab.py`, `engineering/`, `bench/`, `projects/`, `worker/` and `labworker/`. The Git attributes keep LF newlines on Windows. The source manifest covers runtime files and tests, excluding local receipts and results.
+Keep protocol-preserving workflow improvements in the launcher, tools, supplements and tests. The release fingerprint covers `lab.py`, `engineering/`, `bench/`, `projects/`, `worker/` and `labworker/`. The Git attributes keep LF newlines on Windows. The source manifest covers runtime files and `controller/tests/`, excluding local receipts and results. Controller tests are excluded from evaluation identities. The domain case files are included.
 
 1. Branch from the current main commit. Add a test and implement the change.
 2. Run `python3 -B tools/manifest.py` from the Linux controller and review the checksum changes. The generator refuses changes to the frozen v2 evaluator.

@@ -1,6 +1,6 @@
 """CP-024. Build, install, move and consume both linkage variants inside the worker."""
 
-from ct4.challenge import Challenge, project, variant
+from controller.challenge import Challenge, project, variant
 
 
 class Package(Challenge):

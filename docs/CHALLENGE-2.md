@@ -41,15 +41,15 @@ For a focused run replace “across all four domains” with “for Vision only�
 
 ## Manual example
 
-PowerShell examples assume the current model settings are supplied via the usual `LEB_*` environment or matching CLI arguments. On Linux replace `.\ct4.cmd` with `python3 -B -m ct4`.
+PowerShell examples assume the current model settings are supplied via the usual `LEB_*` environment or matching CLI arguments. On Linux replace `.\controller.cmd` with `python3 -B -m controller`.
 
 ```powershell
-.\ct4.cmd list --profile challenge-2
-.\ct4.cmd setup --profile challenge-2 --jobs 2
-.\ct4.cmd doctor --profile challenge-2 --require-ready
-.\ct4.cmd run Pilot --profile challenge-2 --smoke --plan
-.\ct4.cmd run ModelA --profile challenge-2 --plan
-.\ct4.cmd run ModelB --profile challenge-2 --domain cpp --confirmation --plan
+.\controller.cmd list --profile challenge-2
+.\controller.cmd setup --profile challenge-2 --jobs 2
+.\controller.cmd doctor --profile challenge-2 --require-ready
+.\controller.cmd run Pilot --profile challenge-2 --smoke --plan
+.\controller.cmd run ModelA --profile challenge-2 --plan
+.\controller.cmd run ModelB --profile challenge-2 --domain cpp --confirmation --plan
 ```
 
 New runs live under `runs/v4/challenge-2/`. Three-repeat runs, five-repeat confirmations, different domains and different packs have different protocols. Use [offline dashboard export](DASHBOARD.md) to inspect existing data. Earlier releases remain readable. Finish an interrupted run with its original revision.

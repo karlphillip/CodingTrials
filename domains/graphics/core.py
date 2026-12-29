@@ -1,6 +1,6 @@
 """Rendering and geometry, using a mix of analytic and discrete output contracts."""
 
-from v3.catalog import project, cpp_project
+from controller.core.catalog import project, cpp_project
 
 
 @project("cg31", 1, "Triangle strip restart", """

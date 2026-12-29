@@ -88,8 +88,8 @@ Work from the repository root. Record the branch, commit and working tree status
 
 | Machine | Worker and model commands | v4 preview commands |
 | --- | --- | --- |
-| Windows PowerShell | `.\codingtrials.cmd` | `.\ct4.cmd` |
-| Linux | `python3 -B codingtrials.py` | `python3 -B -m ct4` |
+| Windows PowerShell | `.\codingtrials.cmd` | `.\controller.cmd` |
+| Linux | `python3 -B codingtrials.py` | `python3 -B -m controller` |
 
 Use the launchers' automatic controller and transport selection. Append each command below to the appropriate launcher. Run the benchmark from the user's machine. Keep task sources, reference solutions, answers, patches and withheld cases out of the operator chat. The harness handles all prompts, grading and repairs.
 

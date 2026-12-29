@@ -15,14 +15,14 @@ A matched v4 run automatically generates a comparison in `<new-run>-comparison.h
 
 ## Visualize existing runs
 
-Use the repository root in PowerShell. On Linux replace `.\ct4.cmd` with `python3 -B -m ct4`. Supply full extracted run folders with their original evidence. These examples use placeholder folder names.
+Use the repository root in PowerShell. On Linux replace `.\controller.cmd` with `python3 -B -m controller`. Supply full extracted run folders with their original evidence. These examples use placeholder folder names.
 
 ```powershell
-.\ct4.cmd dashboard runs/v4/Vision-A-vision-projects --out runs/v4/vision-review.html
+.\controller.cmd dashboard runs/v4/Vision-A-vision-projects --out runs/v4/vision-review.html
 
-.\ct4.cmd dashboard runs/v3/A-projects runs/v3/B-projects --out runs/v3/comparison.html
+.\controller.cmd dashboard runs/v3/A-projects runs/v3/B-projects --out runs/v3/comparison.html
 
-.\ct4.cmd dashboard runs/v4/A-all-projects runs/v4/B-all-projects runs/v4/C-all-projects --out runs/v4/three-models.html
+.\controller.cmd dashboard runs/v4/A-all-projects runs/v4/B-all-projects runs/v4/C-all-projects --out runs/v4/three-models.html
 ```
 
 Choose a new HTML filename in an existing directory outside the inputs. The command also writes a sibling JSON file with the same stem. It checks every input's completion digest, evidence and scores without requesting model responses, starting Docker or rerunning submissions. It refuses to overwrite either output. For more than two runs, use the model selectors to change the displayed pair.

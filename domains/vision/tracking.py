@@ -1,6 +1,6 @@
 """Vision pipeline tasks. Exact geometry, deterministic tie rules and pitched storage."""
 from random import Random
-from ct4.challenge.functions import make
+from controller.challenge.functions import make
 
 
 def labels(a):

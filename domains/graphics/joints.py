@@ -1,7 +1,7 @@
 """CG-032. Planar global IK with mechanical stops and an oriented tool."""
 
 import math
-from ct4.challenge import project, variant
+from controller.challenge import project, variant
 
 
 def oracle(row):

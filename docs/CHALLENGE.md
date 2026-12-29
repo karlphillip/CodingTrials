@@ -38,15 +38,15 @@ Replace “across both domains” with “for C++ only” or “for Graphics onl
 
 ## Manual commands
 
-Use PowerShell at the repository root. On Linux replace `.\ct4.cmd` with `python3 -B -m ct4`. Listing works without Docker or a model. Planning never calls the model.
+Use PowerShell at the repository root. On Linux replace `.\controller.cmd` with `python3 -B -m controller`. Listing works without Docker or a model. Planning never calls the model.
 
 ```powershell
-.\ct4.cmd list --profile challenge
-.\ct4.cmd setup --profile challenge --jobs 2
-.\ct4.cmd doctor --profile challenge --require-ready
-.\ct4.cmd run Pilot --profile challenge --smoke --plan
-.\ct4.cmd run CppA --profile challenge --domain cpp --plan
-.\ct4.cmd run BothA --profile challenge --plan
+.\controller.cmd list --profile challenge
+.\controller.cmd setup --profile challenge --jobs 2
+.\controller.cmd doctor --profile challenge --require-ready
+.\controller.cmd run Pilot --profile challenge --smoke --plan
+.\controller.cmd run CppA --profile challenge --domain cpp --plan
+.\controller.cmd run BothA --profile challenge --plan
 ```
 
 | Mode | Projects | Repeats | Requests |
@@ -86,7 +86,7 @@ For maintainer diagnostics, `native-controls --profile challenge` runs only bund
 Supply at least two verified, matching, non-smoke result directories with different served model IDs. The command also accepts matched historical v3 or preview runs. It reads saved evidence without replay or model calls.
 
 ```powershell
-.\ct4.cmd calibrate runs/v4/challenge/BothA-all-projects runs/v4/challenge/BothB-all-projects --out runs/v4/challenge/review.json
+.\controller.cmd calibrate runs/v4/challenge/BothA-all-projects runs/v4/challenge/BothB-all-projects --out runs/v4/challenge/review.json
 ```
 
 Choose an unused JSON path outside all input directories or omit `--out` for standard output. In each project row, `by_model` follows the top-level `models` order. `totals` counts projects with each flag. Flags can overlap and absent totals mean zero.

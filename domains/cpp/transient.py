@@ -1,7 +1,7 @@
 """Globally pack transient GPU resources with alignments and half-open lifetimes."""
 
 from random import Random
-from ct4.challenge.policies import build_pair
+from controller.challenge.policies import build_pair
 
 
 def records():

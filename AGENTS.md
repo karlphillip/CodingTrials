@@ -11,6 +11,13 @@
    for review fixes. If another PR is a prerequisite, merge it into `main` first.
    Never reuse a branch whose PR has already merged or closed.
 
+## Repository layout
+
+Keep model-facing projects, case inputs and catalogs in `domains/<domain>/`.
+Keep orchestration in `controller/` and framework regression tests, fixtures
+and launcher checks in `controller/tests/`. Express protocol membership in the
+catalogs and manifests. Keep source directories independent of release numbers.
+
 ## Validate and review
 
 - Add regression coverage for behavior changes. Follow the

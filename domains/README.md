@@ -17,10 +17,10 @@ The JSON describes public behavior. The adjacent Python modules construct the mo
 
 | Path | Responsibility |
 | --- | --- |
-| [python](python/), [cpp](cpp/), [vision](vision/), [graphics](graphics/) | One catalog per domain. Each `core.py` contains the original sixteen projects. Other modules contain additional engineering challenges. |
-| [ct4](../ct4/) | Current CLI, scheduling, protocol validation, dashboard exports, controls and live viewer |
-| [tests](../tests/) | Regression tests for the framework, offline fixtures and platform launcher checks |
-| [v3](../v3/) | Earlier controller and shared project, grading and evidence machinery |
+| [python](python/), [cpp](cpp/), [vision](vision/), [graphics](graphics/) | One catalog per domain. Each `core.py` contains sixteen projects. The matching `boundaries.py` holds their regression and stress inputs. Other modules contain additional engineering challenges. |
+| [controller](../controller/) | Current CLI, scheduling, protocol validation, dashboard exports, controls and live viewer |
+| [controller/core](../controller/core/) | Shared project builders, grading, evidence verification and the historical command line |
+| [controller/tests](../controller/tests/) | Framework regression tests, offline fixtures and platform launcher checks |
 | [engineering](../engineering/), [bench](../bench/), [projects](../projects/) | Frozen evaluators, legacy tasks and shared consumer templates |
 | [labworker](../labworker/), [worker](../worker/) | Linux worker images and sandbox launchers |
 | [tools](../tools/), [supplements](../supplements/) | Release checks, controller utilities and supplemental audits |
@@ -28,6 +28,6 @@ The JSON describes public behavior. The adjacent Python modules construct the mo
 ## Adding a project
 
 1. Place the implementation and controls in the appropriate domain. Give it a unique ID and add one catalog record. Keep the goal and expected result free of solution code and hidden vectors.
-2. Register its trusted builder in the intended pack. Keep previous protocol memberships and orders reproducible. Add new pack dependencies to `ct4.scope.COMPONENTS` when necessary.
-3. Add positive and negative checks in `tests/`. Verify listing, difficulty filters, schedule order, counts, smoke membership and worker controls. Update the count table and agent prompt if membership changes.
+2. Register its trusted builder in the intended pack. Keep previous protocol memberships and orders reproducible. Add new pack dependencies to `controller.scope.COMPONENTS` when necessary.
+3. Add positive and negative checks in `controller/tests/`. Verify listing, difficulty filters, schedule order, counts, smoke membership and worker controls. Update the count table and agent prompt if membership changes.
 4. Follow [the release checks](../docs/PROTOCOL.md#changing-the-framework). Never reuse an old evaluator identity for changed tasks. The frozen compatibility mapping is limited to reviewed, equivalent source bundles.

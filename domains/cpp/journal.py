@@ -1,5 +1,5 @@
 """Copy-on-write transaction snapshots with durable commit boundaries."""
-from ct4.challenge.policies import build_pair
+from controller.challenge.policies import build_pair
 
 
 def records():

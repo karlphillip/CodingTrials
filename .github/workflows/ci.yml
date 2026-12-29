@@ -18,10 +18,10 @@ jobs:
           persist-credentials: false
       - name: Check Windows environment forwarding without a Linux installation
         shell: powershell
-        run: ./tests/codingtrials-launcher.ps1
+        run: ./controller/tests/codingtrials-launcher.ps1
       - name: Check v4 full and focused Windows launcher arguments
         shell: powershell
-        run: ./tests/ct4-launcher.ps1
+        run: ./controller/tests/controller-launcher.ps1
 
   portable:
     strategy:
@@ -41,9 +41,9 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/monitor"
           . "$RUNNER_TEMP/monitor/bin/activate"
           python -m pip install -r requirements-monitor.txt
-          ./tests/codingtrials-launcher.sh
-          ./tests/ct4-launcher.sh
-          python -B -m unittest -v tests.test_live tests.test_catalog
+          ./controller/tests/codingtrials-launcher.sh
+          ./controller/tests/controller-launcher.sh
+          python -B -m unittest -v controller.tests.test_live controller.tests.test_catalog
 
   offline:
     runs-on: ubuntu-24.04
@@ -70,31 +70,31 @@ jobs:
         run: python3 -B codingtrials.py v3 run ci --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
       - name: Plan full and focused v4 runs with the verified v3 worker
         run: |
-          python3 -B -m ct4 run ci --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
-          python3 -B -m ct4 run ci --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --domain vision --plan
+          python3 -B -m controller run ci --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
+          python3 -B -m controller run ci --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --domain vision --plan
       - name: Validate Challenge solutions and negative controls in Docker
         run: |
-          python3 -B -m ct4 setup --profile challenge --jobs 2
-          python3 -B -m ct4 doctor --profile challenge --require-ready
-          python3 -B -m ct4 run ci --profile challenge --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
-          python3 -B -m ct4 run ci --profile challenge --domain cpp --confirmation --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
+          python3 -B -m controller setup --profile challenge --jobs 2
+          python3 -B -m controller doctor --profile challenge --require-ready
+          python3 -B -m controller run ci --profile challenge --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
+          python3 -B -m controller run ci --profile challenge --domain cpp --confirmation --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
           python3 -B codingtrials.py v3 doctor --require-ready
       - name: Validate the four-domain Challenge 2 pack in Docker
         run: |
-          python3 -B -m ct4 setup --profile challenge-2 --jobs 2
-          python3 -B -m ct4 doctor --profile challenge-2 --require-ready
-          python3 -B -m ct4 run ci --profile challenge-2 --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
-          python3 -B -m ct4 doctor --profile challenge --require-ready
+          python3 -B -m controller setup --profile challenge-2 --jobs 2
+          python3 -B -m controller doctor --profile challenge-2 --require-ready
+          python3 -B -m controller run ci --profile challenge-2 --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
+          python3 -B -m controller doctor --profile challenge --require-ready
       - name: Check the combined receipts and filtered plans
         run: |
-          ./ct4.sh setup --profile complete --jobs 2
-          ./ct4.sh doctor --profile complete --require-ready
-          ./ct4.sh run ci --profile complete --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
-          ./ct4.sh run ci --profile complete --domain cpp --difficulty challenge --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
+          ./controller.sh setup --profile complete --jobs 2
+          ./controller.sh doctor --profile complete --require-ready
+          ./controller.sh run ci --profile complete --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
+          ./controller.sh run ci --profile complete --domain cpp --difficulty challenge --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
       - name: Plan unranked CG-032 studies without inference
         run: |
           for cap in 8192 16384 32768; do
-            python3 -B -m ct4 run Study --profile challenge-2 --domain graphics --project CG-032 --budget "$cap" --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
+            python3 -B -m controller run Study --profile challenge-2 --domain graphics --project CG-032 --budget "$cap" --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
           done
 
   challenge-3:
@@ -107,6 +107,6 @@ jobs:
       - name: Verify the expanded pack with the isolated worker
         run: |
           docker build --tag local-engineering-bench:2 labworker
-          python3 -B -m ct4 setup --profile challenge-3 --jobs 2
-          python3 -B -m ct4 doctor --profile challenge-3 --require-ready
-          python3 -B -m ct4 run ci --profile challenge-3 --telemetry --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
+          python3 -B -m controller setup --profile challenge-3 --jobs 2
+          python3 -B -m controller doctor --profile challenge-3 --require-ready
+          python3 -B -m controller run ci --profile challenge-3 --telemetry --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan

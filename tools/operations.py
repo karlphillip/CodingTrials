@@ -113,7 +113,7 @@ def doctor(strict):
 def test():
     # Fixtures run independently of the user's live endpoint and model choices.
     env = {k: v for k, v in os.environ.items() if not k.startswith("LEB_")}
-    subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-v"], check=True, env=env)
+    subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "controller/tests", "-t", ".", "-v"], check=True, env=env)
 
 
 def setup(reuse=None):

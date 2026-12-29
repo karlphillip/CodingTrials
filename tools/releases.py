@@ -1,0 +1,31 @@
+"""Exact, reviewed source relocations. This file is covered by SHA256SUMS.
+
+Only pin a source bundle after verifying unchanged projects, execution and
+grading against its predecessor. Never regenerate this table with the manifest.
+"""
+
+EVALUATOR_BY_SOURCE = {
+    # Controller and domain case relocation from 85dc294, in order:
+    # core evaluator, Preview 6 controller and Challenge packs 1, 2, 3.
+    "e7d496cc825249e73902d89bfc406556dd52da294fec9f39b4fa197f92ee8e0e":
+        "1da336e60bdd14784d25768008ab59f9628f13bca4546a305d16bb35dfffbe33",
+    "ec04dd544257923d3d726e4bb07cd19d6acb8a78d7ad6fa79bde4d34ceb46764":
+        "108fd0b7469fb85c3d65b37303cfa5c9bcc923d81f907631493bb2f58716898d",
+    "29ccca5e858555144f749878d4dba5f4530ed7ae14da541049b39bd1efa6da0b":
+        "6c7b831d2204e36641caa808b1b5b6bec5077318da1c0a9347fdc2373e575e67",
+    "b517fdf1fb1de08b556a791ef383e47dce592f2a26e49d2e52fbda082b096271":
+        "9572cd424052da075a4f1fb3a1aaff321be3a919ea0aa587eb93da44a53389bc",
+    "fcde2e2085c8a1e83750964efc446e5703a63a7d2c2183b0204e9ae8915db6f0":
+        "3708f9e4dabd74e5eb91ad9141a4705a3ed07bc22a8527a925fd6185cba2fb4f",
+    # Relocated core projects and macOS controller support.
+    "54e7d83343eeb37bada746fcda58562b7fc966e44aa13e517da1ea8eb764f9a2":
+        "1da336e60bdd14784d25768008ab59f9628f13bca4546a305d16bb35dfffbe33",
+    # v3 status CLI -> evaluation release at af1fd167ec0f
+    "0ab01582c23e10a42ea7582af71daadc37f39c236f9d08e141366ce56e90ac78":
+        "1da336e60bdd14784d25768008ab59f9628f13bca4546a305d16bb35dfffbe33",
+}
+
+
+def evaluator_id(source):
+    """Unrecognized bundles always receive their own identity."""
+    return EVALUATOR_BY_SOURCE.get(source, source)

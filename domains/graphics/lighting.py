@@ -3,7 +3,7 @@
 import math
 from decimal import Decimal, localcontext
 
-from ct4.challenge import project, variant
+from controller.challenge import project, variant
 
 
 def oracle(row):

@@ -11,7 +11,8 @@ Measure how well a local coding model fixes software defects. CodingTrials gives
 Load a model and enable its local OpenAI-compatible API. Paste this into Strata or another coding agent with terminal access on that machine. A complete run takes **264 to 528 generation requests** and can take several hours.
 
 ```text
-Use my existing CodingTrials checkout if it supports --profile complete.
+Use my existing CodingTrials checkout if it has the controller launcher
+and supports --profile complete.
 Otherwise clone https://github.com/karlphillip/CodingTrials.git into a fresh
 directory. Follow the README for this platform. Keep my settings, other
 worktrees, receipts and results intact. Do not start a second controller.
@@ -63,16 +64,16 @@ You need Git, Python 3.11 or newer and Docker running Linux containers. The mode
 
 | Host | Benchmark launcher | Framework launcher | Controller |
 | --- | --- | --- | --- |
-| Windows PowerShell | `.\ct4.cmd` | `.\codingtrials.cmd` | WSL with Python and Docker access. Windows-hosted models also need `node.exe` on the WSL path. |
-| Linux | `./ct4.sh` | `./codingtrials.sh` | Native Python and Docker |
-| macOS | `./ct4.sh` | `./codingtrials.sh` | Native Python and Docker Desktop with Linux containers |
+| Windows PowerShell | `.\controller.cmd` | `.\codingtrials.cmd` | WSL with Python and Docker access. Windows-hosted models also need `node.exe` on the WSL path. |
+| Linux | `./controller.sh` | `./codingtrials.sh` | Native Python and Docker |
+| macOS | `./controller.sh` | `./codingtrials.sh` | Native Python and Docker Desktop with Linux containers |
 
 Run commands from the checkout root. On Windows substitute the corresponding `.cmd` launcher for each `.sh` example. The launcher selects transport automatically. Use `CODINGTRIALS_DISTRO` to choose a Windows distribution. macOS coverage includes launchers, offline plans with fixtures and the terminal UI. Live model serving, Docker grading on Apple hardware and Apple GPU counters are outside that coverage.
 
 ```sh
 git clone https://github.com/karlphillip/CodingTrials.git
 cd CodingTrials
-./ct4.sh list --profile complete --domain vision --difficulty expert
+./controller.sh list --profile complete --domain vision --difficulty expert
 ```
 
 ### Prepare the worker once
@@ -80,8 +81,8 @@ cd CodingTrials
 Check for the image with `docker image inspect local-engineering-bench:2` in the controller's Docker environment. **Only on a fresh installation with no existing image**, run `docker build -t local-engineering-bench:2 labworker`. The first build downloads packages. If a previously used image is missing, restore it to preserve comparability.
 
 ```sh
-./ct4.sh setup --profile complete --jobs 2
-./ct4.sh doctor --profile complete --require-ready
+./controller.sh setup --profile complete --jobs 2
+./controller.sh doctor --profile complete --require-ready
 ```
 
 Setup verifies trusted controls without generation. It reuses matching receipts and creates separate ones for changed sources. Expect **88 distinct projects** verified. Even a filtered run requires the parent profile's controls.
@@ -94,8 +95,8 @@ Substitute the local gateway URL, exact served model ID and configured context. 
 export LEB_BASE_URL=http://127.0.0.1:47831/v1
 export LEB_MODEL=your-served-model-id
 export LEB_CONTEXT=131072
-./ct4.sh inspect
-./ct4.sh run ModelA --profile complete --plan
+./controller.sh inspect
+./controller.sh run ModelA --profile complete --plan
 ```
 
 PowerShell equivalent
@@ -104,24 +105,24 @@ PowerShell equivalent
 $env:LEB_BASE_URL = 'http://127.0.0.1:47831/v1'
 $env:LEB_MODEL = 'your-served-model-id'
 $env:LEB_CONTEXT = '131072'
-.\ct4.cmd inspect
-.\ct4.cmd run ModelA --profile complete --plan
+.\controller.cmd inspect
+.\controller.cmd run ModelA --profile complete --plan
 ```
 
 The plan checks controls, budgets and output paths with zero generation requests. Record quantization, runtime and hardware with `--quant`, `--runtime` and `--hardware` when available. Choose **one** run, review its plan, then remove only `--plan` to execute.
 
 ```sh
-./ct4.sh run ModelA --profile complete
+./controller.sh run ModelA --profile complete
 ```
 
-For a focused run, for example, use `./ct4.sh run Detail --profile complete --domain graphics --difficulty expert --plan`. For an unranked check add `--smoke` before planning. Use a fresh label per run. Optional `--telemetry` saves available RAM and GPU observations with the results.
+For a focused run, for example, use `./controller.sh run Detail --profile complete --domain graphics --difficulty expert --plan`. For an unranked check add `--smoke` before planning. Use a fresh label per run. Optional `--telemetry` saves available RAM and GPU observations with the results.
 
 ## Live dashboard
 
 In a second terminal, pass the run directory printed in the plan. The lightweight watcher needs no extra packages.
 
 ```sh
-./ct4.sh status runs/v4/complete/ModelA-all-projects --watch
+./controller.sh status runs/v4/complete/ModelA-all-projects --watch
 ```
 
 For the interactive **Textual** dashboard, install its dependencies once in a virtual environment on the controller. On Windows open the WSL terminal for this step and change to the same checkout.
@@ -130,10 +131,10 @@ For the interactive **Textual** dashboard, install its dependencies once in a vi
 python3 -m venv ~/.venvs/codingtrials
 . ~/.venvs/codingtrials/bin/activate
 python -m pip install -r requirements-monitor.txt
-./ct4.sh status runs/v4/complete/ModelA-all-projects --tui
+./controller.sh status runs/v4/complete/ModelA-all-projects --tui
 ```
 
-On Windows you can also set `$env:CODINGTRIALS_PYTHON` to the absolute Linux path of that environment's `bin/python` and run `.\ct4.cmd status runs/v4/complete/ModelA-all-projects --tui`.
+On Windows you can also set `$env:CODINGTRIALS_PYTHON` to the absolute Linux path of that environment's `bin/python` and run `.\controller.cmd status runs/v4/complete/ModelA-all-projects --tui`.
 
 The viewer refreshes every five seconds. Press **R** to refresh or **Q** to leave the benchmark running. It shows saved trials, estimated remaining time, session, per-domain results, requests, repairs and completion throughput. CPU and RAM cover the labeled system. On WSL it tries the Windows host first. GPU utilization, VRAM, temperature and power use NVIDIA's `nvidia-smi` when available. Missing readings stay unavailable. Live readings describe the machine now, even when viewing a completed run. The viewer verifies final results once. Press **R** to recheck the evidence.
 
@@ -144,12 +145,14 @@ If interrupted, check `status` and confirm no other writer is active. Preserve t
 A direct solve passes all 28 cases in every required build. A failed development check permits one repair. Only a repair passing development checks can replace the original. The assisted score includes that decision. Each selected domain has equal weight and each project within it has equal weight. With unequal domain sizes, the overall percentage can differ from raw passes divided by trials.
 
 ```sh
-./ct4.sh report runs/v4/complete/ModelA-all-projects
+./controller.sh report runs/v4/complete/ModelA-all-projects
 ```
 
 Open `report.html` in the run folder. Use `dashboard.json` for analysis and `trials.csv` for a spreadsheet. Keep the evidence folder and private ZIP together. They contain model replies and machine details. Compare models using the same profile, filters and protocol with `--match` pointing to the first completed run. [Dashboard guide](docs/DASHBOARD.md)
 
 ## Development
+
+The [benchmark projects](domains/) live at the repository root, grouped by domain. The [controller](controller/) runs those projects. Its [regression tests](controller/tests/) exercise the framework and launchers.
 
 Run `./codingtrials.sh test` or `.\codingtrials.cmd test` for framework regression tests. Host fixtures use a C++20 compiler named `g++` with sanitizers. The full native fixture suite runs on Linux. These checks use fixtures and do not benchmark your loaded model.
 
