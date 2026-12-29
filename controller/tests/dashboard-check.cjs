@@ -23,7 +23,7 @@ assert.equal(vm.runInContext("letter(26)", context), "AA");
 assert.equal(vm.runInContext("letter(701)", context), "ZZ");
 function checkOverview() {
   for (const key of ["overview-table", "cards", "bars", "radar", "scatter", "resource-bars",
-    "heat", "repair-chart", "metrics", "observations", "project-head"]) {
+    "distribution", "all-pairs", "heat", "repair-chart", "metrics", "observations", "project-head"]) {
     for (let i = 0; i < 3; i++)
       assert.ok(ids[key].innerHTML.includes("c" + i + '"'), key + " omits index " + i);
   }
@@ -34,6 +34,9 @@ selectors[0].value = "2";
 selectors[0].onchange();
 assert.match(ids.paired.textContent, /^B − C/);
 direct.onclick();
+assert.match(ids.analysis.innerHTML, /\+100\.00 pp/);
+assert.match(ids.analysis.innerHTML, /4 \/ 0 \/ 0/);
+assert.match(ids.analysis.innerHTML, /Only one project in a domain/);
 ids.filter.value = "diff";
 ids.filter.oninput();
 assert.equal(ids["match-count"].textContent, 4); // A and B agree, only C differs.
@@ -41,3 +44,5 @@ checkOverview();
 selectors[1].value = "2";
 selectors[1].onchange();
 assert.match(ids.paired.textContent, /^C − B/); // Selecting the same run swaps the pair.
+assert.match(ids.analysis.innerHTML, /−100\.00 pp/);
+assert.match(ids.analysis.innerHTML, /0 \/ 0 \/ 4/);

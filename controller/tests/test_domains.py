@@ -16,7 +16,7 @@ from unittest.mock import patch
 
 from bench.tasks import fingerprint
 from controller import __main__ as cli
-from controller import dashboard, protocol, report, runner, scope
+from controller import comparison, dashboard, protocol, report, runner, scope
 from engineering import evaluate, run, transport
 from controller.tests.test_lab import answer, mock_reply, mock_worker
 from controller.tests.test_core import IMAGE, fixture_receipt
@@ -252,6 +252,9 @@ class Workflow(unittest.TestCase):
         self.assertEqual([r["direct"]["score"] for r in pair_data["runs"]], [100, 0])
         pair = report.compare(left, right)
         self.assertEqual(pair["domain"], "cpp")
+        self.assertEqual(pair["statistics"], pair_data["statistics"])
+        self.assertEqual(pair["statistics"]["stages"]["direct"]["pairs"][0]["overall"]["losses"], 16)
+        self.assertNotIn("statistics", json.loads((left/"dashboard.json").read_text()))
         self.assertEqual(pair["direct"]["delta_B_minus_A_pp"], -100)
         self.assertEqual(pair["assisted"]["delta_B_minus_A_pp"], 0)
         protocol.plan(self.args("Same", "--domain", "C++", "--match", str(left)))
@@ -276,6 +279,7 @@ class Workflow(unittest.TestCase):
         data["runs"] = [dict(first, label=label) for label in ("Alpha", "Beta", "Gamma")]
         data["runs"][2]["trials"] = [dict(t, direct=dict(t["direct"], status="wrong_answer"))
                                        for t in first["trials"]]
+        data["statistics"] = comparison.analyze(data)
         script = Path(__file__).with_name("dashboard-check.cjs")
         subprocess.run([NODE, str(script)], input=dashboard.render(data),
                        text=True, encoding="utf-8", check=True, timeout=15)
