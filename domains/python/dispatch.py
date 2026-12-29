@@ -1,7 +1,7 @@
 """Deadline-aware scheduling of a single accelerator with mode changes."""
 
 from random import Random
-from ct4.challenge.functions import make
+from controller.challenge.functions import make
 
 
 def records():

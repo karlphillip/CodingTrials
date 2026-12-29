@@ -1,7 +1,7 @@
 """Fixed-point 4x visibility and perspective interpolation for overlapping triangles."""
 
 from random import Random
-from ct4.challenge import project, variant
+from controller.challenge import project, variant
 
 
 def records():

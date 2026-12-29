@@ -1,6 +1,6 @@
 """Stateful services and data pipelines. Inputs are small, dependency-free JSON documents."""
 
-from v3.catalog import project
+from controller.core.catalog import project
 
 R = range(24)
 

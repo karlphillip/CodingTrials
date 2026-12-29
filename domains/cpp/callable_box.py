@@ -1,6 +1,6 @@
 """CP-016. Type erasure, allocator identity, inline storage and failure atomicity."""
 
-from ct4.challenge import project, variant
+from controller.challenge import project, variant
 
 
 def cases():

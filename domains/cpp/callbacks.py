@@ -1,6 +1,6 @@
 """CP-008. A gated reader pins an old generation while a writer publishes edits."""
 
-from ct4.challenge import project, variant
+from controller.challenge import project, variant
 
 
 def cases():

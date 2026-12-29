@@ -2,7 +2,7 @@
 
 from collections import Counter
 from itertools import combinations
-from ct4.challenge import project, variant
+from controller.challenge import project, variant
 
 
 def oracle(row):

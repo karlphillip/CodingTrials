@@ -104,7 +104,7 @@ def main(argv=None):
         from tools import operations
         try:
             if raw[:1] == ["v3"]:
-                from v3 import cli as v3_cli
+                from controller.core import cli as v3_cli
                 return v3_cli.main(raw[1:], input_path)
             return operations.dispatch(parser().parse_args(raw))
         except InfrastructureError as e:

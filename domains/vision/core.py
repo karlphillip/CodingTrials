@@ -1,6 +1,6 @@
 """Computer vision code, including pitched images and exact pixel decisions."""
 
-from v3.catalog import project, cpp_project
+from controller.core.catalog import project, cpp_project
 
 
 def images():

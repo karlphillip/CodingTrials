@@ -1,7 +1,7 @@
 """Four-path stereo cost aggregation with masked gaps and left-right consistency."""
 
 from random import Random
-from ct4.challenge.functions import make
+from controller.challenge.functions import make
 
 
 def records():

@@ -1,6 +1,6 @@
 """CP-032. Transactional replacement of raw, over-aligned, nonmovable buffers."""
 
-from ct4.challenge import project, variant
+from controller.challenge import project, variant
 
 
 def cases():

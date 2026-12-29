@@ -1,5 +1,5 @@
 """Earliest-arrival routing across phased periodic links."""
-from ct4.challenge.policies import build_pair
+from controller.challenge.policies import build_pair
 
 
 def records():

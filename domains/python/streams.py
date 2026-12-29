@@ -1,6 +1,6 @@
 """Deterministic event processing and recovery tasks, with executable cross-checks."""
 from random import Random
-from ct4.challenge.functions import make
+from controller.challenge.functions import make
 
 
 def aggregate(a):

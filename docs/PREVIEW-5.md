@@ -28,16 +28,16 @@ For one domain substitute "for Vision only" or another domain. To compare with a
 
 Use the [platform and privacy instructions](V4-PROMPTS.md#1-find-the-checkout-and-launchers). Work from a clean tracked checkout. Leave existing private files and other worktrees alone. The root `benchmark-logs/` directory is ignored. Never add results or logs to Git. Check for an active controller before launching. Use the correct local model ID, context, quantization, runtime and hardware metadata. Record unknown values explicitly.
 
-Windows examples use the launcher in PowerShell. On Linux substitute `python3 -B -m ct4`. Examples assume `LEB_MODEL`, `LEB_CONTEXT`, `LEB_BASE_URL` and the usual `LEB_QUANT`, `LEB_RUNTIME` and `LEB_HARDWARE` values are set or supplied with the corresponding arguments. Prefer automatic transport.
+Windows examples use the launcher in PowerShell. On Linux substitute `python3 -B -m controller`. Examples assume `LEB_MODEL`, `LEB_CONTEXT`, `LEB_BASE_URL` and the usual `LEB_QUANT`, `LEB_RUNTIME` and `LEB_HARDWARE` values are set or supplied with the corresponding arguments. Prefer automatic transport.
 
 ```powershell
-.\ct4.cmd inspect
-.\ct4.cmd list --profile challenge-3
-.\ct4.cmd doctor --profile challenge-3
-.\ct4.cmd setup --profile challenge-3 --jobs 2
-.\ct4.cmd doctor --profile challenge-3 --require-ready
-.\ct4.cmd run Pilot --profile challenge-3 --smoke --plan
-.\ct4.cmd run TrialA --profile challenge-3 --telemetry --plan
+.\controller.cmd inspect
+.\controller.cmd list --profile challenge-3
+.\controller.cmd doctor --profile challenge-3
+.\controller.cmd setup --profile challenge-3 --jobs 2
+.\controller.cmd doctor --profile challenge-3 --require-ready
+.\controller.cmd run Pilot --profile challenge-3 --smoke --plan
+.\controller.cmd run TrialA --profile challenge-3 --telemetry --plan
 ```
 
 - `inspect` reads the model listing and checks the exact served ID and any advertised context. A missing context or load state stays unknown. Verify those independently. For Strata use the current Desktop API gateway from host metadata. A 401 can indicate the wrong endpoint. Never search for keys, use an internal port as a workaround or put credentials in the prompt.
@@ -71,9 +71,9 @@ Use `--domain python`, `cpp`, `vision` or `graphics` for a single domain. Confir
 ## Follow a run
 
 ```powershell
-.\ct4.cmd status runs/v4/challenge-3/TrialA-all-projects --watch
-.\ct4.cmd status runs/v4/challenge-3/TrialA-all-projects --json
-.\ct4.cmd report runs/v4/challenge-3/TrialA-all-projects
+.\controller.cmd status runs/v4/challenge-3/TrialA-all-projects --watch
+.\controller.cmd status runs/v4/challenge-3/TrialA-all-projects --json
+.\controller.cmd report runs/v4/challenge-3/TrialA-all-projects
 ```
 
 Once a run has started, `status` checks the schedule and last saved row, session and writer lock. It reports the next unsaved trial. The ETA uses completed trial durations and excludes offline gaps. `--watch` refreshes every five seconds while the lock indicates a running or finalizing controller. A stale active session with a released lock is incomplete. An inaccessible lock leaves activity unknown. Check the actual process before considering a resume. A verified completion requires offline report validation. Status never resumes a run.
@@ -90,9 +90,9 @@ Stop without inference.
 Use a Challenge profile with its own verified controls. The following plans use three repeats per cap, with at most one repair per repeat. Set a new label if any output exists.
 
 ```powershell
-.\ct4.cmd doctor --profile challenge-2 --require-ready
+.\controller.cmd doctor --profile challenge-2 --require-ready
 foreach ($cap in 8192,16384,32768) {
-    .\ct4.cmd run Limits --profile challenge-2 --domain graphics --project CG-032 --budget $cap --plan
+    .\controller.cmd run Limits --profile challenge-2 --domain graphics --project CG-032 --budget $cap --plan
     if ($LASTEXITCODE -ne 0) { throw 'Study planning failed' }
 }
 ```
@@ -103,10 +103,10 @@ After at least two conditions finish, compare them offline.
 
 ```powershell
 $root = 'runs/v4/studies/challenge-2'
-.\ct4.cmd budget-report "$root/Limits-CG-032-8192" "$root/Limits-CG-032-16384" "$root/Limits-CG-032-32768" --out limits.json
+.\controller.cmd budget-report "$root/Limits-CG-032-8192" "$root/Limits-CG-032-16384" "$root/Limits-CG-032-32768" --out limits.json
 ```
 
-Use a new JSON filename outside the inputs. The command verifies completion and requires the same model, quantization, runtime and hardware strings and the same protocol except for the token cap. Keep volatile measurements out of those strings. Matching unknown descriptions cannot establish equivalent hardware. Read per-project solves alongside truncations, request timeouts, repair outcomes and cost. A longer answer can still fail. These observations cannot enter a scored comparison. The independent camera-objective test in `tests/test_geometry.py` checks the existing CG-032 fixtures without changing their scores.
+Use a new JSON filename outside the inputs. The command verifies completion and requires the same model, quantization, runtime and hardware strings and the same protocol except for the token cap. Keep volatile measurements out of those strings. Matching unknown descriptions cannot establish equivalent hardware. Read per-project solves alongside truncations, request timeouts, repair outcomes and cost. A longer answer can still fail. These observations cannot enter a scored comparison. The independent camera-objective test in `controller/tests/test_geometry.py` checks the existing CG-032 fixtures without changing their scores.
 
 ## Matched runs across releases
 

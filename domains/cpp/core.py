@@ -1,6 +1,6 @@
 """C++20 maintenance projects with independent Python oracles."""
 
-from v3.catalog import cpp_project
+from controller.core.catalog import cpp_project
 
 R = range(24)
 

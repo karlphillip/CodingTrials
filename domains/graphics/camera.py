@@ -2,7 +2,7 @@
 
 from fractions import Fraction
 
-from ct4.challenge import project, variant
+from controller.challenge import project, variant
 
 
 def rotate(q, v):
