@@ -1,10 +1,13 @@
-"""Exact, reviewed source relocations. This file is covered by SHA256SUMS.
+"""Exact, reviewed evaluator-preserving source changes. This file is covered by SHA256SUMS.
 
 Only pin a source bundle after verifying unchanged projects, execution and
 grading against its predecessor. Never regenerate this table with the manifest.
 """
 
 EVALUATOR_BY_SOURCE = {
+    # Comparison-only statistics added after 5901943. Same Preview 7 evaluator.
+    "86525b2bc8641423ec8ebecf2cc8e1a978b3da9c27640c897dfb702364fc6d54":
+        "023ae2e11867621d52f9a477d7cfce0e98545d22347c9be436ecbeb92c00c2ac",
     # Controller and domain case relocation from 85dc294, in order:
     # core evaluator, Preview 6 controller and Challenge packs 1, 2, 3.
     "e7d496cc825249e73902d89bfc406556dd52da294fec9f39b4fa197f92ee8e0e":

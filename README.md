@@ -163,6 +163,8 @@ A direct solve passes all 28 cases in every required build. A failed development
 
 Open `report.html` in the run folder. Use `dashboard.json` for analysis and `trials.csv` for a spreadsheet. Keep the evidence folder and private ZIP together. They contain model replies and machine details. Compare models using the same profile, filters and protocol with `--match` pointing to the first completed run. [Dashboard guide](docs/DASHBOARD.md)
 
+Use the [matched-run prompts](docs/MATCHED-RUNS.md) to compare several models. The dashboard shows all runs, then lets you inspect one pair. Check project wins, ties and losses, the exploratory interval and whether omitting one project reverses a lead before drawing conclusions.
+
 ## Development
 
 The [benchmark projects](domains/) live at the repository root, grouped by domain. The [controller](controller/) runs those projects. Its [regression tests](controller/tests/) exercise the framework and launchers.

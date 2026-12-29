@@ -217,3 +217,8 @@ h3 {font-size:14px;margin:0 0 12px}
   .plot svg text {font-size:14px}
   .plot .point text {font-size:11px}
 }
+
+#analysis,#all-pairs:not(:empty) {margin-top:16px}
+#analysis tr:first-child td {font-weight:700;color:var(--ink)}
+#variation .facts,#analysis .facts {white-space:nowrap}
+#all-pairs td:last-child,#analysis td:last-child {white-space:normal;min-width:170px;max-width:350px;color:#865305;font-weight:500}

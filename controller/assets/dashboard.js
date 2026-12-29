@@ -454,9 +454,78 @@ function comparisonOverview() {
   renderPair();
 }
 
+const limits = {
+  singleton_domain: "Only one project in a domain",
+  includes_zero: "Interval includes zero",
+  no_resampled_spread: "No variation across draws",
+  fewer_than_five_projects: "Fewer than five projects",
+  fewer_than_two_differing_projects: "Fewer than two projects differ",
+  lead_changes_on_omission: "Lead can change",
+  tie_breaks_on_omission: "Tie can break"
+};
+const ppRange = (range, sign = 1) => {
+  if (!range) return "Unavailable";
+  const [lo, hi] = range;
+  return (sign === 1 ? [lo, hi] : [-hi, -lo]).map(delta).join(" to ");
+};
+
+function statTable(rows) {
+  return `<div class="scroll"><table class="facts"><thead><tr>
+    <th>Comparison</th><th>Gap</th><th>95% exploratory interval</th>
+    <th>Project W / T / L</th><th>Evidence limits</th>
+    </tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+}
+
+function statRow(label, result, sign = 1) {
+  const wins = sign === 1 ? result.wins : result.losses;
+  const losses = sign === 1 ? result.losses : result.wins;
+  const warnings = result.warnings.map(key => esc(limits[key] || key));
+  return `<tr><td>${label}</td><td>${delta(result.delta_pp * sign)}</td>
+    <td>${ppRange(result.interval95_pp, sign)}</td><td>${wins} / ${result.ties} / ${losses}</td>
+    <td>${warnings.join(" · ") || "—"}</td></tr>`;
+}
+
+function pairStats() {
+  const stats = data.statistics;
+  if (!stats) return;
+  const [a, b] = pair;
+  const p = stats.stages[stage].pairs.find(x => x.a === Math.min(a, b) && x.b === Math.max(a, b));
+  const sign = a === p.a ? 1 : -1;
+  const rows = [statRow("Overall", p.overall, sign),
+    ...data.domains.map(d => statRow(esc(d), p.domains[d], sign))];
+  const o = p.leave_one_out;
+  const notes = [`Omitting one project at a time · ${o.evaluated}/${data.projects.length} omissions evaluated.`];
+  if (o.evaluated) notes.push(`Gap range ${ppRange(o.delta_range_pp, sign)}.`);
+  if (o.reversals.length) notes.push(`Omitting any one of these reverses the lead — ${o.reversals.map(esc).join(", ")}.`);
+  if (o.ties.length) notes.push(`Omitting any one of these creates a tie — ${o.ties.map(esc).join(", ")}.`);
+  $("analysis").innerHTML = statTable(rows) + `<p class="note">${notes.join(" ")}</p>`;
+}
+
+function distribution() {
+  if (!data.statistics) return;
+  $("variation").hidden = false;
+  const stats = data.statistics.stages[stage];
+  const scores = stats.runs.map((r, i) => {
+    const range = r.rank_range_without_one;
+    return `<tr><td>${badge(i)}</td><td>${r.repeat_scores.map(pct).join(" · ")}</td>
+      <td>${r.passed_repeats_histogram.join(" / ")}</td>
+      <td>${r.reliable_projects}/${data.projects.length}</td><td>${r.rank}</td>
+      <td>${range ? range.join("–") : "Unavailable"}</td></tr>`;
+  });
+  const bins = Array.from({length: data.repeats + 1}, (_, i) => i).join(" / ");
+  $("distribution").innerHTML = `<table class="facts"><thead><tr>
+    <th>Run</th><th>Score per repeat</th><th>Projects passing ${bins}</th>
+    <th>All repeats</th><th>Rank</th><th>Rank after one omission</th></tr></thead>
+    <tbody>${scores.join("")}</tbody></table>`;
+  $("all-pairs").innerHTML = stats.pairs.length < 2 ? "" :
+    statTable(stats.pairs.map(p => statRow(badge(p.b) + " − " + badge(p.a), p.overall)));
+  $("method").textContent = `Positive gaps and wins favor the first run in each subtraction. W / T / L counts projects won, tied and lost. ${num(data.statistics.draws)} bootstrap draws resample whole projects within each domain, keeping repeats together. Each domain has equal weight. Intervals describe sensitivity to this project mix. They are exploratory, with no adjustment for multiple comparisons. A range including zero leaves the direction uncertain. Tied scores share a rank. Omissions preserve all domains.`;
+}
+
 const pickers = Array.from(document.querySelectorAll("[data-picker]"));
 function renderPair() {
   const [a, b] = pair;
+  pairStats();
   pickers.forEach((el, slot) => { el.value = String(pair[slot]); });
   const counts = [0, 0, 0, 0];
   for (const project of data.projects) {
@@ -476,6 +545,7 @@ function redraw() {
     for (const el of document.querySelectorAll(".stage-label")) el.textContent = stages[stage];
     plotProfiles(runs);
     heatmap(runs);
+    distribution();
     resources(runs);
   }
   plotRepairs(runs);

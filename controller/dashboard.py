@@ -12,7 +12,7 @@ from tools.operations import need
 
 from .core import protocol as core, results as evidence
 from .core.catalog import CORE
-from . import challenge, protocol, scope
+from . import challenge, comparison, protocol, scope
 
 SCHEMA = "codingtrials.dashboard/1"
 ASSETS = Path(__file__).with_name("assets")
@@ -84,6 +84,8 @@ def build(records, folders=None):
                 domain=p.get("domain", "all"), domains=domains, smoke=p["smoke"],
                 context=p["context"], repeats=p["repeats"], projects=projects,
                 runs=[run_data(*record) for record in records])
+    if len(records) > 1:
+        data["statistics"] = comparison.analyze(data)
     if folders is not None:
         from . import calibration, diagnostics
         for run, (m, rows, stats), folder in zip(data["runs"], records, folders, strict=True):

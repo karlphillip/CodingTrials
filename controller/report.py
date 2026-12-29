@@ -191,12 +191,14 @@ def archive(folder, path):
 
 
 def compare(left, right):
-    a, _, first = load(left)
-    b, _, second = load(right)
+    a, rows_a, first = load(left)
+    b, rows_b, second = load(right)
     protocol.compatible(a, b)
     need(evidence.read(left / "complete.json") != evidence.read(right / "complete.json"),
          "Same run on both sides")
-    out = dict(domain=first["domain"], protocol=a["protocol_id"], A=a["label"], B=b["label"])
+    data = dashboard.build([(a, rows_a, first), (b, rows_b, second)])
+    out = dict(domain=first["domain"], protocol=a["protocol_id"], A=a["label"], B=b["label"],
+               statistics=data["statistics"])
     for stage in STAGES:
         x, y = first[stage], second[stage]
         # The complete catalog has unequal project counts. Weight domains equally.
