@@ -491,8 +491,10 @@ function pairStats() {
   const [a, b] = pair;
   const p = stats.stages[stage].pairs.find(x => x.a === Math.min(a, b) && x.b === Math.max(a, b));
   const sign = a === p.a ? 1 : -1;
-  const rows = [statRow("Overall", p.overall, sign),
-    ...data.domains.map(d => statRow(esc(d), p.domains[d], sign))];
+  const rows = data.domains.length === 1
+    ? [statRow(esc(data.domains[0]), p.overall, sign)]
+    : [statRow("All domains", p.overall, sign),
+       ...data.domains.map(d => statRow(esc(d), p.domains[d], sign))];
   const o = p.leave_one_out;
   const notes = [`Omitting one project at a time · ${o.evaluated}/${data.projects.length} omissions evaluated.`];
   if (o.evaluated) notes.push(`Gap range ${ppRange(o.delta_range_pp, sign)}.`);
