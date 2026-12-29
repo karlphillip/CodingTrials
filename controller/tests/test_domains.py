@@ -5,6 +5,8 @@ import io
 import json
 import os
 import re
+import shutil
+import subprocess
 import tempfile
 import unittest
 import zipfile
@@ -65,6 +67,9 @@ class Selection(unittest.TestCase):
             self.assertEqual(json.loads(out.getvalue())["trials"], 48)
             self.assertEqual(cli.main(["native-controls", "--domain", "CV", "--smoke"]), 0)
             control.assert_called_once_with(scope.projects("vision", True)[0], evaluate.NATIVE)
+
+
+NODE = shutil.which("node")
 
 
 class Workflow(unittest.TestCase):
@@ -260,6 +265,20 @@ class Workflow(unittest.TestCase):
         (left / "report.md").write_text("changed")
         with self.assertRaisesRegex(ValueError, "evidence changed"):
             report.load(left)
+
+    @unittest.skipUnless(NODE, "Node.js required to exercise the renderer")
+    def test_all_run_dashboard(self):
+        # Use the four-domain fixture to exercise the radar and the domain bars.
+        folder, _ = self.fixture_run("all", "Pilot", smoke=True)
+        data = json.loads((folder/"dashboard.json").read_text())
+        data["smoke"] = False
+        first, = data["runs"]
+        data["runs"] = [dict(first, label=label) for label in ("Alpha", "Beta", "Gamma")]
+        data["runs"][2]["trials"] = [dict(t, direct=dict(t["direct"], status="wrong_answer"))
+                                       for t in first["trials"]]
+        script = Path(__file__).with_name("dashboard-check.cjs")
+        subprocess.run([NODE, str(script)], input=dashboard.render(data),
+                       text=True, encoding="utf-8", check=True, timeout=15)
 
     def test_dashboard_privacy_and_integrity(self):
         folder, _ = self.fixture_run("python", "Example", smoke=True)
