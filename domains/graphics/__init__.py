@@ -1,0 +1,1 @@
+"""CodingTrials graphics projects."""

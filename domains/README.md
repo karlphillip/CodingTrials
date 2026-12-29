@@ -1,0 +1,33 @@
+# Project catalog and repository map
+
+Each runnable project has exactly one entry in its domain's `catalog.json`. The stable ID is case-sensitive. For example, `cp41` and `CP-041` describe different projects. Difficulty is an authored level, independent of any model's score.
+
+| Field | Meaning |
+| --- | --- |
+| `id`, `title`, `language` | Stable identity, display name and implementation language (`py` or `cpp`) |
+| `goal`, `expected_result` | Public task objective and observable success criteria |
+| `difficulty` | One of the four filter values listed in the [README](../README.md#choose-projects) |
+| `framework_versions` | Major framework versions that include the task |
+| `profiles` | Runnable collections containing the project, including `complete` |
+| `smoke_profiles` | Default smoke membership. A difficulty-filtered smoke takes the first matching project per domain. |
+
+The JSON describes public behavior. The adjacent Python modules construct the model-facing source tree, executable cases, oracles and controls. The loader validates IDs and metadata against bundled implementations. It never imports paths or executes code from JSON. The complete profile preserves catalog order, checks shared definitions and requires agreeing control receipts on a single worker image.
+
+## Where changes belong
+
+| Path | Responsibility |
+| --- | --- |
+| [python](python/), [cpp](cpp/), [vision](vision/), [graphics](graphics/) | One catalog per domain. Each `core.py` contains the original sixteen projects. Other modules contain additional engineering challenges. |
+| [ct4](../ct4/) | Current CLI, scheduling, protocol validation, dashboard exports, controls and live viewer |
+| [tests](../tests/) | Regression tests for the framework, offline fixtures and platform launcher checks |
+| [v3](../v3/) | Earlier controller and shared project, grading and evidence machinery |
+| [engineering](../engineering/), [bench](../bench/), [projects](../projects/) | Frozen evaluators, legacy tasks and shared consumer templates |
+| [labworker](../labworker/), [worker](../worker/) | Linux worker images and sandbox launchers |
+| [tools](../tools/), [supplements](../supplements/) | Release checks, controller utilities and supplemental audits |
+
+## Adding a project
+
+1. Place the implementation and controls in the appropriate domain. Give it a unique ID and add one catalog record. Keep the goal and expected result free of solution code and hidden vectors.
+2. Register its trusted builder in the intended pack. Keep previous protocol memberships and orders reproducible. Add new pack dependencies to `ct4.scope.COMPONENTS` when necessary.
+3. Add positive and negative checks in `tests/`. Verify listing, difficulty filters, schedule order, counts, smoke membership and worker controls. Update the count table and agent prompt if membership changes.
+4. Follow [the release checks](../docs/PROTOCOL.md#changing-the-framework). Never reuse an old evaluator identity for changed tasks. The frozen compatibility mapping is limited to reviewed, equivalent source bundles.

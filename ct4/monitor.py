@@ -1,4 +1,4 @@
-"""Read-only checkpoint snapshots. No Docker, network, answers or automatic recovery."""
+"""Read-only checkpoints. Only sealed runs go through full offline verification."""
 
 import json
 import time
@@ -23,14 +23,14 @@ def controller(folder):
         return None
 
 
-def snapshot(folder):
+def snapshot(folder, *, details=False):
     m = evidence.read(folder / "manifest.json")
-    protocol.validate(m, reading=True)
     order = m["protocol"]["schedule"]
     complete = (folder / "complete.json").is_file()
     if complete:
         _, rows, _ = report.load(folder)
     else:
+        protocol.validate(m, reading=True)
         rows = evidence.rows_from(folder)
         need([[r["id"], r["trial"]] for r in rows] == order[:len(rows)], "Wrong checkpoint order")
     sessions = reporting.read_sessions(folder)
@@ -49,10 +49,35 @@ def snapshot(folder):
         state = "unknown"
     elapsed = sum(r["clock"]["end_s"] - r["clock"]["start_s"] for r in rows)
     eta = elapsed * (len(order)-count) / count if count and state == "running" else None
-    return dict(state=state, session=key, recorded_state=last.get("state"), writer_locked=held,
+    status = dict(state=state, session=key, recorded_state=last.get("state"), writer_locked=held,
                 saved=count, total=len(order), last_update_utc=last.get("at_utc"),
                 next_unsaved=order[count] if count < len(order) else None,
                 estimated_remaining_s=round(eta) if eta is not None else None, verified=complete)
+    if details:
+        status.update(progress(m, rows))
+    return status
+
+
+def progress(manifest, rows):
+    """Only numeric aggregates and public identifiers reach the live view."""
+    p = manifest["protocol"]
+    domains = {}
+    tasks = {t["id"]: t["domain"] for t in p["tasks"]}
+    for domain in tasks.values():
+        group = domains.setdefault(domain, dict(total=0, saved=0, direct=0, assisted=0))
+        group["total"] += p["repeats"]
+    for row in rows:
+        group = domains[tasks[row["id"]]]
+        group["saved"] += 1
+        for stage in ("direct", "assisted"):
+            group[stage] += int(row[stage]["solved"])
+    calls = [call for r in rows for call in r["requests"].values()]
+    seconds = sum(call["generation_s"] for call in calls)
+    tokens = [call.get("completion_tokens") for call in calls]
+    rate = sum(tokens) / seconds if seconds and all(type(n) is int for n in tokens) else None
+    return dict(label=manifest["label"], model=manifest["model"], pack=p["pack"],
+                difficulty=p.get("difficulty", "all"), gpu=p["gpu_sampling"], domains=domains,
+                requests=len(calls), repairs=len(calls) - len(rows), tokens_per_s=rate)
 
 
 def show(folder, watch=False, as_json=False):

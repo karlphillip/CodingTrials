@@ -1,0 +1,435 @@
+{
+  "schema": 1,
+  "domain": "cpp",
+  "projects": [
+    {
+      "id": "cp31",
+      "title": "Packed signed instrumentation",
+      "language": "cpp",
+      "difficulty": "intermediate",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Decode unaligned signed telemetry fields.",
+      "expected_result": "Sign-extended values in wire order with incomplete tails ignored.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cp32",
+      "title": "Reversible circular history",
+      "language": "cpp",
+      "difficulty": "intermediate",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Support reversal and eviction in a bounded history.",
+      "expected_result": "The logical pop sequence with empty markers in constant time per operation.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cp33",
+      "title": "Fixed point mixer",
+      "language": "cpp",
+      "difficulty": "intermediate",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [
+        "preview"
+      ],
+      "goal": "Apply fixed-point gains to signed samples.",
+      "expected_result": "One correctly rounded and saturated mixed value per input triple.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cp34",
+      "title": "Epoch reconstruction with late packets",
+      "language": "cpp",
+      "difficulty": "intermediate",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Unwrap short timestamps arriving out of order.",
+      "expected_result": "Nearest absolute ticks without moving the high-water mark backwards.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cp35",
+      "title": "Band-limited monotonic queue",
+      "language": "cpp",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Track extrema over sliding windows.",
+      "expected_result": "Absolute indices of the oldest minimum and newest maximum for each prefix.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cp36",
+      "title": "Fragment coverage acknowledgements",
+      "language": "cpp",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Acknowledge clipped and overlapping fragments.",
+      "expected_result": "Contiguous prefix length and unique byte count after each insertion.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cp37",
+      "title": "Rotating DMA buffer ownership",
+      "language": "cpp",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Recycle shared DMA buffers safely.",
+      "expected_result": "Generation-aware handles and reference counts with stale accesses rejected.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cp38",
+      "title": "Interleaved delta channels",
+      "language": "cpp",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Decode interleaved absolute and delta samples.",
+      "expected_result": "The updated channel value after each operation without cross-channel drift.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cp39",
+      "title": "Overlapping scatter transfers",
+      "language": "cpp",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Copy overlapping ranges through circular storage.",
+      "expected_result": "A final buffer reflecting a separate source snapshot for each transfer.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cp40",
+      "title": "Fractional token bucket",
+      "language": "cpp",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Rate-limit requests with fractional replenishment.",
+      "expected_result": "Exact admission decisions across long idle intervals and capacity limits.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cp41",
+      "title": "Lane assignment with prohibited moves",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Assign lanes at minimum total cost.",
+      "expected_result": "The lowest cost and lexicographically first legal assignment or failure.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cp42",
+      "title": "Live links with parallel leases",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Maintain connectivity through parallel edge insertions and deletions.",
+      "expected_result": "Query results reflecting every remaining lease and isolated vertex.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cp43",
+      "title": "Optimal segmented uplink",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Segment a byte stream into bounded packets.",
+      "expected_result": "Minimum encoded bit count and the tie-broken sequence of packet lengths.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cp44",
+      "title": "Circular fuel reserve",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Find feasible departure reserves for a fuel circuit.",
+      "expected_result": "Minimum initial fuel for each start or the impossible marker.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cp45",
+      "title": "Periodic maintenance interlock",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Synchronize periodic maintenance windows.",
+      "expected_result": "The first common tick and repeat period or the incompatible marker.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cp46",
+      "title": "Snapshot-consistent topological rebuild",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Update a dependency graph atomically.",
+      "expected_result": "Cycle-safe edit outcomes and the lexicographically smallest order on demand.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "CP-008",
+      "title": "Retire callbacks with an in-flight reader",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge",
+        "complete"
+      ],
+      "smoke_profiles": [
+        "challenge"
+      ],
+      "goal": "Replace callbacks during an active dispatch.",
+      "expected_result": "Consistent snapshots and correct destruction counts after reader cleanup.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "CP-016",
+      "title": "Transfer a move-only callback between allocators",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Transfer move-only callables across memory resources.",
+      "expected_result": "Callable state and ownership survive allocation failure and retry.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "CP-024",
+      "title": "Install a relocatable component package",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Install a relocatable component-aware CMake package.",
+      "expected_result": "Every consumer property probe succeeds from the relocated install tree.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "CP-032",
+      "title": "Roll back a partially constructed frame batch",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Preserve the live frame batch on construction failure.",
+      "expected_result": "Strong rollback with correct alignment, destruction order and successful retry.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "CP-041",
+      "title": "Recover a wrapped telemetry stream",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-2",
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [
+        "challenge-2"
+      ],
+      "goal": "Reorder telemetry across a wrapping sequence space.",
+      "expected_result": "Updated base, pending mask and delivered payloads for each packet.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "CP-042",
+      "title": "Pinned staging arena with recycled handles",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-2",
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Allocate aligned staging memory with pinned and recycled handles.",
+      "expected_result": "Alignment probe and allocation outcomes with valid remaining free capacity.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "CP-043",
+      "title": "Earliest delivery on periodic transport links",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-2",
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Route messages through periodic departures.",
+      "expected_result": "Departure probe and earliest arrival per node with unreachable nodes marked.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "CP-044",
+      "title": "Recover nested savepoints after a crash",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-2",
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Recover a journal after nested transactions and crashes.",
+      "expected_result": "Flushability and correct live and durable state after each command.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "CP-045",
+      "title": "Pack transient GPU buffers across overlapping passes",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [
+        "challenge-3",
+        "complete"
+      ],
+      "goal": "Reuse aligned memory across transient render passes.",
+      "expected_result": "An interval-overlap probe and optimal legal placement or an infeasible result.",
+      "framework_versions": [
+        "4"
+      ]
+    }
+  ]
+}

@@ -26,6 +26,8 @@ def source_id():
     """Exact source fingerprint, including the launcher and command parser."""
     paths = [ROOT / "codingtrials.py", ROOT / "codingtrials.cmd", ROOT / "tools/operations.py"]
     paths += sorted((ROOT / "v3").rglob("*.py"))
+    paths += sorted((ROOT / "domains").rglob("core.py"))
+    paths += sorted((ROOT / "domains").rglob("__init__.py"))
     return fingerprint([evaluate.code_id(), {
         str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths
     }])

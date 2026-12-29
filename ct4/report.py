@@ -84,6 +84,10 @@ def title(m, stats):
                     if stats["pack"] == module.PACK), "preview")
     domain = scope.title(stats["domain"], profile)
     name = {"challenge": "Challenge", "challenge-2": "Challenge 2", "challenge-3": "Challenge 3"}.get(profile, "preview")
+    if stats["pack"] == "complete":
+        name = "Complete"
+    if "difficulty" in m["protocol"]:
+        domain += " · " + m["protocol"]["difficulty"].title()
     mode = " · unranked smoke" if stats["smoke"] else ""
     if m["protocol"]["repeats"] == 5:
         mode = " · confirmation"
@@ -127,7 +131,7 @@ def lines(m, stats):
 
 def artifacts(m, rows, sessions):
     names = evidence.artifacts(m, rows, sessions)
-    if m["protocol"]["version"] in (protocol.VERSION, protocol.PREVIEW4, protocol.PRIOR_DASHBOARD, protocol.PRIOR_CHALLENGE):
+    if m["protocol"]["version"] in (protocol.VERSION, protocol.PREVIEW5, protocol.PREVIEW4, protocol.PRIOR_DASHBOARD, protocol.PRIOR_CHALLENGE):
         names.append("dashboard.json")
     return names
 
@@ -170,7 +174,7 @@ def load(folder):
          "Completed evidence changed")
     stats = summary(m, rows, sessions)
     need(evidence.read(folder / "scores.json") == stats, "Scores do not reproduce")
-    if m["protocol"]["version"] in (protocol.VERSION, protocol.PREVIEW4, protocol.PRIOR_DASHBOARD, protocol.PRIOR_CHALLENGE):
+    if m["protocol"]["version"] in (protocol.VERSION, protocol.PREVIEW5, protocol.PREVIEW4, protocol.PRIOR_DASHBOARD, protocol.PRIOR_CHALLENGE):
         need(evidence.read(folder / "dashboard.json") == dashboard.sealed(folder, m, rows, stats),
              "Dashboard data does not reproduce")
     return m, rows, stats
@@ -193,7 +197,9 @@ def compare(left, right):
     out = dict(domain=first["domain"], protocol=a["protocol_id"], A=a["label"], B=b["label"])
     for stage in STAGES:
         x, y = first[stage], second[stage]
-        # All preview domains have identical project and repeat counts.
+        # The complete catalog has unequal project counts. Weight domains equally.
+        def rate(group):
+            return mean(v["solved"] / v["attempts"] for v in group["domains"].values())
         out[stage] = dict(A_score=x["score"], B_score=y["score"],
-                          delta_B_minus_A_pp=score.percent((y["solved"]-x["solved"])/x["attempts"]))
+                          delta_B_minus_A_pp=score.percent(rate(y) - rate(x)))
     return out

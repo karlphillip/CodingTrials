@@ -1,0 +1,1 @@
+"""CodingTrials vision projects."""

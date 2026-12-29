@@ -101,7 +101,11 @@ def project(key, level, title, spec, inputs, anchor, starter, *, cpp=None, helpe
 
 
 def suite(smoke=False):
-    from . import python_tasks, cpp_tasks, vision, graphics  # noqa: F401
+    # Import the four core modules once to populate the decorator registry.
+    import domains.cpp.core
+    import domains.graphics.core
+    import domains.python.core
+    import domains.vision.core
     projects = [REGISTRY[k] for k in sorted(REGISTRY)]
     for prefix in DOMAIN:
         group = [t for t in projects if t.id.startswith(prefix)]

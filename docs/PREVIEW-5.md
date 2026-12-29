@@ -106,7 +106,7 @@ $root = 'runs/v4/studies/challenge-2'
 .\ct4.cmd budget-report "$root/Limits-CG-032-8192" "$root/Limits-CG-032-16384" "$root/Limits-CG-032-32768" --out limits.json
 ```
 
-Use a new JSON filename outside the inputs. The command verifies completion and requires the same model, quantization, runtime and hardware strings and the same protocol except for the token cap. Keep volatile measurements out of those strings. Matching unknown descriptions cannot establish equivalent hardware. Read per-project solves alongside truncations, request timeouts, repair outcomes and cost. A longer answer can still fail. These observations cannot enter a scored comparison. The independent camera-objective test in `tests_ct4/test_geometry.py` checks the existing CG-032 fixtures without changing their scores.
+Use a new JSON filename outside the inputs. The command verifies completion and requires the same model, quantization, runtime and hardware strings and the same protocol except for the token cap. Keep volatile measurements out of those strings. Matching unknown descriptions cannot establish equivalent hardware. Read per-project solves alongside truncations, request timeouts, repair outcomes and cost. A longer answer can still fail. These observations cannot enter a scored comparison. The independent camera-objective test in `tests/test_geometry.py` checks the existing CG-032 fixtures without changing their scores.
 
 ## Matched runs across releases
 

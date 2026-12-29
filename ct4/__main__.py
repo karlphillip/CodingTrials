@@ -11,7 +11,7 @@ from engineering import evaluate
 from tools import operations as ops
 from v3 import protocol as pack
 
-from . import calibration, dashboard, protocol, report, runner, scope, study, monitor, runtime
+from . import calibration, catalog, collection, dashboard, protocol, report, runner, scope, study, monitor, runtime
 from .challenge import controls as challenge_controls
 
 
@@ -21,7 +21,7 @@ def parse(argv):
     listing = cmds.add_parser("list", help="preview the selection without a model or worker")
     listing.add_argument("--json", action="store_true")
     listing.add_argument("--profile", default="preview", choices=(*scope.RUNNABLE, *scope.PROFILES),
-                         help="preview and Challenge packs are runnable. Other profiles are planned slots")
+                         help="complete runs every unique project. Use preview or a Challenge pack for a subset")
     run = cmds.add_parser("run", help="benchmark all projects or one domain")
     controls = cmds.add_parser("native-controls", help="test trusted bundled controls only, no receipt")
     setup = cmds.add_parser("setup", help="verify this pack on the installed Docker worker")
@@ -34,6 +34,8 @@ def parse(argv):
         cmd.add_argument("--confirmation", action="store_true",
                          help="five repeats per project under a separate Challenge protocol")
     for cmd in (listing, run, controls):
+        cmd.add_argument("--difficulty", type=str.lower, choices=catalog.LEVELS, action="append",
+                         help="select one difficulty within this profile and domain")
         cmd.add_argument("--domain", action="append", metavar="NAME",
                          help="all (default), python, cpp, vision or graphics. Select by project domain")
         cmd.add_argument("--smoke", action="store_true", help="one unranked trial per selected domain")
@@ -57,7 +59,9 @@ def parse(argv):
     inspect.add_argument("--engine-log", type=input_path)
     status = cmds.add_parser("status", help="read saved progress and controller lock without inference")
     status.add_argument("folder", type=input_path)
-    status.add_argument("--watch", action="store_true", help="refresh every five seconds until stopped")
+    display_mode = status.add_mutually_exclusive_group()
+    display_mode.add_argument("--tui", action="store_true", help="open the read-only Textual dashboard")
+    display_mode.add_argument("--watch", action="store_true", help="refresh every five seconds until stopped")
     status.add_argument("--json", action="store_true")
     budgets = cmds.add_parser("budget-report", help="compare unranked runs that differ only by token cap")
     budgets.add_argument("folders", type=input_path, nargs="+")
@@ -88,7 +92,12 @@ def parse(argv):
             app.error("--project requires --budget")
         if args.telemetry and args.gpu == "off":
             app.error("--telemetry requires GPU monitoring")
+    if args.action == "status" and args.tui and args.json:
+        app.error("Choose either --tui or --json")
     if hasattr(args, "domain"):
+        if args.difficulty and len(args.difficulty) != 1:
+            app.error("Specify --difficulty once")
+        args.difficulty = args.difficulty[0] if args.difficulty else None
         if args.domain and len(args.domain) != 1:
             app.error("Specify --domain once, or omit it to run all domains")
         args.domain = scope.canonical(args.domain[0] if args.domain else "all")
@@ -100,29 +109,23 @@ def main(argv=None):
         args = parse(argv)
         ops.verify_sources()
         if args.action == "list":
-            data = scope.inventory(args.domain, args.profile, args.smoke, args.confirmation)
+            data = scope.inventory(args.domain, args.profile, args.smoke, args.confirmation, args.difficulty)
             if args.json:
                 ops.emit(data)
             else:
                 mode = "runnable" if data["runnable"] else "planned slots only"
                 print(f"{scope.title(args.domain, args.profile)} · {args.profile} · {mode}")
                 for task in data["tasks"]:
-                    print(f"{task['id']:7} {task['domain']:26} {task.get('title', '')}".rstrip())
+                    print(f"{task['id']:7} {task['domain']:26} {task.get('difficulty', ''):14} {task.get('title', '')}".rstrip())
                 print(f"Projects {data['projects']} · repeats {data['repeats']} · trials {data['trials']}")
         elif args.action == "setup":
-            if args.profile in scope.CHALLENGES:
-                challenge_controls.setup(args.jobs, args.profile)
-            else:
-                pack.setup(jobs=args.jobs)
+            collection.setup(args.jobs, args.profile)
         elif args.action == "doctor":
-            if args.profile in scope.CHALLENGES:
-                return challenge_controls.doctor(args.require_ready, args.profile)
-            from v3.cli import doctor
-            return doctor(args.require_ready)
+            return collection.doctor(args.require_ready, args.profile)
         elif args.action == "native-controls":
-            items = scope.projects(args.domain, args.smoke, args.profile)
+            items = scope.projects(args.domain, args.smoke, args.profile, args.difficulty)
             for i, t in enumerate(items, 1):
-                if args.profile in scope.CHALLENGES:
+                if isinstance(t, scope.challenge.Challenge):
                     challenge_controls.control(t, evaluate.NATIVE)
                     result = "two solutions, starter and three faults OK"
                 else:
@@ -139,7 +142,14 @@ def main(argv=None):
         elif args.action == "budget-report":
             study.export(args.folders, args.out)
         elif args.action == "status":
-            monitor.show(args.folder, args.watch, args.json)
+            if args.tui:
+                try:
+                    from .live import LiveDashboard
+                except ImportError as exc:
+                    raise RuntimeError("Install requirements-monitor.txt in the controller Python environment") from exc
+                LiveDashboard(args.folder).run()
+            else:
+                monitor.show(args.folder, args.watch, args.json)
         elif args.action == "report":
             manifest, _, stats = report.load(args.folder)
             print(report.lines(manifest, stats))

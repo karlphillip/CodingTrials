@@ -48,7 +48,8 @@ def project(key, title, spec, inputs, oracle, consumer, reference, alternate, st
 
 
 def suite(smoke=False):
-    from . import callbacks, callable_box, package, batch, camera, mesh, lighting, joints
+    from domains.cpp import callbacks, callable_box, package, batch
+    from domains.graphics import camera, mesh, lighting, joints
     modules = [callbacks, camera] if smoke else [
         callbacks, callable_box, package, batch, camera, mesh, lighting, joints]
     return [mod.build() for mod in modules]

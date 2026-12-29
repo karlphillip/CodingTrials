@@ -75,7 +75,9 @@ def build(records, folders=None):
     projects = [{key: t[key] for key in ("id", "domain", "title", "lang", "difficulty")}
                 for t in p["tasks"]]
     # Historical exports must continue reproducing their original sealed JSON.
-    extras = dict(pack=p["pack"]) if p.get("pack") in ("challenge-1", "challenge-2", "challenge-3") else {}
+    extras = dict(pack=p["pack"]) if p.get("pack") in ("challenge-1", "challenge-2", "challenge-3", "complete") else {}
+    if "difficulty" in p:
+        extras["difficulty"] = p["difficulty"]
     if "study" in p:
         extras.update(study=p["study"], max_tokens=p["max_tokens"], timeout_s=p["timeout_s"])
     data = dict(schema=SCHEMA, version=p["version"], protocol_id=first["protocol_id"], **extras,
@@ -88,7 +90,7 @@ def build(records, folders=None):
             diagnostics.enrich(run, m, rows, folder)
             if "device" in stats:
                 run["device"] = stats["device"]
-            if p["version"] == protocol.PREVIEW5:
+            if p["version"] in (protocol.VERSION, protocol.PREVIEW5):
                 diagnostics.request_details(run, rows)
         if (not p["smoke"] and len(records) >= 2
                 and len({run["model"] for run in data["runs"]}) == len(records)):
@@ -123,8 +125,10 @@ def render(data):
 
     title = ("Challenge · " + scope.title(data["domain"], "challenge")
              if data.get("pack") == challenge.PACK else scope.title(data["domain"]))
-    if data.get("pack") in ("challenge-2", "challenge-3"):
+    if data.get("pack") in ("challenge-2", "challenge-3", "complete"):
         title = data["pack"].replace("-", " ").title() + " · " + title
+    if data.get("difficulty"):
+        title += " · " + data["difficulty"].title()
     if data.get("study"):
         title += f" · Unranked study · {data['max_tokens']} tokens"
     if data["smoke"]:

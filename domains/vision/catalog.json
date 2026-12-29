@@ -1,0 +1,369 @@
+{
+  "schema": 1,
+  "domain": "vision",
+  "projects": [
+    {
+      "id": "cv31",
+      "title": "Pitched camera orientation",
+      "language": "py",
+      "difficulty": "intermediate",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reorient a pitched camera buffer.",
+      "expected_result": "Destination dimensions and packed visible pixels without row padding.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cv32",
+      "title": "Local contrast mask",
+      "language": "cpp",
+      "difficulty": "intermediate",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Threshold each pixel against its local neighborhood.",
+      "expected_result": "Packed mask bits based on the exact clipped window mean.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cv33",
+      "title": "Edge hysteresis across tiles",
+      "language": "py",
+      "difficulty": "intermediate",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Connect weak edges to strong seeds across tiles.",
+      "expected_result": "Sorted dense pixel indices reached through eight-connected visible neighbors.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cv34",
+      "title": "Manhattan distance to a tracked pixel",
+      "language": "cpp",
+      "difficulty": "intermediate",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Compute a nearest-feature distance field.",
+      "expected_result": "Manhattan distances in row order or missing markers when no seed exists.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cv35",
+      "title": "Class-aware detection suppression",
+      "language": "py",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Suppress overlapping boxes within each class.",
+      "expected_result": "Retained detection indices in stable score order using the exact IoU cutoff.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cv36",
+      "title": "Fractional stereo splats",
+      "language": "cpp",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [
+        "preview"
+      ],
+      "goal": "Resolve subpixel stereo collisions.",
+      "expected_result": "Nearest-depth sample IDs after exact rounding and clipping with stable ties.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cv37",
+      "title": "Deterministic line consensus",
+      "language": "py",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Fit a line despite repeated features and outliers.",
+      "expected_result": "The winning defining pair and sorted inliers or the no-candidate marker.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cv38",
+      "title": "Lens distortion field",
+      "language": "cpp",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Apply radial and tangential lens distortion.",
+      "expected_result": "Distorted pixel coordinate pairs in input order.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cv39",
+      "title": "Forward and backward descriptor agreement",
+      "language": "py",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Cross-check descriptor matches in both directions.",
+      "expected_result": "Mutual feature pairs passing the ratio test sorted by left index.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cv40",
+      "title": "Missing-depth bilinear sampling",
+      "language": "cpp",
+      "difficulty": "advanced",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Interpolate sparse depth near masked borders.",
+      "expected_result": "Renormalized bilinear depths or the missing marker for zero weight.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cv41",
+      "title": "Temporal seam with bend penalties",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Minimize seam cost with curvature penalties and obstacles.",
+      "expected_result": "An optimal tie-broken path or the impossible marker.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cv42",
+      "title": "Stereo consistency along an occluded row",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Align scanlines across stereo occlusions.",
+      "expected_result": "Minimum cost and per-left-pixel disparities with skipped samples marked.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cv43",
+      "title": "Closed regions with nested islands",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Measure objects surrounding holes and islands.",
+      "expected_result": "Area, perimeter and distinct adjacent interior regions per component.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cv44",
+      "title": "Calibration from weighted correspondences",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Estimate a weighted orientation-preserving camera transform.",
+      "expected_result": "Best-fit similarity parameters respecting zero weights and degeneracy.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cv45",
+      "title": "Subpixel polygon coverage",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Measure polygon coverage on a subpixel grid.",
+      "expected_result": "Row-major sample counts following the boundary and intersection rules.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cv46",
+      "title": "Rectified depth with principal point offsets",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "preview",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Recover depth from rectified cameras with unequal principal points.",
+      "expected_result": "Rounded depth and bin pairs with invalid disparities and bins marked.",
+      "framework_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "CV-041",
+      "title": "Stabilize component IDs on a padded image plane",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-2",
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [
+        "challenge-2"
+      ],
+      "goal": "Label four-connected regions in a pitched image.",
+      "expected_result": "Dense stable labels based on the first visible pixel with singletons removed.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "CV-042",
+      "title": "Resolve gated one-to-one tracking associations",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-2",
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Match tracks to gated detections without reuse.",
+      "expected_result": "One assignment per track with optimal cardinality, cost and deterministic ties.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "CV-043",
+      "title": "Reproject a tagged depth cloud with exact occlusion ties",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-2",
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Project tagged 3D points into a depth buffer.",
+      "expected_result": "Dense row-major winning tags with exact ties resolved and holes marked.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "CV-044",
+      "title": "Find a temporally smooth stitching seam",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-2",
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [],
+      "goal": "Choose a smooth seam through a cost image.",
+      "expected_result": "Minimum score and lexicographically first path including step-change penalties.",
+      "framework_versions": [
+        "4"
+      ]
+    },
+    {
+      "id": "CV-045",
+      "title": "Reconstruct stereo depth across masked epipolar gaps",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-3",
+        "complete"
+      ],
+      "smoke_profiles": [
+        "challenge-3",
+        "complete"
+      ],
+      "goal": "Aggregate stereo costs across masked paths.",
+      "expected_result": "Consistent disparities with ambiguous and invalid matches rejected.",
+      "framework_versions": [
+        "4"
+      ]
+    }
+  ]
+}

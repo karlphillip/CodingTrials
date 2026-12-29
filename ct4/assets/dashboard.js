@@ -15,7 +15,9 @@ const letter = i => "AB"[i];
 const badge = i => `<span class="badge c${i}">${letter(i)}</span>`;
 const ratio = g => `${g.solved}/${g.attempts}`;
 const delta = n => `${n < 0 ? "−" : n > 0 ? "+" : ""}${Math.abs(n).toFixed(2)} pp`;
-const rate = g => 100 * g.solved / g.attempts;
+const rate = g => g.domains
+  ? Object.values(g.domains).reduce((sum, d) => sum + 100 * d.solved / d.attempts, 0) / Object.keys(g.domains).length
+  : 100 * g.solved / g.attempts;
 const fixed = r => r.direct.status !== "pass" && r.assisted.status === "pass";
 const byProject = data.runs.map(run => {
   const groups = new Map(data.projects.map(p => [p.id, []]));
@@ -89,7 +91,7 @@ function plotDomains(runs) {
   const a = series[0], b = series[1];
   $("bars").innerHTML = `<div class="legend">${keys.join("")}<span>${multi ? "B − A" : "Change"}</span></div>` + items.join("");
   $("chart-note").textContent = multi
-    ? rate(b) === rate(a) ? `Both runs passed ${a.solved} out of ${a.attempts} trials.` : `Across ${a.attempts} trials, B scored ${Math.abs(rate(b) - rate(a)).toFixed(2)} percentage points ${rate(b) >= rate(a) ? "above" : "below"} A.`
+    ? rate(b) === rate(a) ? `Both runs have the same domain-weighted score.` : `Across ${a.attempts} trials, B scored ${Math.abs(rate(b) - rate(a)).toFixed(2)} percentage points ${rate(b) >= rate(a) ? "above" : "below"} A.`
     : `First attempt · ${ratio(a)} passed. After policy · ${ratio(b)} passed.`;
 }
 
@@ -356,7 +358,7 @@ $("export").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 5000);
 };
 const challenge = data.pack === "challenge-1";
-$("version").textContent = data.pack === "challenge-3" ? "v4 Challenge 3" : data.pack === "challenge-2" ? "v4 Challenge 2" : challenge ? "v4 Challenge" : data.version.startsWith("4.") ? "v4 preview" : "v3";
+$("version").textContent = data.pack === "complete" ? "Complete" : data.pack === "challenge-3" ? "v4 Challenge 3" : data.pack === "challenge-2" ? "v4 Challenge 2" : challenge ? "v4 Challenge" : data.version.startsWith("4.") ? "v4 preview" : "v3";
 $("heading").textContent = multi ? "Model comparison" : data.study ? "Unranked budget study" : data.smoke ? "Smoke test" : "Benchmark results";
 const scope = data.domain === "all" ? (challenge ? "C++ and Graphics" : "All domains") : data.domains[0] + " only";
 const count = data.projects.length;

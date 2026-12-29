@@ -18,10 +18,32 @@ jobs:
           persist-credentials: false
       - name: Check Windows environment forwarding without a Linux installation
         shell: powershell
-        run: ./tests/windows-launcher.ps1
+        run: ./tests/codingtrials-launcher.ps1
       - name: Check v4 full and focused Windows launcher arguments
         shell: powershell
-        run: ./tests_ct4/windows-launcher.ps1
+        run: ./tests/ct4-launcher.ps1
+
+  portable:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Check both shell launchers and the optional terminal UI
+        run: |
+          python3 -m venv "$RUNNER_TEMP/monitor"
+          . "$RUNNER_TEMP/monitor/bin/activate"
+          python -m pip install -r requirements-monitor.txt
+          ./tests/codingtrials-launcher.sh
+          ./tests/ct4-launcher.sh
+          python -B -m unittest -v tests.test_live tests.test_catalog
 
   offline:
     runs-on: ubuntu-24.04
@@ -63,6 +85,12 @@ jobs:
           python3 -B -m ct4 doctor --profile challenge-2 --require-ready
           python3 -B -m ct4 run ci --profile challenge-2 --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
           python3 -B -m ct4 doctor --profile challenge --require-ready
+      - name: Check the combined receipts and filtered plans
+        run: |
+          ./ct4.sh setup --profile complete --jobs 2
+          ./ct4.sh doctor --profile complete --require-ready
+          ./ct4.sh run ci --profile complete --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
+          ./ct4.sh run ci --profile complete --domain cpp --difficulty challenge --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
       - name: Plan unranked CG-032 studies without inference
         run: |
           for cap in 8192 16384 32768; do

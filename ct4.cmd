@@ -9,10 +9,11 @@ if errorlevel 1 (
 rem WSL may turn an absent variable named in WSLENV into an empty override.
 rem Pass only names to the helper. Values may contain shell metacharacters.
 for %%V in (LEB_BASE_URL LEB_API_KEY LEB_MODEL LEB_TRANSPORT LEB_CONTEXT LEB_QUANT LEB_RUNTIME LEB_HARDWARE) do if defined %%V call :forward %%V
+if not defined CODINGTRIALS_PYTHON set "CODINGTRIALS_PYTHON=python3"
 if defined CODINGTRIALS_DISTRO (
-  wsl.exe --distribution "%CODINGTRIALS_DISTRO%" --cd "%~dp0." --exec python3 -B -m ct4 %*
+  wsl.exe --distribution "%CODINGTRIALS_DISTRO%" --cd "%~dp0." --exec "%CODINGTRIALS_PYTHON%" -B -m ct4 %*
 ) else (
-  wsl.exe --cd "%~dp0." --exec python3 -B -m ct4 %*
+  wsl.exe --cd "%~dp0." --exec "%CODINGTRIALS_PYTHON%" -B -m ct4 %*
 )
 exit /b %errorlevel%
 
