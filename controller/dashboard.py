@@ -90,7 +90,7 @@ def build(records, folders=None):
             diagnostics.enrich(run, m, rows, folder)
             if "device" in stats:
                 run["device"] = stats["device"]
-            if p["version"] in (protocol.VERSION, protocol.PREVIEW5):
+            if p["version"] in (protocol.VERSION, protocol.PREVIEW6, protocol.PREVIEW5):
                 diagnostics.request_details(run, rows)
         if (not p["smoke"] and len(records) >= 2
                 and len({run["model"] for run in data["runs"]}) == len(records)):

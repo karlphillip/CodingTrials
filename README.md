@@ -24,7 +24,7 @@ and logs. If an endpoint or model is ambiguous, ask me.
 
 Prepare the Linux Docker worker if missing on a fresh install. Verify
 the complete profile's controls. List the selected projects and use a
-fresh label. Plan first and verify zero requests, 88 distinct projects,
+fresh label. Plan first and verify distinct generation seeds, zero requests, 88 projects,
 3 repeats, 264 direct trials and at most 264 repairs. Then remove only
 --plan and run once. Monitor that same process through completion.
 On interruption preserve all files and report the checkpoint. Do not
@@ -116,6 +116,19 @@ The plan checks controls, budgets and output paths with zero generation requests
 ```
 
 For a focused run, for example, use `./controller.sh run Detail --profile complete --domain graphics --difficulty expert --plan`. For an unranked check add `--smoke` before planning. Use a fresh label per run. Optional `--telemetry` saves available RAM and GPU observations with the results.
+
+### Reproducible requests
+
+New runs use `--seed-policy distinct` by default. Each project, repetition and
+stage has a fixed generation seed shared across models. The case seed controls
+test inputs and order independently. Check the dashboard for missing or
+mismatched provider reports and repeated replies. Even matching seed reports
+cannot establish that a server applied the seed.
+
+If the backend rejects seeds, stop. A fresh run using `--seed-policy omitted`
+is available for such servers. Match all participants under the same policy.
+Earlier results remain readable. They have a different protocol and cannot
+be mixed with new scores. See [generation settings](docs/DASHBOARD.md#generation-settings).
 
 ## Live dashboard
 

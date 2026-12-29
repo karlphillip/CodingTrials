@@ -46,6 +46,9 @@ def parse(argv):
         run.add_argument("--" + option, default=os.getenv(env) or default)
     run.add_argument("--context", type=int, default=os.getenv("LEB_CONTEXT") or "0")
     run.add_argument("--gpu", default="auto")
+    run.add_argument("--seed-policy", choices=("distinct", "omitted"), default="distinct",
+                     help="use a fixed, distinct generation seed per project/repeat/stage (default), "
+                          "or omit seeds under a separate protocol")
     run.add_argument("--budget", type=int, choices=protocol.BUDGETS,
                      help="unranked token-budget study on a Challenge pack")
     run.add_argument("--project", help="single project within the study domain, e.g. CG-032")

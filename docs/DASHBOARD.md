@@ -29,7 +29,7 @@ Choose a new HTML filename in an existing directory outside the inputs. The comm
 
 Multi-run dashboards require distinct completed runs with identical protocol IDs. Each unranked smoke run can be viewed individually. Separate domains, different settings bound by the protocol and different benchmark versions belong in separate dashboards.
 
-This release writes **4.0.0-preview.5** results. The exporter also reads verified v3 and preview.1 through [preview.4](PREVIEW-5.md#matched-runs-across-releases) folders. Original archives keep their historical reports. Finish interrupted earlier runs on their original revisions ([preview.1](https://github.com/karlphillip/CodingTrials/commit/c1f7b029d63c101ed8e343f870bcdb17814a8224163a9ee6952edef7105604ab), [preview.3](https://github.com/karlphillip/CodingTrials/commit/fd3520970290d8eb9f0de72a1921c13fbe6850814d5ec37e1ae99170a2cd688b) or [preview.2](https://github.com/karlphillip/CodingTrials/commit/5ef59cd750477573cfc5d89bc54dd4cfb203d4d4a498211205b0810bf9ff4ae0)). Existing v2 evidence uses its original launcher.
+This release writes **4.0.0-preview.7** results. The exporter also reads verified v3 and preview.1 through preview.6 folders. Original archives keep their historical reports. Finish interrupted earlier runs on their original revisions ([preview.1](https://github.com/karlphillip/CodingTrials/commit/c1f7b029d63c101ed8e343f870bcdb17814a8224163a9ee6952edef7105604ab), [preview.3](https://github.com/karlphillip/CodingTrials/commit/fd3520970290d8eb9f0de72a1921c13fbe6850814d5ec37e1ae99170a2cd688b) or [preview.2](https://github.com/karlphillip/CodingTrials/commit/5ef59cd750477573cfc5d89bc54dd4cfb203d4d4a498211205b0810bf9ff4ae0)). Existing v2 evidence uses its original launcher.
 
 [Challenge](CHALLENGE.md) dashboards include `pack: challenge-1` in JSON. A full Challenge run covers C++ and Graphics. It cannot be combined with a default run or a different repeat count. The offline `calibrate` command analyzes compatible runs without changing any score.
 
@@ -49,12 +49,32 @@ Scoring is unchanged. For example, a truncated direct answer with a rejected wro
 
 - `runs[].repetition.projects` groups direct replies, attempted repairs and selected replies separately. Each group records observed and distinct nonblank texts plus duplicates beyond the first. Exact UTF-8 bytes matter, including whitespace. All-identical requires at least two replies and full coverage of that group. A single repair cannot establish repetition.
 - `repairs.same_reply_attempted` compares each original with its own repair. The `_accepted` variant uses only accepted repairs. `same_source_*` compares parsed file sets and excludes missing, truncated or unparseable submissions. Rates are fractions of comparable pairs with unknowns counted separately. Empty denominators yield null. No text or source digest is exported.
-- `sampling` distinguishes schedule seed, requested temperature and output limit, and numeric provider reports. No generation seed is sent. The recorder accepts an explicit response seed and recognized numeric fields in sampling, generation_settings or effective_sampling objects. Check coverage before interpreting distinct or constant values. A reported seed is evidence from the provider. It does not prove that the engine honored it. Unreported settings remain unknown.
+- `sampling` distinguishes schedule seed, requested temperature and output limit, and numeric provider reports. Releases through preview.6 sent no generation seed. The recorder accepts an explicit response seed and recognized numeric fields in sampling, generation_settings or effective_sampling objects. Check coverage before interpreting distinct or constant values. A reported seed is evidence from the provider. It does not prove that the engine honored it. Unreported settings remain unknown.
 - `budget_misses` counts truncation and generation timeout together. Wrong answers and other failures are separate. A repair's development status is recorded even after rejection. A budget filter follows the displayed stage. Duplicate and unchanged-repair filters use all requests.
 - `efficiency` uses completion tokens divided by summed request seconds, active seconds per assisted solve and completion tokens per assisted solve. All requests count once, including rejected repairs. Compare like hardware and runtime settings. Tokenizers and background activity can affect the measurements.
 - `calibration` appears automatically for compatible scored runs with distinct served model IDs. Flags cover **all** included models, even when viewing just two. A perfect screening result is provisional. Review for saturation requires three or more distinct IDs and five repeats. Check model independence, budget misses and task validity before changing a project. No flag changes official scores.
 
 [Challenge 2](CHALLENGE-2.md) uses `pack: challenge-2`. It includes all four domains.
+
+## Generation settings
+
+The plan and manifest contain `generation_seeds`. The default `distinct` mode
+derives a positive integer from the UTF-8 string
+`CodingTrials/generation/1/{project}/{repeat}/{stage}` using the exact project
+ID, one-based decimal repeat and either `direct` or `repair`. Read the first
+eight SHA-256 bytes as an unsigned big-endian integer, reduce modulo 2147483647
+and add one. The schedule digest covers both stages per trial in schedule order,
+even if the direct answer passes. Filtering, changing models, using a different
+token cap or resuming leaves each matching position's seed intact. An omitted
+seed requires explicit `--seed-policy omitted`. There is no automatic retry.
+
+Expand any project for requested and reported seeds. In JSON, compare
+`trials[].requested_seeds` with `trials[].sampling` by stage. Check
+`sampling.seed_check` for matched, mismatched, unreported and omitted counts.
+`sampling.warnings` flags mismatches, missing coverage and identical nonblank
+replies across all comparable repetitions of a project. No warning changes
+the score. Identical replies can occur even with different seeds. A seed echo
+cannot prove reproducibility, independence or identical sampling across engines.
 
 ## JSON files
 

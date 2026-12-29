@@ -148,6 +148,9 @@ function observations(runs) {
     runs.map((r, i) => '<th>' + badge(i) + ' ' + esc(r.label) + '</th>').join("") +
     '</tr></thead><tbody>' + names.map(([name, get]) => '<tr><td>' + name + '</td>' +
       runs.map(r => '<td>' + esc(get(r)) + '</td>').join("") + '</tr>').join("") + '</tbody></table>';
+  const warnings = runs.flatMap((r, i) => (r.sampling.warnings || []).map(w => letter(i) + " · " + w));
+  $("seed-warnings").textContent = warnings.join(" ");
+  $("seed-warnings").hidden = !warnings.length;
   const c = data.calibration;
   $("calibration").hidden = !c;
   if (c) $("calibration").textContent = "Calibration across all " + c.models.length + " models · " +
@@ -166,8 +169,10 @@ function trialView(id) {
     const change = r.attempted ? esc(identical(r.same_reply)) + " / " + esc(identical(r.same_source)) : "—";
     const repair = r.attempted ? decision + " · " + esc(statusName(r.repair_status)) : decision;
     const counts = r.calls ? Object.values(r.calls).map(c => num(c.completion_tokens)).join(" / ") : "—";
+    const seeds = Object.entries(r.requested_seeds || {}).map(([leg, seed]) =>
+      `${leg} ${seed ?? "omitted"} / ${r.sampling[leg]?.seed ?? "unknown"}`).join(" · ");
     return `<tr><td>${badge(i)} Trial ${r.trial}</td><td>${grade(r.direct)}</td>
-      <td>${repair}</td><td>${change}</td><td>${grade(r.assisted)}</td><td>${duration(r[stage].seconds)}</td><td>${esc(counts)}</td></tr>`;
+      <td>${repair}</td><td>${change}</td><td>${grade(r.assisted)}</td><td>${duration(r[stage].seconds)}</td><td>${esc(counts)}</td><td>${esc(seeds || "—")}</td></tr>`;
   }));
   const repeats = active().map((r, i) => {
     const group = r.repetition.projects[id];
@@ -175,7 +180,7 @@ function trialView(id) {
     return badge(i) + " First replies · " + label(group.direct) + " · Repairs · " + label(group.repair);
   });
   return repeats.join("<br>") + `<table class="trials"><thead><tr><th>Run</th><th>First attempt</th><th>Repair · development</th><th>Reply / source</th>
-    <th>After policy</th><th>Trial time</th><th>Tokens · first / repair</th></tr></thead><tbody>${lines.join("")}</tbody></table>`;
+    <th>After policy</th><th>Trial time</th><th>Tokens · first / repair</th><th>Seed · requested / reported</th></tr></thead><tbody>${lines.join("")}</tbody></table>`;
 }
 
 function projectRow(project) {
@@ -248,7 +253,11 @@ function details(runs) {
     ["Sampling across all requests"],
     ["Requested temperature / token limit", r => r.sampling.requested.temperature + " / " + num(r.sampling.requested.max_tokens)],
     ["Schedule seed", r => r.sampling.case_seed],
-    ["Requested generation seed", () => "Not sent"],
+    ["Generation seed policy", r => r.sampling.requested.seed ?? "Not sent"],
+    ["Reported seeds · matched / mismatched / unknown", r => {
+      const c = r.sampling.seed_check;
+      return !c || c.omitted ? "—" : [c.matched, c.mismatched, c.unreported].join(" / ");
+    }],
     ...Object.keys(runs[0].sampling.provider).map(k => ["Provider " + k.replaceAll("_", " "), r => {
       const info = r.sampling.provider[k];
       const summary = info.constant == null ? info.distinct + " distinct" : String(info.constant);

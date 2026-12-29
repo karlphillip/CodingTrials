@@ -13,11 +13,14 @@ from tools.releases import evaluator_id
 from .core import protocol as pack
 from .core import results as evidence
 from .core.catalog import ROOT
-from . import challenge, collection, scope
+from . import challenge, collection, scope, seeds
 from .challenge import controls
 
 PREVIEW5 = "4.0.0-preview.5"
-VERSION = "4.0.0-preview.6"
+PREVIEW6 = "4.0.0-preview.6"
+PREVIEW6_CODE = "108fd0b7469fb85c3d65b37303cfa5c9bcc923d81f907631493bb2f58716898d"
+SEEDED = "4.0.0-preview.7"
+VERSION = SEEDED
 PREVIEW5_CODE = "7e3436c6ea31e5c37cdc1e060285fa11b160f3c9b10466ac4c900b4500dedb60"
 PREVIEW5_PACKS = {
     "challenge": "3e0fa5e6f4dd37abdd931a77a36c577d4ced15ad0ee7a9a3e6d4034fa950e4ec",
@@ -77,7 +80,7 @@ def selection(domain, smoke, profile, project, difficulty=None):
 
 
 def settings(items, domain, smoke, profile="preview", confirmation=False, *,
-             budget=None, project=None, telemetry=False, difficulty=None):
+             budget=None, project=None, telemetry=False, difficulty=None, seed_policy="distinct"):
     need(type(telemetry) is bool, "Invalid telemetry mode")
     extra = {}
     if difficulty:
@@ -96,19 +99,22 @@ def settings(items, domain, smoke, profile="preview", confirmation=False, *,
     need(not confirmation or (hard and not smoke), "Invalid confirmation mode")
     repeats = 1 if smoke else 5 if confirmation else pack.TRIALS
     name = scope.CHALLENGES[profile].PACK if hard else "complete" if profile == "complete" else "v3-projects"
+    order = schedule(items, smoke, profile, repeats, difficulty)
+    if VERSION == SEEDED:
+        extra["generation_seeds"] = seeds.policy(order, seed_policy)
     return dict(version=VERSION, domain=domain, pack=name, pack_code=collection.code_id(profile),
                 code=code_id(), worker_code=ops.RELEASE, track="challenge" if hard else "projects",
                 case_seed=pack.SEED, smoke=smoke, repeats=repeats,
                 temperature=pack.TEMP, max_tokens=budget or 8192, timeout_s=STUDY_TIMEOUT if budget else 300,
                 stages=["direct", "assisted"], repair="on_development_failure",
-                grading="all-cases-all-builds", schedule=schedule(items, smoke, profile, repeats, difficulty), **extra)
+                grading="all-cases-all-builds", schedule=order, **extra)
 
 
 def validate(manifest, *, reading=False):
     p = manifest["protocol"]
     need(manifest["protocol_id"] == fingerprint(p), "Changed protocol")
     legacy = {PREVIOUS: PREVIOUS_CODE, PRIOR_DASHBOARD: PRIOR_CODE, PRIOR_CHALLENGE: CHALLENGE_CODE,
-              PREVIEW4: PREVIEW4_CODE, PREVIEW5: PREVIEW5_CODE}
+              PREVIEW4: PREVIEW4_CODE, PREVIEW5: PREVIEW5_CODE, PREVIEW6: PREVIEW6_CODE}
     previous = reading and p.get("version") in legacy
     need(p.get("version") == VERSION or previous, "Expected a v4 preview run")
     need(type(p["smoke"]) is bool and type(p["windows"]) is bool
@@ -121,24 +127,32 @@ def validate(manifest, *, reading=False):
     need(p["pack"] in profiles, "Unknown project pack")
     profile = profiles[p["pack"]]
     hard = profile in scope.CHALLENGES
-    need(not previous or (profile != "complete" and "difficulty" not in p), "Invalid historical selection")
+    need(not previous or p["version"] == PREVIEW6 or (profile != "complete" and "difficulty" not in p), "Invalid historical selection")
     need("difficulty" not in p or isinstance(p["difficulty"], str), "Invalid difficulty")
-    modern = not previous or p["version"] == PREVIEW5
+    modern = not previous or p["version"] in (PREVIEW5, PREVIEW6)
     study = "study" in p
     need(not study or (modern and p["study"] == "token-budget" and p["max_tokens"] in BUDGETS),
          "Unknown budget study")
     need("project" not in p or (study and isinstance(p["project"], str)), "Invalid project scope")
     need("telemetry" not in p or (modern and p["telemetry"] == "device-v1"
                                    and p["gpu_sampling"] != "off"), "Invalid telemetry")
-    if previous and hard and p["version"] not in (PREVIEW4, PREVIEW5):
+    if previous and hard and p["version"] not in (PREVIEW4, PREVIEW5, PREVIEW6):
         need(p["version"] == PRIOR_CHALLENGE and p["pack"] == challenge.PACK, "Unknown historical pack")
     items = selection(p["domain"], p["smoke"], profile, p.get("project"), p.get("difficulty"))
+    policy = p.get("generation_seeds", {})
+    need(isinstance(policy, dict), "Invalid generation seed settings")
+    if p["version"] == SEEDED:
+        need("mode" in policy, "Missing generation seed policy")
+    else:
+        need("generation_seeds" not in p, "Unexpected historical generation seeds")
     expected = settings(items, p["domain"], p["smoke"], profile, p["repeats"] == 5,
                         budget=p["max_tokens"] if study else None, project=p.get("project"),
-                        telemetry="telemetry" in p, difficulty=p.get("difficulty"))
+                        telemetry="telemetry" in p, difficulty=p.get("difficulty"),
+                        seed_policy=policy.get("mode", "distinct"))
     if study:
         need(p["context"] > p["max_tokens"], "Token budget leaves no prompt space")
     if previous:
+        expected.pop("generation_seeds", None)
         expected.update(version=p["version"], code=legacy[p["version"]])
         if hard and p["version"] == PREVIEW5:
             expected["pack_code"] = PREVIEW5_PACKS[profile]
@@ -189,7 +203,8 @@ def plan(args):
     manifest = pack.manifest(args, items, info, image)
     p = manifest["protocol"]
     p.update(settings(items, args.domain, args.smoke, args.profile, args.confirmation,
-                      budget=args.budget, project=args.project, telemetry=args.telemetry, difficulty=args.difficulty))
+                      budget=args.budget, project=args.project, telemetry=args.telemetry, difficulty=args.difficulty,
+                      seed_policy=args.seed_policy))
     manifest["protocol_id"] = fingerprint(p)
     validate(manifest)
     if args.match:
