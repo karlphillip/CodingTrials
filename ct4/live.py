@@ -45,6 +45,7 @@ class LiveDashboard(App):
     def __init__(self, folder):
         super().__init__()
         self.folder = folder
+        self.verified_result = None
         self.busy = False
 
     def compose(self) -> ComposeResult:
@@ -57,10 +58,14 @@ class LiveDashboard(App):
         yield Footer()
 
     def on_mount(self):
-        self.set_interval(5, self.action_refresh_data)
+        self.set_interval(5, self.tick)
         self.action_refresh_data()
 
     def action_refresh_data(self):
+        self.verified_result = None
+        self.tick()
+
+    def tick(self):
         if not self.busy:
             self.busy = True
             self.poll()
@@ -69,13 +74,18 @@ class LiveDashboard(App):
     async def poll(self):
         # Keep key handling responsive even during validation or a slow device query.
         try:
-            data = await asyncio.to_thread(monitor.snapshot, self.folder, details=True)
+            data = self.verified_result
+            if data is None:
+                data = await asyncio.to_thread(monitor.snapshot, self.folder, details=True)
+                if data["verified"]:
+                    self.verified_result = data
             self.display_progress(data)
             host, gpu = await asyncio.gather(asyncio.to_thread(resources.host),
                                              asyncio.to_thread(resources.gpu, data["gpu"]))
             self.show_text("devices", resource_text(host, gpu, data["gpu"]))
         except (OSError, KeyError, ValueError, TypeError, RuntimeError) as exc:
             self.show_text("warning", f"Checkpoint unavailable ({type(exc).__name__}). Retrying in 5 s.")
+            self.show_text("heading", "CodingTrials")
             self.show_text("state", "Waiting for a valid checkpoint")
             self.query_one(ProgressBar).update(total=None)
             for name in ("checkpoint", "results", "calls", "devices"):

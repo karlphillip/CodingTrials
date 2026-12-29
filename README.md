@@ -135,7 +135,7 @@ python -m pip install -r requirements-monitor.txt
 
 On Windows you can also set `$env:CODINGTRIALS_PYTHON` to the absolute Linux path of that environment's `bin/python` and run `.\ct4.cmd status runs/v4/complete/ModelA-all-projects --tui`.
 
-The viewer refreshes every five seconds. Press **R** to refresh or **Q** to leave the benchmark running. It shows saved trials, estimated remaining time, session, per-domain results, requests, repairs and completion throughput. CPU and RAM cover the labeled system. On WSL it tries the Windows host first. GPU utilization, VRAM, temperature and power use NVIDIA's `nvidia-smi` when available. Missing readings stay unavailable. Live readings describe the machine now, even when viewing a completed run.
+The viewer refreshes every five seconds. Press **R** to refresh or **Q** to leave the benchmark running. It shows saved trials, estimated remaining time, session, per-domain results, requests, repairs and completion throughput. CPU and RAM cover the labeled system. On WSL it tries the Windows host first. GPU utilization, VRAM, temperature and power use NVIDIA's `nvidia-smi` when available. Missing readings stay unavailable. Live readings describe the machine now, even when viewing a completed run. The viewer verifies final results once. Press **R** to recheck the evidence.
 
 If interrupted, check `status` and confirm no other writer is active. Preserve the folder. To resume, plan the exact original invocation with `--resume --plan`, then remove only `--plan`.
 

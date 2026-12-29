@@ -111,6 +111,26 @@ class Planning(unittest.TestCase):
         with self.assertRaises(ValueError):
             protocol.validate(dict(m, protocol=wrong, protocol_id=fingerprint(wrong)))
 
+    def test_active_monitor_reuses_only_identical_manifest(self):
+        m, folder, _ = protocol.plan(cli.parse(self.base + ["--smoke"]))
+        folder.mkdir(parents=True)
+        runner.prepare(folder, m, False)
+        monitor._active_manifest.cache_clear()
+        self.addCleanup(monitor._active_manifest.cache_clear)
+        with patch.object(protocol, "validate", wraps=protocol.validate) as validate:
+            self.assertEqual(monitor.snapshot(folder)["saved"], 0)
+            self.assertEqual(monitor.snapshot(folder)["saved"], 0)
+            self.assertEqual(validate.call_count, 1)
+            rows = folder / "results.jsonl"
+            rows.write_text(json.dumps(dict(id="unknown", trial=1)))
+            with self.assertRaisesRegex(ValueError, "checkpoint order"):
+                monitor.snapshot(folder)
+            rows.write_text("")
+            (folder / "manifest.json").write_text(json.dumps(dict(m, protocol_id="changed")))
+            with self.assertRaisesRegex(ValueError, "Changed protocol"):
+                monitor.snapshot(folder)
+            self.assertEqual(validate.call_count, 2)
+
     def test_filtered_smoke_to_sealed_dashboard(self):
         args = cli.parse(self.base + ["--difficulty", "expert", "--smoke"])
         items = scope.projects("all", True, "complete", "expert")

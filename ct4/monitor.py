@@ -1,5 +1,6 @@
 """Read-only checkpoints. Only sealed runs go through full offline verification."""
 
+from functools import lru_cache
 import json
 import time
 
@@ -23,16 +24,24 @@ def controller(folder):
         return None
 
 
+@lru_cache(maxsize=1)
+def _active_manifest(raw):
+    # Rebuilding every project on every tick competes with the run. Only reuse
+    # validation for byte-identical manifests. Always recheck rows and the lock.
+    manifest = json.loads(raw)
+    protocol.validate(manifest, reading=True)
+    return manifest
+
+
 def snapshot(folder, *, details=False):
-    m = evidence.read(folder / "manifest.json")
-    order = m["protocol"]["schedule"]
     complete = (folder / "complete.json").is_file()
     if complete:
-        _, rows, _ = report.load(folder)
+        m, rows, _ = report.load(folder)
     else:
-        protocol.validate(m, reading=True)
+        m = _active_manifest((folder / "manifest.json").read_bytes())
         rows = evidence.rows_from(folder)
-        need([[r["id"], r["trial"]] for r in rows] == order[:len(rows)], "Wrong checkpoint order")
+    order = m["protocol"]["schedule"]
+    need([[r["id"], r["trial"]] for r in rows] == order[:len(rows)], "Wrong checkpoint order")
     sessions = reporting.read_sessions(folder)
     key = max(sessions, default=None)
     last = sessions.get(key, {})

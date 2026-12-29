@@ -367,7 +367,7 @@ if (count === 1) {
   document.querySelector(".filters").hidden = document.querySelector(".pages").hidden = true;
 }
 $("subtitle").textContent = (data.study ? num(data.max_tokens) + " tokens · " + data.timeout_s + "s deadline · " : data.smoke ? "Unranked · " : data.repeats === 5 ? "Confirmation · " : "") +
-  `${scope}  ·  ${count} project${count === 1 ? "" : "s"} × ${data.repeats} trial${data.repeats === 1 ? "" : "s"}  ·  ${num(data.context)} context`;
+  `${scope}  ·  ${data.difficulty ? data.difficulty + "  ·  " : ""}${count} project${count === 1 ? "" : "s"} × ${data.repeats} trial${data.repeats === 1 ? "" : "s"}  ·  ${num(data.context)} context`;
 for (const d of data.domains) $("domain").add(new Option(d, d));
 if (data.domains.length === 1) $("domain").hidden = true;
 if (!multi) $("diff").remove();

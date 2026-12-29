@@ -65,7 +65,9 @@ class Viewer(unittest.IsolatedAsyncioTestCase):
                      estimated_remaining_s=30, last_update_utc="now", verified=False,
                      domains={"Python": dict(total=3, saved=1, direct=0, assisted=1)},
                      requests=2, repairs=1, tokens_per_s=None)
-        with patch.object(monitor, "snapshot", side_effect=[FileNotFoundError(), state]), \
+        final = dict(state, state="verified", verified=True, next_unsaved=None, saved=3)
+        snapshots = [FileNotFoundError(), state, final, final]
+        with patch.object(monitor, "snapshot", side_effect=snapshots) as read, \
              patch.object(resources, "gpu", return_value=None), \
              patch.object(resources, "host", return_value=("Linux", 30, 2**30, 2**31)):
             app = LiveDashboard(Path("does-not-exist"))
@@ -80,4 +82,13 @@ class Viewer(unittest.IsolatedAsyncioTestCase):
                 devices = str(app.query_one("#devices").content)
                 for text in ("GPU unavailable", "CPU 30.0%", "RAM 1.0 / 2.0 GiB"):
                     self.assertIn(text, devices)
+                app.tick()
+                await app.workers.wait_for_complete()
+                self.assertIn("VERIFIED", str(app.query_one("#state").content))
+                app.tick()
+                await app.workers.wait_for_complete()
+                self.assertEqual(read.call_count, 3)
+                await pilot.press("r")
+                await app.workers.wait_for_complete()
+                self.assertEqual(read.call_count, 4)
                 await pilot.press("q")
