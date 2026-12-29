@@ -25,7 +25,7 @@ Use the repository root in PowerShell. On Linux replace `.\controller.cmd` with 
 .\controller.cmd dashboard runs/v4/A-all-projects runs/v4/B-all-projects runs/v4/C-all-projects --out runs/v4/three-models.html
 ```
 
-Choose a new HTML filename in an existing directory outside the inputs. The command also writes a sibling JSON file with the same stem. It checks every input's completion digest, evidence and scores without requesting model responses, starting Docker or rerunning submissions. It refuses to overwrite either output. For more than two runs, use the model selectors to change the displayed pair.
+Choose a new HTML filename in an existing directory outside the inputs. The command also writes a sibling JSON file with the same stem. It checks every input's completion digest, evidence and scores without requesting model responses, starting Docker or rerunning submissions. It refuses to overwrite either output. Every run gets a permanent letter in input order (A, B, C, …, Z, AA, …) and a matching color in this export. The selectors change only **Compare a pair**.
 
 Multi-run dashboards require distinct completed runs with identical protocol IDs. Each unranked smoke run can be viewed individually. Separate domains, different settings bound by the protocol and different benchmark versions belong in separate dashboards.
 
@@ -34,6 +34,10 @@ This release writes **4.0.0-preview.7** results. The exporter also reads verifie
 [Challenge](CHALLENGE.md) dashboards include `pack: challenge-1` in JSON. A full Challenge run covers C++ and Graphics. It cannot be combined with a default run or a different repeat count. The offline `calibrate` command analyzes compatible runs without changing any score.
 
 ## Matched models and hardware
+
+The cards, domain bars, project heatmap and project filters include all runs and update when you switch stages. The radar shows three or more domains in 25-point steps. Overlapping traces and points can coincide. The numeric table and legends retain every value. The scatter compares the selected score against whole-run completion throughput, including any repairs. Runs without throughput stay in its legend. Each difficulty group weights the represented domains equally.
+
+Time and resource bars use separate scales per metric. **Lowest available RAM** is the smallest observed host headroom. Unknown values have no bar. Repetition compares exact first replies among projects with comparable replies. Use the count table for denominators.
 
 The comparison table lists all included models and updates when you switch stages. The pair selectors show where both models passed, only one passed or both failed at the same project and repeat position. Matching positions do not imply matching generation seeds or independent draws.
 

@@ -42,10 +42,19 @@
   <section id="overview" class="panel" hidden>
    <div class="panel-head"><h2>All models</h2><span id="overview-stage"></span></div>
    <div class="scroll" id="overview-table"></div>
-   <p class="note" id="paired"></p>
   </section>
   <p id="seed-warnings" class="note" hidden></p>
   <div id="cards" class="grid" aria-live="polite"></div>
+  <div class="grid" id="plots" hidden>
+   <section class="panel" id="profile">
+    <div class="panel-head"><h2>Domain profile</h2><span class="stage-label"></span></div>
+    <div id="radar" class="plot"></div>
+   </section>
+   <section class="panel">
+    <div class="panel-head"><h2>Score vs throughput</h2><span class="stage-label"></span></div>
+    <div id="scatter" class="plot"></div>
+   </section>
+  </div>
   <div class="grid charts">
    <section class="panel domain">
     <div class="panel-head"><h2 id="domain-title">Domain scores</h2><span id="domain-caption"></span></div>
@@ -54,9 +63,27 @@
    </section>
    <section class="panel repairs">
     <div class="panel-head"><h2>Repair impact</h2><span>Both stages</span></div>
-    <div id="repair-chart"></div>
+    <div class="scroll" id="repair-chart"></div>
    </section>
   </div>
+  <section class="panel spaced" id="matrix" hidden>
+   <div class="panel-head"><h2>Passes by project</h2><span class="stage-label"></span></div>
+   <div id="heat" class="scroll"></div>
+   <p class="note" id="heat-note"></p>
+  </section>
+  <section class="panel spaced" id="comparison" hidden>
+   <div class="panel-head"><h2>Compare a pair</h2><span class="stage-label"></span></div>
+   <div class="selectors">
+    <label>Reference<select data-picker="0"></select></label>
+    <label>Challenger<select data-picker="1"></select></label>
+   </div>
+   <p id="paired" aria-live="polite"></p>
+  </section>
+  <section class="panel spaced" id="costs" hidden>
+   <div class="panel-head"><h2>Time and resources</h2><span>Whole run</span></div>
+   <div id="resource-bars"></div>
+   <p class="note">Each scale runs from zero to the largest reported value. RAM shows available host memory. GPU readings cover the entire device. Compare energy only over similar observation windows.</p>
+  </section>
   <section class="panel" id="diagnostics">
    <div class="panel-head"><h2>Efficiency and repeatability</h2><span>Whole run</span></div>
    <div class="scroll" id="observations"></div>
@@ -85,7 +112,7 @@
   </section>
   <section id="details" class="panel">
    <div class="panel-head"><h2>Run details</h2><span id="details-stage"></span></div>
-   <div id="metrics"></div>
+   <div class="scroll" id="metrics"></div>
    <p class="note">A trial passes when every case and required build passes. After policy uses a repair only if it passes development checks. Trial time includes model requests through the selected stage. Active time excludes offline gaps and may omit unsaved work. Device readings include other applications. Energy covers sampled GPU intervals only. Missing usage is unknown.</p>
    <p class="protocol" id="protocol"></p>
   </section>
