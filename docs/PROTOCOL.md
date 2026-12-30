@@ -47,6 +47,22 @@ Keep protocol-preserving workflow improvements in the launcher, tools, supplemen
 
 Digests catch accidental changes. They do not authenticate the author of an archive. Only import receipts and replay archives from trusted sources.
 
+## Refreshing dependencies
+
+The worker recipes are part of the frozen evaluator. The supported build path substitutes
+the single pinned base from [tools/docker/Dockerfile](../tools/docker/Dockerfile) for their
+first line in memory. Use `python3 -B -m tools.build_worker` for a fresh controller or add
+`--pilot` for the archived v1 worker. Existing tags are preserved. For a base update,
+verify the upstream multi-platform digest, regenerate `SHA256SUMS`, review the diff and
+validate the controls in a fresh Docker environment. Debian packages still come from
+the configured repositories at build time. The image ID remains part of every comparison.
+
+For the optional viewer, review the direct constraints in `requirements-monitor.in`.
+Refresh the lock with the command in `requirements-monitor.txt` and review all transitive
+changes. In a clean virtual environment, install with the README command, run
+`python -m pip check` and run the viewer tests with
+`python -B -m unittest controller.tests.test_live`. The supported install requires wheels.
+
 ## Scope
 
 This suite measures functional behavior of text-based code submissions. It does not measure autonomous tool use, visual perception from images, GPU speed, interactive rendering, or general coding ability across all repositories. Public tasks can be learned. Reserve fresh task families for evaluations after tuning.

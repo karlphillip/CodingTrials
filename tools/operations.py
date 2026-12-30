@@ -12,6 +12,7 @@ from pathlib import Path
 
 from bench.grader import InfrastructureError
 from engineering import cli, evaluate, reporting, run, tasks, transport
+from tools import build_worker
 
 ROOT = tasks.ROOT
 CHECKS = ROOT / "checks" / "worker.json"
@@ -124,7 +125,7 @@ def setup(reuse=None):
     images = docker_output("image", "ls", "--quiet", "--no-trunc", evaluate.IMAGE)
     if not images:
         need(not CHECKS.exists() and not reuse, "Restore the original worker image. No image rebuilt.")
-        subprocess.run(["docker", "build", "--tag", evaluate.IMAGE, "labworker"], check=True)
+        build_worker.build()
     image = evaluate.image_id()
     observed = docker_output("run", "--rm", "--pull=never", "--network=none", "--read-only",
                              "--cap-drop=ALL", "--user", "65534:65534", "--entrypoint",

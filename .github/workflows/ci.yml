@@ -40,7 +40,7 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/monitor"
           . "$RUNNER_TEMP/monitor/bin/activate"
-          python -m pip install -r requirements-monitor.txt
+          python -m pip install --require-hashes --only-binary=:all: -r requirements-monitor.txt
           ./controller/tests/codingtrials-launcher.sh
           ./controller/tests/controller-launcher.sh
           python -B -m unittest -v controller.tests.test_live controller.tests.test_catalog
@@ -106,7 +106,7 @@ jobs:
           persist-credentials: false
       - name: Verify the expanded pack with the isolated worker
         run: |
-          docker build --tag local-engineering-bench:2 labworker
+          python3 -B -m tools.build_worker
           python3 -B -m controller setup --profile challenge-3 --jobs 2
           python3 -B -m controller doctor --profile challenge-3 --require-ready
           python3 -B -m controller run ci --profile challenge-3 --telemetry --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan

@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+  # Only the shared base is updated. The two evaluator recipes stay frozen.
+  - package-ecosystem: docker
+    directory: "/tools/docker"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1
+    ignore:
+      - dependency-name: debian
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
