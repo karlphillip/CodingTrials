@@ -152,6 +152,14 @@ python tools/report.py trials.csv --out reports/results.html
 
 The standalone dark report runs offline. Select a project tile or timing bar to jump to its row. Filter by outcome to see which projects needed recovery.
 
+Compare 2 to 26 Challenge 4 CSVs in the order you want them displayed. Switch between **Budgeted** and **Final** scores, then expand a domain to compare project timings and retries.
+
+```sh
+python tools/report.py --compare glimmer.csv nemochonk.csv qwen4.csv --out comparison.html
+```
+
+All files must cover the same projects. The tool checks recorded protocol IDs and flags missing metadata. [CSV comparison details](docs/TWO-ROUND.md#compare-csv-files)
+
 The preview recalculates scores from rows. New CSVs carry the run settings, elapsed time and framework revision. Older CSVs show only what they recorded. For evidence verification and official comparisons use the [complete run folder](docs/TWO-ROUND.md#verify-and-share-results).
 
 ## Development

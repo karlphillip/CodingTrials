@@ -42,6 +42,19 @@ Each session records the Git revision and tracked modification state where avail
 
 `python tools/report.py trials.csv` writes a standalone, unverified preview under `reports/`. Use `--out path.html` for another fresh file outside run folders. The original ten columns are preserved. New exports append `domain` and one `run_json` cell with shared metadata. Scores and request counts are computed from the project rows. The older format has no wall time, so the preview labels summed project time separately. Use the complete folder with `dashboard` for a verified export.
 
+### Compare CSV files
+
+```sh
+python tools/report.py --compare glimmer.csv nemochonk.csv qwen4.csv --out comparison.html
+```
+
+Supply 2 to 26 distinct Challenge 4 files. Letters A through Z follow input order. Without `--out`, the tool creates `reports/comparison.html`. Existing files and evidence folders are protected.
+
+- Projects match by ID even if the rows were reordered. Different project sets, conflicting recorded protocols, scopes or context sizes stop the export. An older ten-column CSV lacks protocol metadata, so comparisons that include one are descriptive and carry a warning. Keep older challenges in their original dashboards.
+- The **Budgeted** view shows first attempts. **Final** includes recoveries. Expand a domain for per-project times and retries. The recovery percentage uses every first-round miss, including any project that ran out of time before a retry.
+- **Head to head** shows every pair. A positive gap favors the first letter shown. Matching full ranked exports include the controller’s paired project intervals. CSV previews cannot verify the underlying evidence.
+- Cards show active time and active seconds per final solve. Run details also show elapsed time including downtime. Completion tokens and estimated energy per solve include failed attempts. New CSV exports carry the completion total when available. Missing measurements stay blank or show a dash.
+
 ## Compare models
 
 Use the first **scored** folder as `--match RUN_FOLDER` for each later scored run. This verifies the completed reference and binds worker, software, task order, context, transport, scoring policy and request seed schedule. It does not configure the engine. A smoke or focused run cannot be a scored reference. Give each label a new name. After all runs, export a fresh comparison outside the evidence folders.

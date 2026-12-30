@@ -1,46 +1,10 @@
 """One script-free scorecard for both sealed Challenge 4 runs and CSV previews."""
 from datetime import date
-from html import escape
 import math
-from pathlib import Path
 import re
 
-from .report_parts import DOMAINS, brand, build_label, duration, icon, mesh, percent
-
-
-OUTCOMES = {"first": "Budgeted", "recovery": "Recovered", "miss": "Unsolved"}
-
-
-def text(value):
-    return escape(str(value)) if value is not None else "—"
-
-
-def outcome(row):
-    if row["direct"]["solved"]:
-        return "first"
-    return "recovery" if row["assisted"]["solved"] else "miss"
-
-
-def project_time(row):
-    return row["round1_s"] + (row["round2_s"] or 0)
-
-
-def model_title(run):
-    """Accent a size suffix in a served ID. Keep the exact supplied name in the details."""
-    card = run["card"]
-    name = str(card.get("model_name") or run.get("model") or run["label"])
-    version = str(card.get("model_version") or "")
-    if name == run.get("model") and version and name.lower().endswith("-" + version.lower()):
-        name = name[:-len(version)-1]
-        if name.lower().endswith("-gsq-rco"):
-            name = name[:-8]
-            version = "GSQ-RCO " + version
-    match = re.fullmatch(r"(.+?)[ -](\d+(?:\.\d+)?b(?:-a\d+(?:\.\d+)?b)?)", name, re.I)
-    if not match:
-        return text(name or run['label']), version
-    family, size = match.groups()
-    title = family[:1].upper() + family[1:] if name.islower() else family
-    return f"{text(title)} <span>{text(size.upper())}</span>", version
+from .report_parts import (DOMAINS, OUTCOMES, brand, build_label, dial, duration, icon, mesh,
+                           model_title, outcome, percent, project_time, stylesheet, text)
 
 
 def masthead(run, mode):
@@ -72,41 +36,6 @@ def masthead(run, mode):
     <div class="headline"><div class="kicker"><span>Challenge 4</span><i>/</i>
     <a class="sourcejump" href="#details" title="{text(mode)}">{text(mode.split(" · ")[0])} {icon("info")}</a></div>
     <h1>{title}</h1><div class="tags">{"".join(tags)}</div></div></div>'''
-
-
-def dial(counts):
-    total, solved = counts["projects"], counts["final"]
-    scores = (["first"] * counts["round1"] + ["recovery"] * counts["recovered"]
-              + ["miss"] * (total - solved))
-
-    def point(angle, radius):
-        radians = math.radians(angle)
-        return f"{150 + radius*math.sin(radians):.3f} {150 - radius*math.cos(radians):.3f}"
-
-    ticks = []
-    for i in range(120):
-        major = i % 5 == 0
-        path = f"M {point(i*3, 137.5)} L {point(i*3, 144 if major else 140)}"
-        ticks.append(f'<path d="{path}" opacity="{.85 if major else .44}"/>')
-    paths = []
-    step = 360 / total
-    gap = min(1.15, step / 8)
-    for i, style in enumerate(scores):
-        start, end = i*step + gap, (i+1)*step - gap
-        large = int(end - start > 180)
-        arc = (f"M {point(start,133)} A 133 133 0 {large} 1 {point(end,133)} "
-               f"L {point(end,114)} A 114 114 0 {large} 0 {point(start,114)}Z")
-        paths.append(f'<path class="{style}" d="{arc}"/>')
-    score = percent(solved, total)
-    return f'''<div class="dial">
-    <svg viewBox="0 0 300 300" fill="none" aria-hidden="true">
-    <g stroke="#86c7c4" stroke-width="1">{"".join(ticks)}</g>
-    <circle cx="150" cy="150" r="103" stroke="#326059" opacity=".8"/>
-    <g fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width="2">
-    {"".join(paths)}</g></svg>
-    <div class="face" role="group" aria-label="Final score {solved}/{total} ({score})">
-    <span class="over">Final score</span><strong>{score[:-1]}<span>%</span></strong>
-    <span class="dialcount"><b>{solved}</b> of {total} solved</span></div></div>'''
 
 
 def stage(style, solved, total):
@@ -374,7 +303,7 @@ def details(run, mode):
 
 
 def render_single(run, mode):
-    style = Path(__file__).with_name("scorecard.css").read_text(encoding="utf-8")
+    style = stylesheet("scorecard.css")
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">

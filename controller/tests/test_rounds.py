@@ -152,7 +152,7 @@ class Rounds(unittest.TestCase):
         source = self.home/"standalone.csv"
         source.write_bytes((self.folder/"trials.csv").read_bytes())
         run = csv_report.read_trials(source)
-        for k in ("domains", "overall", "card", "elapsed_s", "requests", "telemetry", "revisions"):
+        for k in ("domains", "overall", "card", "elapsed_s", "requests", "telemetry", "revisions", "completion_tokens"):
             self.assertEqual(run[k], stats[k])
         dest = self.home/"score.html"
         csv_report.export(source, dest)
@@ -295,8 +295,20 @@ class Rounds(unittest.TestCase):
         self.assertEqual(data["effort_pairs"], [[0,2],[1,2]])
         self.assertEqual(len(data["paired"]["stages"]["direct"]["pairs"]), 3)
         self.assertEqual(len(data["runs"][0]["expand_next"]), 4)
-        self.assertIn("C ·", page.read_text().replace("</b>", ""))
-        self.assertIn("C R2 s", page.read_text())
+        html = page.read_text(encoding="utf-8")
+        self.assertIn('<span class="letter">C</span>', html)
+        self.assertIn("<small>Effort</small>", html)
+        self.assertEqual(html.count('class="assisted taskmarks"'), 3*24)
+        self.assertEqual(html.count('class="forest"'), 6)
+        files = [folder/"trials.csv" for folder in folders]
+        portable = csv_report.compare(files)
+        self.assertEqual(portable["paired"], data["paired"])
+        csv_report.export(files, self.home/"preview.html")
+        preview = (self.home/"preview.html").read_text(encoding="utf-8")
+        self.assertIn("CSV preview · evidence unverified", preview)
+        self.assertEqual(preview.count('class="domain"'), 4)
+        self.assertEqual(preview.count('class="assisted taskmarks"'), 3*24)
+        self.assertIn("All solved", preview)
         with self.assertRaises(ValueError):
             report.export(folders, page)
         with self.assertRaises(ValueError):
