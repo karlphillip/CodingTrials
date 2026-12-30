@@ -142,7 +142,7 @@ def manifest(args, projects, info, image):
     by_id = {d["id"]: d for d in info}
     m = run.manifest_for(args, [by_id[t.id] for t in projects], image)
     p = m["protocol"]
-    p.update(version=VERSION, code=code_id(), worker_code=ops.RELEASE,
+    p.update(version=VERSION, code=code_id(), worker_code=ops.WORKER_RELEASE,
              grading="all-cases-all-builds", gpu_sampling=args.gpu)
     m["protocol_id"] = fingerprint(p)
     return m
@@ -152,7 +152,7 @@ def validate_manifest(m):
     p = m["protocol"]
     need(m["protocol_id"] == fingerprint(p) and p["version"] == VERSION
          and p["track"] == "projects" and p["code"] == code_id()
-         and p["worker_code"] == ops.RELEASE and p["case_seed"] == SEED
+         and p["worker_code"] == ops.WORKER_RELEASE and p["case_seed"] == SEED
          and p["repeats"] == (1 if p["smoke"] else TRIALS)
          and p["temperature"] == TEMP and p["max_tokens"] == 8192 and p["timeout_s"] == 300
          and p["stages"] == ["direct","assisted"] and p["repair"] == "on_development_failure"

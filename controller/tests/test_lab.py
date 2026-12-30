@@ -193,6 +193,26 @@ class Contracts(unittest.TestCase):
         self.assertEqual(rec["status"], "run_error")
         self.assertIn("assertion", evaluate.feedback(t.editable, rec))
 
+    @unittest.skipUnless(shutil.which("cmake") and shutil.which("ninja"), "requires CMake and Ninja")
+    def test_pitched_buffer_bounds(self):
+        # Only the bundled fixtures execute here. Check padded rows, missing
+        # samples and invalid strides in the same checked build.
+        cases = {
+            "cp11": (["2 2 3 1 1 2 0 3 4 0", "2 2 3 2 1 2 0 3 4 0", "2 1 0 1"], "1 30"),
+            "cv14": (["2 1 3 1 1 0 0 0 0 0 4 5 0", "2 1 3 1 1 0 0 0 0 0 4 5",
+                      "2 1 0 1 1 0 0 0 0 0"], "2 0 1"),
+        }
+        for name, (inputs, expected) in cases.items():
+            task = P[name]
+            for label, files in [("starter", {k: task.base[k] for k in task.editable}),
+                                 ("reference", task.correct)]:
+                with self.subTest(project=name, build=label):
+                    packet = task.packet(files, [], "checked")
+                    packet["stdin"] = "".join(f"{len(line.split())} {line}\n" for line in inputs)
+                    result = launch.run(packet)
+                    self.assertEqual(result["status"], "ok", result["details"])
+                    self.assertEqual(result["stdout"].splitlines(), [expected, "0", "0"])
+
     def test_actual_checked_worker(self):
         # Deliberately abort only in checked mode to verify assertion flags are effective.
         job = dict(

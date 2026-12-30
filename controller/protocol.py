@@ -103,7 +103,7 @@ def settings(items, domain, smoke, profile="preview", confirmation=False, *,
     if VERSION == SEEDED:
         extra["generation_seeds"] = seeds.policy(order, seed_policy)
     return dict(version=VERSION, domain=domain, pack=name, pack_code=collection.code_id(profile),
-                code=code_id(), worker_code=ops.RELEASE, track="challenge" if hard else "projects",
+                code=code_id(), worker_code=ops.WORKER_RELEASE, track="challenge" if hard else "projects",
                 case_seed=pack.SEED, smoke=smoke, repeats=repeats,
                 temperature=pack.TEMP, max_tokens=budget or 8192, timeout_s=STUDY_TIMEOUT if budget else 300,
                 stages=["direct", "assisted"], repair="on_development_failure",

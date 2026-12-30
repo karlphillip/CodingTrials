@@ -6,8 +6,31 @@ const pair = [0, 1];
 const pageSize = 10;
 const stages = {direct: "First attempt", assisted: "After policy"};
 let stage = "assisted", page = 0;
-const esc = v => String(v).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
-  .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+// Only the renderer chooses tags and attribute names. append() places strings
+// in text nodes, including inside SVG. Report values never become markup.
+function build(node, attrs, children) {
+  if (attrs) {
+    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+  }
+  node.append(...children.flat());
+  return node;
+}
+const el = (tag, attrs, ...children) => build(document.createElement(tag), attrs, children);
+const svg = (tag, attrs, ...children) =>
+  build(document.createElementNS("http://www.w3.org/2000/svg", tag), attrs, children);
+const div = (cls, ...children) => el("div", cls ? {class: cls} : null, ...children);
+const cell = (...children) => el("td", null, ...children);
+const row = (...cells) => el("tr", null, ...cells);
+const headerRow = labels => row(labels.map(label => el("th", null, label)));
+function table(labels, rows, cls = "facts") {
+  return el("table", {class: cls},
+    el("thead", null, headerRow(labels)), el("tbody", null, rows));
+}
+function widthBar(node, width) {
+  node.style.width = width + "%";
+  return node;
+}
+
 const pct = n => n.toFixed(2) + "%";
 const num = n => n == null ? "Unknown" : n.toLocaleString("en-US");
 // IDs follow input order and never depend on the pair inspector or a filter.
@@ -24,7 +47,7 @@ colors.textContent = data.runs.map((_, i) => {
   return `.c${i}{--color:${color};--tint:color-mix(in srgb,${color} 12%,white)}`;
 }).join("");
 document.head.append(colors);
-const badge = i => `<span class="badge c${i}">${letter(i)}</span>`;
+const badge = i => el("span", {class: `badge c${i}`}, letter(i));
 const ratio = g => `${g.solved}/${g.attempts}`;
 const delta = n => `${n < 0 ? "−" : n > 0 ? "+" : ""}${Math.abs(n).toFixed(2)} pp`;
 const rate = g => g.domains
@@ -50,21 +73,20 @@ function duration(seconds) {
 function card(run, i) {
   const score = run[stage];
   const other = stage === "direct" ? "assisted" : "direct";
-  return `<article class="card panel c${i}">
-    <div class="card-head">${badge(i)}<div class="run"><h2>${esc(run.model)}</h2><p>${esc(run.label)}</p></div></div>
-    <div class="card-data">
-     <div class="principal">
-      <svg viewBox="0 0 42 42" aria-hidden="true">
-       <circle cx="21" cy="21" r="17" pathLength="100" />
-       <circle cx="21" cy="21" r="17" pathLength="100" stroke-dasharray="${score.score} 100" transform="rotate(-90 21 21)" />
-      </svg>
-      <div><strong>${pct(score.score)}</strong><small>${ratio(score)} ${score.attempts === 1 ? "trial" : "trials"} passed</small></div>
-     </div>
-     <div><b>${pct(run[other].score)}</b><small>${stages[other]}</small></div>
-     <div><b>${score.reliable_projects}/${data.projects.length}</b><small>${data.repeats === 1 ? "Projects passed" : "All repeats"}</small></div>
-     <div><b>${duration(run.active_s)}</b><small>Active time</small></div>
-    </div>
-  </article>`;
+  const figure = (value, label) => div("", el("b", null, value), el("small", null, label));
+  const circle = {cx: 21, cy: 21, r: 17, pathLength: 100};
+  return el("article", {class: `card panel c${i}`},
+    div("card-head", badge(i), div("run", el("h2", null, run.model), el("p", null, run.label))),
+    div("card-data",
+      div("principal",
+        svg("svg", {viewBox: "0 0 42 42", "aria-hidden": true},
+          svg("circle", circle),
+          svg("circle", {...circle, "stroke-dasharray": `${score.score} 100`, transform: "rotate(-90 21 21)"})),
+        div("", el("strong", null, pct(score.score)),
+          el("small", null, `${ratio(score)} ${score.attempts === 1 ? "trial" : "trials"} passed`))),
+      figure(pct(run[other].score), stages[other]),
+      figure(`${score.reliable_projects}/${data.projects.length}`, data.repeats === 1 ? "Projects passed" : "All repeats"),
+      figure(duration(run.active_s), "Active time")));
 }
 
 function levelScore(tasks, index, key) {
@@ -89,11 +111,10 @@ function plotDomains(runs) {
       const key = series[i][1];
       const id = multi ? badge(i) : stages[key];
       const color = multi ? "c" + i : i ? "c0" : "neutral";
-      return `<div class="line ${color}" title="${ratio(value)} trials passed">${id}
-        <div class="track"><div style="width:${value.score}%"></div></div>
-        <b>${pct(value.score)}</b></div>`;
+      return el("div", {class: `line ${color}`, title: `${ratio(value)} trials passed`}, id,
+        div("track", widthBar(div(""), value.score)), el("b", null, pct(value.score)));
     });
-    return `<div class="pair"><b>${esc(name)}</b><div>${bars.join("")}</div></div>`;
+    return div("pair", el("b", null, name), div("", bars));
   };
   const levels = ["Intermediate", "Advanced", "Expert", "Challenge"]
     .filter(level => data.projects.some(p => p.difficulty === level));
@@ -103,14 +124,14 @@ function plotDomains(runs) {
     group(d, series.map(([i, k]) => runs[i][k].domains[d]))) : [];
   $("domain-title").textContent = showDomains ? "Domain scores" : "Scores by difficulty";
   if (split) {
-    if (showDomains) groups.push("<h3>Scores by difficulty</h3>");
+    if (showDomains) groups.push(el("h3", null, "Scores by difficulty"));
     for (const level of levels) {
       const tasks = data.projects.filter(p => p.difficulty === level);
       groups.push(group(level, series.map(([i, k]) => levelScore(tasks, i, k))));
     }
   }
   $("bars").classList.toggle("two-stages", !multi);
-  $("bars").innerHTML = groups.join("");
+  $("bars").replaceChildren(...groups);
   $("domain-caption").textContent = multi ? stages[stage] : "Both stages";
   $("chart-note").textContent = split
     ? "Difficulty scores weight each represented domain equally."
@@ -122,8 +143,10 @@ function plotProfiles(runs) {
   const axes = data.domains.length;
   $("profile").hidden = axes < 3;
   $("plots").classList.toggle("single", axes < 3);
-  const legend = label => `<div class="plot-key">${runs.map((r, i) =>
-    `<span title="${esc(r.model)}">${badge(i)} ${label(r)}</span>`).join("")}</div>`;
+  const legend = label => div("plot-key", runs.map((r, i) =>
+    el("span", {title: r.model}, badge(i), " ", label(r))));
+  const plot = (label, ...children) =>
+    svg("svg", {viewBox: "0 0 440 256", role: "img", "aria-label": label}, ...children);
   if (axes >= 3) {
     const xy = (i, radius) => {
       const a = i * 2 * Math.PI / axes;
@@ -131,30 +154,30 @@ function plotProfiles(runs) {
     };
     const points = score => data.domains.map((d, i) => xy(i, score(d))).join(" ");
     const rings = [25, 50, 75, 100].map(level =>
-      `<polygon class="gridline" points="${points(() => level)}"/>`);
-    const labels = data.domains.map((d, i) => {
+      svg("polygon", {class: "gridline", points: points(() => level)}));
+    const labels = data.domains.flatMap((d, i) => {
       const [x, y] = xy(i, 100), [tx, ty] = xy(i, i % 2 && axes === 4 ? 143 : 117);
-      return `<line class="gridline" x1="220" y1="128" x2="${x}" y2="${y}"/>
-        <text x="${tx}" y="${ty + 4}" text-anchor="middle">${esc(d)}</text>`;
+      return [svg("line", {class: "gridline", x1: 220, y1: 128, x2: x, y2: y}),
+        svg("text", {x: tx, y: ty + 4, "text-anchor": "middle"}, d)];
     });
     const layers = runs.map((r, i) => {
       const domain = r[stage].domains;
       const title = data.domains.map(d => d + " " + pct(domain[d].score)).join(" · ");
-      return `<polygon class="series c${i}" points="${points(d => domain[d].score)}">
-        <title>${letter(i)} · ${esc(title)}</title></polygon>`;
+      return svg("polygon", {class: `series c${i}`, points: points(d => domain[d].score)},
+        svg("title", null, `${letter(i)} · ${title}`));
     });
-    $("radar").innerHTML = `<svg viewBox="0 0 440 256" role="img" aria-label="Domain scores from 0 to 100 percent in 25 point steps">
-      ${rings.join("")}${labels.join("")}${layers.join("")}</svg>` + legend(r => pct(r[stage].score) + " overall");
+    $("radar").replaceChildren(plot("Domain scores from 0 to 100 percent in 25 point steps",
+      rings, labels, layers), legend(r => pct(r[stage].score) + " overall"));
   }
 
   const speed = r => r.efficiency.completion_tokens_per_request_second;
   const known = runs.map(speed).filter(Number.isFinite);
   const top = Math.ceil(Math.max(1, ...known) / 4) * 4;
-  const grid = [0, 1, 2, 3, 4].map(t => {
+  const grid = [0, 1, 2, 3, 4].flatMap(t => {
     const x = 52 + t * 88, y = 214 - t * 48;
-    return `<line class="gridline" x1="52" x2="404" y1="${y}" y2="${y}"/>
-      <text x="44" y="${y + 4}" text-anchor="end">${t * 25}%</text>
-      <text x="${x}" y="232" text-anchor="middle">${num(top * t / 4)}</text>`;
+    return [svg("line", {class: "gridline", x1: 52, x2: 404, y1: y, y2: y}),
+      svg("text", {x: 44, y: y + 4, "text-anchor": "end"}, t * 25 + "%"),
+      svg("text", {x, y: 232, "text-anchor": "middle"}, num(top * t / 4))];
   });
   // Keep the true coordinates. Offset only labels, including for coincident runs.
   const positions = runs.map(r => Number.isFinite(speed(r))
@@ -181,32 +204,34 @@ function plotProfiles(runs) {
       }
     }
     labels.push([lx, ly]);
-    return `<g class="point c${i}">
-      <title>${letter(i)} · ${pct(r[stage].score)} · ${metric(speed(r))} tokens/s</title>
-      <line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="var(--color)"/>
-      <circle cx="${x}" cy="${y}" r="3.5"/>
-      <circle cx="${lx}" cy="${ly}" r="10"/><text x="${lx}" y="${ly + 4}" text-anchor="middle">${letter(i)}</text></g>`;
+    return svg("g", {class: `point c${i}`},
+      svg("title", null, `${letter(i)} · ${pct(r[stage].score)} · ${metric(speed(r))} tokens/s`),
+      svg("line", {x1: x, y1: y, x2: lx, y2: ly, stroke: "var(--color)"}),
+      svg("circle", {cx: x, cy: y, r: 3.5}), svg("circle", {cx: lx, cy: ly, r: 10}),
+      svg("text", {x: lx, y: ly + 4, "text-anchor": "middle"}, letter(i)));
   });
-  $("scatter").innerHTML = (known.length
-    ? `<svg viewBox="0 0 440 256" role="img" aria-label="Score against whole-run throughput">
-       ${grid.join("")}${marks.join("")}<text x="228" y="253" text-anchor="middle">Completion tokens / request second</text></svg>`
-    : "<p>Throughput unavailable for all runs.</p>") +
-    legend(r => `${pct(r[stage].score)} · ${Number.isFinite(speed(r)) ? metric(speed(r)) + " tok/s" : "Unknown speed"}`);
+  const scatter = known.length
+    ? plot("Score against whole-run throughput", grid, marks,
+      svg("text", {x: 228, y: 253, "text-anchor": "middle"}, "Completion tokens / request second"))
+    : el("p", null, "Throughput unavailable for all runs.");
+  $("scatter").replaceChildren(scatter,
+    legend(r => `${pct(r[stage].score)} · ${Number.isFinite(speed(r)) ? metric(speed(r)) + " tok/s" : "Unknown speed"}`));
 }
 
 function heatmap(runs) {
   $("matrix").hidden = false;
-  const head = data.projects.map(p => `<th scope="col" title="${esc(p.title)}">${esc(p.id)}</th>`);
+  const head = data.projects.map(p => el("th", {scope: "col", title: p.title}, p.id));
   const rows = runs.map((r, i) => {
     const cells = data.projects.map(p => {
       const group = byProject[i].get(p.id);
       const n = group.filter(passed).length;
-      return `<td title="${esc(r.model)} · ${esc(p.id)} · ${n}/${group.length}"
-        class="${!n ? "failed" : n === group.length ? "ok" : "partial"}">${n}</td>`;
+      return el("td", {title: `${r.model} · ${p.id} · ${n}/${group.length}`,
+        class: !n ? "failed" : n === group.length ? "ok" : "partial"}, n);
     });
-    return `<tr><th scope="row">${badge(i)}</th>${cells.join("")}</tr>`;
+    return row(el("th", {scope: "row"}, badge(i)), cells);
   });
-  $("heat").innerHTML = `<table><thead><tr><th>Run</th>${head.join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
+  $("heat").replaceChildren(el("table", null,
+    el("thead", null, row(el("th", null, "Run"), head)), el("tbody", null, rows)));
   $("heat-note").textContent = `Passes out of ${data.repeats} per project. Green means every repeat passed, amber some and red none.`;
 }
 
@@ -221,32 +246,33 @@ function resources(runs) {
     ["Projects with identical first replies", r => r.repetition.direct.comparable
       ? 100 * r.repetition.direct.identical / r.repetition.direct.comparable : null, pct]
   ];
-  $("resource-bars").innerHTML = metrics.map(([label, get, format]) => {
+  const charts = metrics.map(([label, get, format]) => {
     const values = runs.map(get);
     const peak = Math.max(0, ...values.filter(Number.isFinite));
     const lines = values.map((v, i) => {
       const known = Number.isFinite(v);
-      return `<div class="line c${i}">${badge(i)}
-        <div class="track" ${known ? "" : 'style="visibility:hidden"'}><div style="width:${peak && known ? 100 * v / peak : 0}%"></div></div>
-        <b>${known ? format(v) : "Unknown"}</b></div>`;
+      const track = div("track", widthBar(div(""), peak && known ? 100 * v / peak : 0));
+      if (!known) track.style.visibility = "hidden";
+      return div(`line c${i}`, badge(i), track, el("b", null, known ? format(v) : "Unknown"));
     });
-    return `<div><h3>${label}</h3>${lines.join("")}</div>`;
-  }).join("");
+    return div("", el("h3", null, label), lines);
+  });
+  $("resource-bars").replaceChildren(...charts);
 }
 
 function plotRepairs(runs) {
   const chart = runs.map((r, i) => {
     const {attempted, accepted, fixes} = r.repairs;
-    if (!attempted) return `<div class="repair-line none">${badge(i)} No repairs attempted</div>`;
+    if (!attempted) return div("repair-line none", badge(i), " No repairs attempted");
     const segments = [fixes, accepted - fixes, attempted - accepted];
     const widths = segments.map((count, k) =>
-      `<span class="part p${k}" style="width:${100 * count / (attempted || 1)}%"></span>`);
-    return `<div class="repair-line">${badge(i)}<div class="track">${widths.join("")}</div>
-            <strong>${fixes}/${attempted} fixed</strong></div>`;
+      widthBar(el("span", {class: `part p${k}`}), 100 * count / attempted));
+    return div("repair-line", badge(i), div("track", widths),
+      el("strong", null, `${fixes}/${attempted} fixed`));
   });
   if (!multi && data.projects.length === 1 && !runs[0].repairs.attempted) {
-    $("repair-chart").innerHTML = chart[0] +
-      '<p class="note">The first answer passed development checks, so it was used for the final score.</p>';
+    $("repair-chart").replaceChildren(chart[0], el("p", {class: "note"},
+      "The first answer passed development checks, so it was used for the final score."));
     return;
   }
   const facts = [
@@ -255,10 +281,10 @@ function plotRepairs(runs) {
     ["Regressions", r => r.repairs.regressions],
     ["Score change", r => delta(rate(r.assisted) - rate(r.direct))]
   ];
-  $("repair-chart").innerHTML = `<div class="legend">${["Fixed", "Accepted, still failed", "Rejected"].map(
-    (name, i) => `<span class="key p${i}">${name}</span>`).join("")}</div>${chart.join("")}
-    <table class="facts"><thead><tr><th>Outcome</th>${runs.map((_, i) => `<th>${badge(i)}</th>`).join("")}</tr></thead>
-    <tbody>${facts.map(([name, get]) => `<tr><td>${name}</td>${runs.map(r => `<td>${get(r)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  const legend = div("legend", ["Fixed", "Accepted, still failed", "Rejected"].map(
+    (name, i) => el("span", {class: `key p${i}`}, name)));
+  $("repair-chart").replaceChildren(legend, ...chart,
+    metricsTable("Outcome", runs, facts));
 }
 
 const statusName = value => value === "pass" ? "Passed" :
@@ -271,6 +297,14 @@ const share = v => v.comparable ? v.identical + "/" + v.comparable +
   " (" + (100 * v.identical / v.comparable).toFixed(1) + "%)" : "No comparable pairs";
 const metric = n => n == null ? "Unknown" : num(Number(n.toFixed(2)));
 const identical = value => value == null ? "Unknown" : value ? "Same" : "Changed";
+function metricsTable(title, runs, metrics, showLabels = false) {
+  const headers = runs.map((r, i) => showLabels ? [badge(i), " ", r.label] : badge(i));
+  const rows = metrics.map(([name, get]) => get
+    ? row(cell(name), runs.map(r => cell(get(r))))
+    : row(el("th", {colspan: 1 + runs.length}, name)));
+  return table([title, ...headers], rows);
+}
+
 function observations(runs) {
   const names = [
     ["Completion tokens / request second", r => metric(r.efficiency.completion_tokens_per_request_second)],
@@ -283,10 +317,7 @@ function observations(runs) {
     ["Unchanged reply among accepted repairs", r => share(r.repairs.same_reply_accepted)],
     ["Repair requests over budget", r => r.repairs.budget_misses]
   ];
-  $("observations").innerHTML = '<table class="facts"><thead><tr><th>Metric</th>' +
-    runs.map((r, i) => '<th>' + badge(i) + ' ' + esc(r.label) + '</th>').join("") +
-    '</tr></thead><tbody>' + names.map(([name, get]) => '<tr><td>' + name + '</td>' +
-      runs.map(r => '<td>' + esc(get(r)) + '</td>').join("") + '</tr>').join("") + '</tbody></table>';
+  $("observations").replaceChildren(metricsTable("Metric", runs, names, true));
   const warnings = runs.flatMap((r, i) => (r.sampling.warnings || []).map(w => letter(i) + " · " + w));
   $("seed-warnings").textContent = warnings.join(" ");
   $("seed-warnings").hidden = !warnings.length;
@@ -301,41 +332,44 @@ function trialView(id) {
   function grade(g) {
     const detail = g.status === "wrong_answer" && g.stress_failed && g.total - g.passed === g.stress_failed
       ? "Stress miss" : statusName(g.status);
-    return `<span class="${g.status === "pass" ? "good" : "bad"}">${esc(detail)}</span> · ${g.passed}/${g.total}`;
+    return [el("span", {class: g.status === "pass" ? "good" : "bad"}, detail), ` · ${g.passed}/${g.total}`];
   }
   const lines = rowsFor(id).flatMap((trials, i) => trials.map(r => {
     const decision = !r.attempted ? "No repair" : r.selected === "repair" ? "Accepted" : "Rejected";
-    const change = r.attempted ? esc(identical(r.same_reply)) + " / " + esc(identical(r.same_source)) : "—";
-    const repair = r.attempted ? decision + " · " + esc(statusName(r.repair_status)) : decision;
+    const change = r.attempted ? identical(r.same_reply) + " / " + identical(r.same_source) : "—";
+    const repair = r.attempted ? decision + " · " + statusName(r.repair_status) : decision;
     const counts = r.calls ? Object.values(r.calls).map(c => num(c.completion_tokens)).join(" / ") : "—";
     const seeds = Object.entries(r.requested_seeds || {}).map(([leg, seed]) =>
       `${leg} ${seed ?? "omitted"} / ${r.sampling[leg]?.seed ?? "unknown"}`).join(" · ");
-    return `<tr><td>${badge(i)} Trial ${r.trial}</td><td>${grade(r.direct)}</td>
-      <td>${repair}</td><td>${change}</td><td>${grade(r.assisted)}</td><td>${duration(r[stage].seconds)}</td><td>${esc(counts)}</td><td>${esc(seeds || "—")}</td></tr>`;
+    return row(cell(badge(i), ` Trial ${r.trial}`), cell(grade(r.direct)), cell(repair), cell(change),
+      cell(grade(r.assisted)), cell(duration(r[stage].seconds)), cell(counts), cell(seeds || "—"));
   }));
-  const repeats = data.runs.map((r, i) => {
+  const repeats = data.runs.flatMap((r, i) => {
     const group = r.repetition.projects[id];
     const label = v => v.distinct + " distinct / " + v.observed + " observed of " + v.requests;
-    return badge(i) + " First replies · " + label(group.direct) + " · Repairs · " + label(group.repair);
+    return [...(i ? [el("br")] : []), badge(i), " First replies · ", label(group.direct), " · Repairs · ", label(group.repair)];
   });
-  return repeats.join("<br>") + `<table class="trials"><thead><tr><th>Run</th><th>First attempt</th><th>Repair · development</th><th>Reply / source</th>
-    <th>After policy</th><th>Trial time</th><th>Tokens · first / repair</th><th>Seed · requested / reported</th></tr></thead><tbody>${lines.join("")}</tbody></table>`;
+  return [...repeats, table(["Run", "First attempt", "Repair · development", "Reply / source",
+    "After policy", "Trial time", "Tokens · first / repair", "Seed · requested / reported"], lines, "trials")];
 }
 
 function projectRow(project) {
   const results = rowsFor(project.id).map(group => {
     const dots = group.map(row => {
       const label = `Trial ${row.trial} · ${statusName(row[stage].status)}`;
-      return `<span title="${esc(label)}" class="dot ${passed(row) ? "ok" : "failed"}">${passed(row) ? "✓" : "×"}</span>`;
+      return el("span", {title: label, class: `dot ${passed(row) ? "ok" : "failed"}`}, passed(row) ? "✓" : "×");
     });
-    return `<td class="outcome"><span>${dots.join("")}</span> ${group.filter(passed).length}/${group.length}</td>`;
+    return el("td", {class: "outcome"}, el("span", null, dots), ` ${group.filter(passed).length}/${group.length}`);
   });
-  const id = esc(project.id);
-  return `<tr><td><button class="toggle" aria-expanded="false" aria-controls="detail-${id}" data-project="${id}">
-    <span class="arrow" aria-hidden="true">›</span><code>${id}</code><span>${esc(project.title)}</span>
-    </button></td><td>${esc(project.domain)}</td><td>${language(project)}</td>
-    <td>${esc(project.difficulty)}${(flags.get(project.id) || []).map(k => "<br><small>" + esc(statusName(k)) + "</small>").join("")}</td>${results.join("")}</tr>
-    <tr id="detail-${id}" hidden><td colspan="${4 + results.length}"></td></tr>`;
+  const detail = `detail-${project.id}`;
+  const toggle = el("button", {class: "toggle", "aria-expanded": false, "aria-controls": detail,
+    "data-project": project.id}, el("span", {class: "arrow", "aria-hidden": true}, "›"),
+    el("code", null, project.id), el("span", null, project.title));
+  const warnings = (flags.get(project.id) || []).flatMap(k => [el("br"), el("small", null, statusName(k))]);
+  return [
+    row(cell(toggle), cell(project.domain), cell(language(project)), cell(project.difficulty, warnings), results),
+    el("tr", {id: detail, hidden: ""}, el("td", {colspan: 4 + results.length}))
+  ];
 }
 
 function projects() {
@@ -368,10 +402,12 @@ function projects() {
   const show = found.slice(start, start + pageSize);
   $("match-count").textContent = found.length;
   $("result-stage").textContent = stages[stage] + " · Select a project for trial details";
-  $("project-head").innerHTML = `<tr><th>Project</th><th>Domain</th><th>Language</th><th>Difficulty</th>
-    ${data.runs.map((_, i) => `<th>${badge(i)} Passed</th>`).join("")}</tr>`;
-  $("project-body").innerHTML = show.map(row => projectRow(row.p)).join("") ||
-    `<tr><td colspan="${4 + data.runs.length}" class="empty">No projects match these filters.</td></tr>`;
+  $("project-head").replaceChildren(headerRow(["Project", "Domain", "Language", "Difficulty",
+    ...data.runs.map((_, i) => [badge(i), " Passed"])]));
+  const rows = show.flatMap(item => projectRow(item.p));
+  if (!rows.length) rows.push(row(el("td", {colspan: 4 + data.runs.length, class: "empty"},
+    "No projects match these filters.")));
+  $("project-body").replaceChildren(...rows);
   $("count").textContent = found.length ? `${start + 1}–${start + show.length} of ${found.length}` : "0 projects";
   $("prev").disabled = page === 0;
   $("next").disabled = start + pageSize >= found.length;
@@ -427,10 +463,7 @@ function details(runs) {
     ["Completion tokens", r => num(r.completion_tokens)]
   ];
   $("details-stage").textContent = stages[stage];
-  $("metrics").innerHTML = `<table class="facts"><thead><tr><th>Metric</th>${runs.map((_, i) =>
-    `<th>${badge(i)}</th>`).join("")}</tr></thead><tbody>${rows.map(([name, get]) =>
-      get ? `<tr><td>${esc(name)}</td>${runs.map(r => `<td>${esc(get(r))}</td>`).join("")}</tr>` :
-      `<tr><th colspan="${1 + runs.length}">${name}</th></tr>`).join("")}</tbody></table>`;
+  $("metrics").replaceChildren(metricsTable("Metric", runs, rows));
   $("protocol").textContent = "Protocol " + data.protocol_id;
 }
 
@@ -438,19 +471,22 @@ function comparisonOverview() {
   if (!multi) return;
   $("overview").hidden = false;
   $("overview-stage").textContent = stages[stage];
-  const cell = g => `<td><span class="bar-score" title="${ratio(g)}" style="--score:${pct(g.score)}">${pct(g.score)}</span></td>`;
+  const scoreCell = g => {
+    const bar = el("span", {class: "bar-score", title: ratio(g)}, pct(g.score));
+    bar.style.setProperty("--score", pct(g.score));
+    return cell(bar);
+  };
   const combined = data.domains.length > 1;
   const header = ["Run", ...data.domains, ...(combined ? ["Score"] : []), "All repeats", "Active time", "Tokens/s"];
-  const rows = data.runs.map((r,k) => {
+  const rows = data.runs.map((r, k) => {
     const score = r[stage];
-    return `<tr><td>${badge(k)} ${esc(r.model)}<br><small>${esc(r.label)}</small></td>
-      ${data.domains.map(d => cell(score.domains[d])).join("")}${combined ? cell(score) : ""}
-      <td>${score.reliable_projects}/${data.projects.length}</td><td>${duration(r.active_s)}</td>
-      <td>${metric(r.efficiency.completion_tokens_per_request_second)}</td></tr>`;
+    const scores = data.domains.map(d => scoreCell(score.domains[d]));
+    if (combined) scores.push(scoreCell(score));
+    return row(cell(badge(k), " ", r.model, el("br"), el("small", null, r.label)), scores,
+      cell(`${score.reliable_projects}/${data.projects.length}`), cell(duration(r.active_s)),
+      cell(metric(r.efficiency.completion_tokens_per_request_second)));
   });
-  $("overview-table").innerHTML = '<table class="facts"><thead><tr>' +
-    header.map(k => "<th>" + esc(k) + "</th>").join("") +
-    "</tr></thead><tbody>" + rows.join("") + "</tbody></table>";
+  $("overview-table").replaceChildren(table(header, rows));
   renderPair();
 }
 
@@ -470,19 +506,16 @@ const ppRange = (range, sign = 1) => {
 };
 
 function statTable(rows) {
-  return `<div class="scroll"><table class="facts"><thead><tr>
-    <th>Comparison</th><th>Gap</th><th>95% exploratory interval</th>
-    <th>Project W / T / L</th><th>Evidence limits</th>
-    </tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+  return div("scroll", table(["Comparison", "Gap", "95% exploratory interval",
+    "Project W / T / L", "Evidence limits"], rows));
 }
 
 function statRow(label, result, sign = 1) {
   const wins = sign === 1 ? result.wins : result.losses;
   const losses = sign === 1 ? result.losses : result.wins;
-  const warnings = result.warnings.map(key => esc(limits[key] || key));
-  return `<tr><td>${label}</td><td>${delta(result.delta_pp * sign)}</td>
-    <td>${ppRange(result.interval95_pp, sign)}</td><td>${wins} / ${result.ties} / ${losses}</td>
-    <td>${warnings.join(" · ") || "—"}</td></tr>`;
+  const warnings = result.warnings.map(key => limits[key] || key);
+  return row(cell(label), cell(delta(result.delta_pp * sign)), cell(ppRange(result.interval95_pp, sign)),
+    cell(`${wins} / ${result.ties} / ${losses}`), cell(warnings.join(" · ") || "—"));
 }
 
 function pairStats() {
@@ -492,15 +525,15 @@ function pairStats() {
   const p = stats.stages[stage].pairs.find(x => x.a === Math.min(a, b) && x.b === Math.max(a, b));
   const sign = a === p.a ? 1 : -1;
   const rows = data.domains.length === 1
-    ? [statRow(esc(data.domains[0]), p.overall, sign)]
+    ? [statRow(data.domains[0], p.overall, sign)]
     : [statRow("All domains", p.overall, sign),
-       ...data.domains.map(d => statRow(esc(d), p.domains[d], sign))];
+       ...data.domains.map(d => statRow(d, p.domains[d], sign))];
   const o = p.leave_one_out;
   const notes = [`Omitting one project at a time · ${o.evaluated}/${data.projects.length} omissions evaluated.`];
   if (o.evaluated) notes.push(`Gap range ${ppRange(o.delta_range_pp, sign)}.`);
-  if (o.reversals.length) notes.push(`Omitting any one of these reverses the lead — ${o.reversals.map(esc).join(", ")}.`);
-  if (o.ties.length) notes.push(`Omitting any one of these creates a tie — ${o.ties.map(esc).join(", ")}.`);
-  $("analysis").innerHTML = statTable(rows) + `<p class="note">${notes.join(" ")}</p>`;
+  if (o.reversals.length) notes.push(`Omitting any one of these reverses the lead — ${o.reversals.join(", ")}.`);
+  if (o.ties.length) notes.push(`Omitting any one of these creates a tie — ${o.ties.join(", ")}.`);
+  $("analysis").replaceChildren(statTable(rows), el("p", {class: "note"}, notes.join(" ")));
 }
 
 function distribution() {
@@ -509,18 +542,15 @@ function distribution() {
   const stats = data.statistics.stages[stage];
   const scores = stats.runs.map((r, i) => {
     const range = r.rank_range_without_one;
-    return `<tr><td>${badge(i)}</td><td>${r.repeat_scores.map(pct).join(" · ")}</td>
-      <td>${r.passed_repeats_histogram.join(" / ")}</td>
-      <td>${r.reliable_projects}/${data.projects.length}</td><td>${r.rank}</td>
-      <td>${range ? range.join("–") : "Unavailable"}</td></tr>`;
+    return row(cell(badge(i)), cell(r.repeat_scores.map(pct).join(" · ")),
+      cell(r.passed_repeats_histogram.join(" / ")), cell(`${r.reliable_projects}/${data.projects.length}`),
+      cell(r.rank), cell(range ? range.join("–") : "Unavailable"));
   });
   const bins = Array.from({length: data.repeats + 1}, (_, i) => i).join(" / ");
-  $("distribution").innerHTML = `<table class="facts"><thead><tr>
-    <th>Run</th><th>Score per repeat</th><th>Projects passing ${bins}</th>
-    <th>All repeats</th><th>Rank</th><th>Rank after one omission</th></tr></thead>
-    <tbody>${scores.join("")}</tbody></table>`;
-  $("all-pairs").innerHTML = stats.pairs.length < 2 ? "" :
-    statTable(stats.pairs.map(p => statRow(badge(p.b) + " − " + badge(p.a), p.overall)));
+  $("distribution").replaceChildren(table(["Run", "Score per repeat", `Projects passing ${bins}`,
+    "All repeats", "Rank", "Rank after one omission"], scores));
+  const pairs = stats.pairs.map(p => statRow([badge(p.b), " − ", badge(p.a)], p.overall));
+  $("all-pairs").replaceChildren(...(pairs.length < 2 ? [] : [statTable(pairs)]));
   $("method").textContent = `Positive gaps and wins favor the first run in each subtraction. W / T / L counts projects won, tied and lost. ${num(data.statistics.draws)} bootstrap draws resample whole projects within each domain, keeping repeats together. Each domain has equal weight. Intervals describe sensitivity to this project mix. They are exploratory, with no adjustment for multiple comparisons. A range including zero leaves the direction uncertain. Tied scores share a rank. Omissions preserve all domains.`;
 }
 
@@ -541,7 +571,7 @@ function renderPair() {
 function redraw() {
   comparisonOverview();
   const runs = data.runs;
-  $("cards").innerHTML = runs.map(card).join("");
+  $("cards").replaceChildren(...runs.map(card));
   plotDomains(runs);
   if (multi) {
     for (const el of document.querySelectorAll(".stage-label")) el.textContent = stages[stage];
@@ -576,10 +606,10 @@ if (multi) {
 $("project-body").onclick = e => {
   const button = e.target.closest("[data-project]");
   if (!button) return;
-  const row = $(button.getAttribute("aria-controls"));
-  const opening = row.hidden;
-  if (opening) row.cells[0].innerHTML = trialView(button.dataset.project);
-  row.hidden = !opening;
+  const detail = $(button.getAttribute("aria-controls"));
+  const opening = detail.hidden;
+  if (opening) detail.cells[0].replaceChildren(...trialView(button.dataset.project));
+  detail.hidden = !opening;
   button.setAttribute("aria-expanded", String(opening));
 };
 for (const id of ["query", "domain", "filter", "sort"])

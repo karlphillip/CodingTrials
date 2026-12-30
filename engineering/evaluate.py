@@ -16,7 +16,8 @@ from labworker import launch
 from .tasks import ROOT
 
 IMAGE = "local-engineering-bench:2"
-VERSION = "2.0.0"
+VERSION = "2.1.0"
+RECEIPT = ROOT / "checks" / "v2.1" / "worker.json"
 NATIVE = "native-controls-only"
 NUMERIC = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 

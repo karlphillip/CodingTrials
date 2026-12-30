@@ -11,6 +11,7 @@ import tempfile
 import unittest
 import zipfile
 from contextlib import redirect_stderr, redirect_stdout
+from html.parser import HTMLParser
 from pathlib import Path
 from unittest.mock import patch
 
@@ -22,6 +23,31 @@ from controller.tests.test_lab import answer, mock_reply, mock_worker
 from controller.tests.test_core import IMAGE, fixture_receipt
 from tools import operations
 from controller.core import protocol as pack
+
+
+class DashboardPage(HTMLParser):
+    """Read the rendered fixture without executing code from the page."""
+
+    def __init__(self):
+        super().__init__()
+        self.ids = []
+        self.scripts = []
+        self.in_script = False
+
+    def handle_starttag(self, tag, attrs):
+        if "id" in dict(attrs):
+            self.ids.append(dict(attrs)["id"])
+        if tag == "script":
+            self.in_script = True
+            self.scripts.append("")
+
+    def handle_data(self, data):
+        if self.in_script:
+            self.scripts[-1] += data
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.in_script = False
 
 
 class Selection(unittest.TestCase):
@@ -280,8 +306,17 @@ class Workflow(unittest.TestCase):
         data["runs"][2]["trials"] = [dict(t, direct=dict(t["direct"], status="wrong_answer"))
                                        for t in first["trials"]]
         data["statistics"] = comparison.analyze(data)
+        data["runs"][0]["model"] = '</script><em id="unexpected">A & B</em>'
+        data["projects"][0]["title"] = 'Title "quoted" <b>literal</b> & more'
+        page = DashboardPage()
+        page.feed(dashboard.render(data))
+        page.close()
+        self.assertNotIn("unexpected", page.ids)
+        payload, renderer = page.scripts
+        self.assertEqual(renderer, (dashboard.ASSETS / "dashboard.js").read_text(encoding="utf-8"))
+        self.assertEqual(json.loads(payload), data)
         script = Path(__file__).with_name("dashboard-check.cjs")
-        subprocess.run([NODE, str(script)], input=dashboard.render(data),
+        subprocess.run([NODE, str(script)], input=json.dumps(dict(ids=page.ids, data=data)),
                        text=True, encoding="utf-8", check=True, timeout=15)
 
     def test_dashboard_privacy_and_integrity(self):

@@ -41,7 +41,7 @@ def main(argv=None):
         )
     start.add_argument("--model", required=True)
     start.add_argument("--out", type=Path, required=True)
-    start.add_argument("--checks", type=Path, default=Path("checks/worker.json"))
+    start.add_argument("--checks", type=Path, default=evaluate.RECEIPT)
     start.add_argument("--smoke", action="store_true", help="Four functions only, unranked")
     start.add_argument("--direct-only", action="store_true")
     start.add_argument("--resume", action="store_true")
