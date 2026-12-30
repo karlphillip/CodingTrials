@@ -1,6 +1,5 @@
 """Challenge 4. The model card identifies the contestant, never the task schedule."""
 from datetime import date
-import os
 import platform
 import re
 from pathlib import Path
@@ -11,6 +10,7 @@ from tools import operations as ops
 from tools.operations import need
 from tools.releases import two_round_id
 
+from . import config
 from .. import collection, frontier, protocol as legacy, scope, seeds
 from ..core import protocol as core
 from ..core.results import read
@@ -33,21 +33,18 @@ def arguments(commands, input_path):
     parser.add_argument("label")
     parser.add_argument("--profile", choices=[frontier.PACK], default=frontier.PACK)
     parser.add_argument("--domain", default="all", type=scope.canonical)
-    parser.add_argument("--smoke", action="store_true")
-    parser.add_argument("--plan", action="store_true")
+    parser.add_argument("--smoke", action="store_true", help="opt in to an unranked check instead of scoring")
+    parser.add_argument("--plan", action="store_true", help="stop after the automatic preflight, without inference")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--match", type=input_path)
     parser.add_argument("--effort-only", action="store_true",
                         help="require --match with only the recorded effort and date differing")
-    for name in ("model", "base-url", "transport", "context"):
-        default = {"transport": "auto", "context": 131072}.get(name)
-        parser.add_argument("--"+name, type=int if name == "context" else str,
-                            default=os.getenv("LEB_"+name.upper().replace("-", "_")) or default)
+    config.connection(parser, input_path)
     parser.add_argument("--model-name", help="display name, defaults to served ID")
     for name in ("model-version", "effort", "drafting", "strata-version", "engine-version"):
-        parser.add_argument("--"+name, required=True, help="record observed setting or unknown")
+        parser.add_argument("--"+name, help="record observed setting or unknown")
     for name in ("loops", "pictures"):
-        parser.add_argument("--"+name, choices=("on", "off", "unknown"), required=True)
+        parser.add_argument("--"+name, choices=("on", "off", "unknown"))
 
 
 def settings(domain, smoke, context, windows, image, python):
@@ -56,7 +53,7 @@ def settings(domain, smoke, context, windows, image, python):
          "Invalid runtime contract")
     items = scope.projects(domain, smoke, frontier.PACK)
     order = legacy.schedule(items, smoke, frontier.PACK, 1)
-    # Keep the original Challenge 4 identity for reviewed presentation-only changes.
+    # Keep the original Challenge 4 identity for reviewed changes outside the evaluator.
     return dict(version=VERSION, python=python, code=two_round_id(legacy.source_id()), pack=frontier.PACK,
                 pack_code=collection.code_id(frontier.PACK), image=image,
                 smoke=smoke, ranked=not smoke and domain == "all", domain=domain,

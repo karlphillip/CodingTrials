@@ -53,6 +53,22 @@ footer{overflow-wrap:anywhere;margin-top:22px;font-size:13px}.good{color:#096853
 """
 
 
+def build_label(run):
+    version = run.get("framework_version", "unknown")
+    commits = []
+    for rev in run.get("revisions", []):
+        commit = (rev or {}).get("commit")
+        label = str(commit)[:12] if commit else "unknown"
+        if commit and rev.get("dirty") is True:
+            label += " (modified)"
+        elif commit and rev.get("dirty") is None:
+            label += " (working tree unknown)"
+        if label not in commits:
+            commits.append(label)
+    suffix = ", ".join(commits) if commits else "not recorded"
+    return f"CodingTrials {version} · Git {suffix}"
+
+
 def percent(count, total):
     return f"{100 * count / total:.1f}".removesuffix(".0") + "%"
 
@@ -72,19 +88,27 @@ def card(letter, run):
     final = c["final"]
     recovery = (f'{c["recovered"]}/{c["eligible"]} recovered ({percent(c["recovered"], c["eligible"])})'
                 if c["eligible"] else "No recovery needed")
-    per_solve = f"{run['elapsed_s'] / final:.1f} s" if final else "—"
+    elapsed = run["elapsed_s"]
+    per_solve = f"{elapsed / final:.1f} s" if final and elapsed is not None else "—"
+    if elapsed is None:
+        timing = f'{c["round1_s"] + c["round2_s"]:.1f} s summed project time · wall clock unavailable'
+    else:
+        timing = f'{elapsed:.1f} s elapsed · {run["active_s"]:.1f} s active'
     second = f'{c["round2_model_s"]:.1f} s' if c["eligible"] else "—"
-    fields = dict(run["card"], served_id=run["model"], sessions=run["sessions"],
-                  requests=run["requests"], seed_unreported=run["seed_unreported"],
-                  seed_mismatch=run["seed_mismatch"])
+    fields = dict(run["card"], served_id=run.get("model"), sessions=run.get("sessions"),
+                  requests=run["requests"], seed_unreported=run.get("seed_unreported"),
+                  seed_mismatch=run.get("seed_mismatch"))
+    for i, rev in enumerate(run.get("revisions", []), 1):
+        fields[f"session_{i}_commit"] = (rev or {}).get("commit")
+        fields[f"session_{i}_release_sha256"] = (rev or {}).get("release_sha256")
     for k in ("peak_gpu_c", "peak_gpu_w", "peak_used_mib", "min_available_ram_mib", "estimated_gpu_wh"):
-        fields[k] = run["telemetry"][k]
-    meta = "".join(f'<dt>{k.replace("_"," ").capitalize()}</dt><dd>{escape(str(v)) if v is not None else "—"}</dd>'
+        fields[k] = run["telemetry"].get(k)
+    meta = "".join(f'<dt>{escape(k.replace("_"," ").capitalize())}</dt><dd>{escape(str(v)) if v is not None else "—"}</dd>'
                    for k,v in fields.items())
-    return f"""<article><h3><b>{letter}</b> · {escape(run['label'])}</h3>
+    return f"""<article><h3><b>{letter}</b> · {escape(str(run['label']))}</h3>
     <div class="metrics">
     <div><span>Final score</span><strong class="score">{final}/{total} ({percent(final, total)})</strong></div>
-    <div><span>Total run time</span><strong>{duration(run['elapsed_s'])}</strong></div>
+    <div><span>Total run time</span><strong>{duration(elapsed) if elapsed is not None else '—'}</strong></div>
     <div><span>Time per solve</span><strong>{per_solve}</strong></div></div>
     <div class="bar" aria-hidden="true"><i class="budgeted" style="width:{100*c['round1']/total}%"></i>
     <i class="recovered" style="width:{100*c['recovered']/total}%"></i></div>
@@ -92,8 +116,9 @@ def card(letter, run):
     <span>Round 1 model time · {c['round1_model_s']:.1f} s</span></div>
     <div class="stage"><b><i class="recovered"></i>{recovery}</b>
     <span>Round 2 model time · {second}</span></div>
-    <p class="timing">{run['elapsed_s']:.1f} s elapsed · {run['active_s']:.1f} s active · {run['requests']} requests</p>
+    <p class="timing">{timing} · {run['requests']} requests</p>
     {"<p>Interrupted run. Timing and energy span multiple sessions.</p>" if run["interrupted"] else ""}
+    <small>{escape(build_label(run))}</small>
     <details><summary>Model and measurements</summary><dl>{meta}</dl></details></article>"""
 
 
@@ -126,6 +151,8 @@ def render(data):
     runs = list(zip(ascii_uppercase, data["runs"]))
     first = runs[0][1]
     mode = "Official" if first["ranked"] else "Unranked smoke" if first["smoke"] else "Unranked subset"
+    if data.get("csv"):
+        mode = "CSV preview · evidence unverified"
     cards = "".join(card(letter, r) for letter, r in runs)
     domains = ""
     for name in first["domains"]:
@@ -150,8 +177,9 @@ def render(data):
             style = "good" if row["assisted"]["solved"] else "bad"
             final = "budgeted" if row["direct"]["solved"] else "recovered" if style == "good" else "miss"
             second = "—" if timed is None else f"{timed:.2f}"
+            retries = row["retries"] if "retries" in row else len(row["requests"])-1
             projects += (f'<td class="{style}">{final}</td><td>{row["round1_s"]:.2f}</td>'
-                         f'<td>{second}</td><td>{len(row["requests"])-1}</td>')
+                         f'<td>{second}</td><td>{retries}</td>')
         projects += "</tr>"
     heads = ["Project"] + [a+" "+h for a,_ in runs for h in ("result","R1 s","R2 s","retries")]
     return f"""<!doctype html><html lang="en"><meta charset="utf-8">
@@ -166,4 +194,4 @@ def render(data):
     <p>Times include grading. A dash means no second round. The last on-time submission
     can finish grading after the deadline. Total run time includes downtime across sessions.
     Time per solve divides total run time by final solves.</p>
-    {table(heads, projects)}<footer>Matched protocol {escape(first['protocol'])}</footer></main></html>"""
+    {table(heads, projects)}<footer>Protocol {escape(str(first['protocol'] or 'not recorded'))}</footer></main></html>"""

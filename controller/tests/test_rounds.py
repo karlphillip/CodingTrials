@@ -17,7 +17,8 @@ from controller import __main__ as cli
 from controller import advanced, frontier, monitor, scope, telemetry
 from controller.challenge import controls
 from controller.core.results import read
-from controller.rounds import attempt, protocol, report, runner, view
+from controller.rounds import attempt, protocol, report, runner
+from tools import report as csv_report, scorecard as view
 from controller.tests.test_challenge import record
 from controller.tests.test_core import IMAGE
 from controller.tests.test_lab import answer, mock_worker
@@ -123,6 +124,45 @@ class Rounds(unittest.TestCase):
         self.assertEqual(plan["protocol"], protocol.plan(self.args(subset=False, effort="x-high"))[0]["protocol_id"])
         self.assertFalse(self.sent)
         self.assertFalse(list(self.home.iterdir()))
+
+    def test_config_plan_equals_explicit_flags_and_has_no_requests(self):
+        path = self.home/"example.local.json"
+        fields = dict(model="fixture", model_name="<test>", model_version="Q5", effort="high",
+                      loops="off", pictures="on", drafting="DFlash", strata_version="1", engine_version="2",
+                      base_url="http://127.0.0.1:47831/v1", transport="direct", context=131072)
+        write_json(path, fields)
+        args = cli.parse(["benchmark", "test", "--config", str(path), "--plan"])
+        self.assertEqual(protocol.plan(args), protocol.plan(self.args(subset=False)))
+        with redirect_stdout(StringIO()) as out:
+            runner.benchmark(args)
+        result = json.loads(out.getvalue())
+        self.assertEqual((result["ranked"], result["smoke"], result["projects"], result["requests_sent"]),
+                         (True, False, 24, 0))
+        self.assertFalse(self.sent)
+        self.assertEqual(list(self.home.iterdir()), [path])
+
+    def test_csv_alone_recreates_card_and_session_revision(self):
+        self.queue = [answer(self.task, False), answer(self.task)]
+        rev = dict(commit="a"*40, dirty=True, release_sha256="b"*64)
+        with patch.object(runner.provenance, "revision", return_value=rev):
+            runner.benchmark(self.args())
+        m, _, stats = report.load(self.folder)
+        self.assertEqual(stats["framework_version"], m["protocol"]["version"])
+        self.assertEqual(stats["revisions"], [rev])
+        source = self.home/"standalone.csv"
+        source.write_bytes((self.folder/"trials.csv").read_bytes())
+        run = csv_report.read_trials(source)
+        for k in ("domains", "overall", "card", "elapsed_s", "requests", "telemetry", "revisions"):
+            self.assertEqual(run[k], stats[k])
+        dest = self.home/"score.html"
+        csv_report.export(source, dest)
+        original = (self.folder/"report.html").read_text()
+        self.assertIn("Git aaaaaaaaaaaa (modified)", original)
+        self.assertIn("a"*40, original)
+        self.assertEqual(dest.read_text(), original.replace("Unranked smoke", "CSV preview · evidence unverified"))
+        source.write_text(source.read_text().replace('""projects"":1', '""projects"":2'))
+        with self.assertRaisesRegex(ValueError, "Incomplete project set"):
+            csv_report.read_trials(source)
 
     def test_success_skips_second_round_and_seals_results(self):
         self.queue = [answer(self.task)]

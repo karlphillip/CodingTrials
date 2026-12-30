@@ -11,7 +11,7 @@ from engineering import evaluate
 from tools import operations as ops
 
 from .core import protocol as pack
-from .rounds import protocol as rounds
+from .rounds import config, protocol as rounds
 from . import calibration, catalog, collection, dashboard, protocol, report, runner, scope, study, monitor, runtime
 from .challenge import controls as challenge_controls
 
@@ -57,10 +57,7 @@ def parse(argv):
     run.add_argument("--telemetry", action="store_true", help="also sample RAM, GPU temperature and power")
     run.add_argument("--engine-log", type=input_path, help="annotate runtime with filtered engine startup fields")
     inspect = cmds.add_parser("inspect", help="read only the local model list and optional engine startup fields")
-    inspect.add_argument("--base-url", default=os.getenv("LEB_BASE_URL"))
-    inspect.add_argument("--transport", default=os.getenv("LEB_TRANSPORT") or "auto")
-    inspect.add_argument("--model", default=os.getenv("LEB_MODEL"))
-    inspect.add_argument("--context", type=int, default=os.getenv("LEB_CONTEXT") or "0")
+    config.connection(inspect, input_path)
     inspect.add_argument("--engine-log", type=input_path)
     status = cmds.add_parser("status", help="read saved progress and controller lock without inference")
     status.add_argument("folder", type=input_path)
@@ -88,6 +85,11 @@ def parse(argv):
     review.add_argument("folders", type=input_path, nargs="+", metavar="FOLDER")
     review.add_argument("--out", type=input_path, metavar="FILE.json")
     args = app.parse_args(argv)
+    if args.action in ("benchmark", "inspect"):
+        try:
+            config.resolve(args)
+        except (ValueError, OSError) as exc:
+            app.error(str(exc))
     if getattr(args, "confirmation", False) and (args.profile not in scope.CHALLENGES or args.profile not in scope.RUNNABLE or args.smoke):
         app.error("--confirmation requires a Challenge profile without --smoke")
     if args.action == "run":

@@ -2,14 +2,45 @@
 
 Run one model at a time through the user's current local API. Keep other worktrees, historical evidence, receipts, output archives and settings intact. Use Windows PowerShell with `.\controller.cmd` or Linux/macOS with `./controller.sh`. On Windows the controller uses WSL. Keep paths relative to the checkout or use Linux paths inside WSL.
 
-## Start with the loaded model
+## Default run
 
-1. Confirm no other benchmark writer or generation is running. On a fresh checkout follow the [worker instructions](../README.md#prepare-the-worker-once). Use the same image and Python patch version for all comparison runs. Run `setup --profile challenge-4 --jobs 2` if the receipt is missing. Require `doctor --profile challenge-4 --require-ready` to show 24 controls. Never execute submitted code on the host.
-2. Confirm the Desktop **host** URL and model with `inspect`. Use the supported loopback gateway only. Never read credentials from configuration or print them. If the gateway needs authentication, use the authorized process environment. If the model or endpoint differs, stop. For a known unstable machine, supervise the run and stop on new GPU, display-driver or hardware errors.
-3. Record the model name and version (including quantization), reasoning effort, context, drafting, loops, picture input, Desktop version and running engine version. The controller adds the UTC date automatically. Use live process and current startup evidence ahead of stale defaults. Picture input support and a CPU vision encoder are separate settings. Use `unknown` when evidence is missing. Confirm unobservable settings in the UI for an effort comparison.
-4. Choose a fresh short label. Plan first. A full plan must show 24 projects, one scheduled trial each, 16,384 tokens in round 1, 360 seconds in round 2, `ranked=true` and `requests_sent=0`. If requested, run a separate unranked `--smoke` on the four new projects first. Do not select or exclude scored runs based on a model's smoke score. Stop for infrastructure errors.
-5. Execute the verified plan once by removing only `--plan`. If a shell moves it into a background job, wait for that job. Keep the CPU/GPU available for the test. On interruption stop, preserve and back up the directory. Check `status` and verify the writer has exited. Only on explicit resume, repeat the original plan with `--resume --plan` and then remove only `--plan`. A saved response is reused even if its grading was interrupted. An in-flight request without a saved answer may need to be sent again. An expired repair window stays expired.
-6. Verify `report RUN_FOLDER`, the completion digest, the ZIP and both dashboard files. Summarize budgeted solves, recoveries among eligible failures, final solves, domain counts, round times, total elapsed time, seeds and missing measurements. Keep raw answers, source, test cases, feedback, private machine data and ZIPs private. Only share reviewed aggregates.
+```powershell
+.\controller.cmd benchmark ModelA --config model.local.json
+```
+
+The controller automatically plans before execution, verifies the worker receipt and output paths, and checks the advertised model before generation. The default is a ranked run of all 24 Challenge 4 projects, one trial each, with distinct scheduled seeds and device telemetry. Use a fresh label. The UTC date is automatic.
+
+- `--plan` stops after planning, with zero inference requests. Use it to inspect a configuration or diagnose a mismatch.
+- `--smoke` opts into a separate unranked four-project run. Use it when testing a new integration or diagnosing a problem. Skip it on routine runs. Never use smoke scores to decide which scored results to keep.
+- `--domain` limits the run to an unranked subset. `--match` requires a full ranked reference.
+
+### Model settings
+
+Use [the JSON example](../README.md#run-a-benchmark) or the equivalent flags. Explicit flags take priority over the file. For connection fields, the file takes priority over `LEB_MODEL`, `LEB_BASE_URL`, `LEB_CONTEXT` and `LEB_TRANSPORT`. Only these JSON keys are accepted.
+
+| Fields | Purpose |
+| --- | --- |
+| `model`, `base_url` | Exact served ID and supported loopback Desktop API gateway |
+| `context`, `transport` | Context in tokens (default 131072) and `auto` (default), `windows` or `direct` |
+| `model_name`, `model_version` | Optional display name (defaults to served ID) and required version including quantization |
+| `effort`, `drafting`, `loops`, `pictures` | Reasoning effort, drafting mode and the two switches (`on`, `off` or `unknown`) |
+| `strata_version`, `engine_version` | Desktop and running engine versions |
+
+Use hyphens in flags such as `--model-version`. Settings describe the loaded runtime. Confirm unobservable settings in the serving UI for an effort comparison. Use `unknown` for unavailable metadata otherwise. A CPU vision encoder does not establish whether picture input is enabled. Never store credentials here. If required, use an authorized `LEB_API_KEY` in the process environment only.
+
+### Preflight and recovery
+
+On a fresh installation follow the [worker instructions](../README.md#prepare-the-worker-once). Keep the same worker image and Python patch version across comparisons. For troubleshooting use `doctor --profile challenge-4 --require-ready` (24 controls) or `inspect --config model.local.json` (model discovery only). Run submitted code only inside the isolated worker.
+
+Keep one writer and one generation workload. Supervise unstable machines and stop on new GPU, display-driver or hardware errors. Wait for the same job if the shell backgrounds it. On interruption preserve and back up the directory, check `status`, and confirm both writer and server are idle. Only on explicit resume, repeat the original plan with `--resume --plan` and then remove only `--plan`. A saved response is reused even if its grading was interrupted. An in-flight request without a saved answer may need to be sent again. An expired repair window stays expired.
+
+## Verify and share results
+
+`report RUN_FOLDER` verifies completed evidence. Check the completion digest, ZIP and dashboard. Keep private answers, code, tests, machine details and archives local. Review summaries before sharing.
+
+Each session records the Git revision and tracked modification state where available, plus the SHA-256 of the release checksum manifest. Reports show the framework version and the revisions at execution time, including resumed sessions. A historical manifest can supply its version but cannot establish a missing commit. Rendering on a newer checkout leaves that history intact.
+
+`python tools/report.py trials.csv` writes a standalone, unverified preview under `reports/`. Use `--out path.html` for another fresh file outside run folders. The original ten columns are preserved. New exports append `domain` and one `run_json` cell with shared metadata. Scores and request counts are computed from the project rows. The older format has no wall time, so the preview labels summed project time separately. Use the complete folder with `dashboard` for a verified export.
 
 ## Compare models
 

@@ -9,16 +9,13 @@ The report shows first-round solves, recovered failures, final solves, time per 
 
 ## Start with a prompt
 
-Load a model in Strata and paste this into a coding agent with terminal access on that machine.
+With the model loaded and the worker ready, give your local agent one sentence.
 
 ```text
-Use my CodingTrials checkout or clone https://github.com/karlphillip/CodingTrials.git.
-Follow docs/TWO-ROUND.md. Benchmark the loaded model once on all of Challenge 4.
-Detect and record its settings, verify the plan and return the verified dashboard.
-Keep settings and previous results intact. Stop on infrastructure errors.
+Run the default CodingTrials benchmark once on the loaded model and show me the verified report.
 ```
 
-For another model add `Match the first scored run at <folder>.` For a quick unranked check add `Smoke only.`
+For a comparison, add the first scored run's folder. The controller checks the plan before generation. A smoke test is optional and costs additional model time.
 
 ## Choose projects
 
@@ -79,29 +76,38 @@ Setup verifies trusted controls without generation. It reuses matching receipts 
 
 ## Run a benchmark
 
-Substitute the local gateway URL, exact served model ID and configured context. These are example values. Use the Desktop API gateway published by your server. Keep an authorized key in `LEB_API_KEY` only if required. Never paste secrets into chat or use them as arguments.
+Save the settings once in a Git-ignored file such as `model.local.json`. Use the loaded model's actual values and local gateway. Keep credentials out of the file.
 
-```sh
-export LEB_BASE_URL=http://127.0.0.1:47831/v1
-export LEB_MODEL=your-served-model-id
-export LEB_CONTEXT=131072
-./controller.sh inspect
-./controller.sh benchmark ModelA --model-version Q5 --effort high --drafting DFlash --loops off --pictures on --strata-version 0.2.46 --engine-version 0.1.97 --plan
+```json
+{
+  "base_url": "http://127.0.0.1:47831/v1",
+  "model": "your-served-model-id",
+  "model_version": "Q5",
+  "context": 131072,
+  "effort": "high",
+  "drafting": "DFlash",
+  "loops": "off",
+  "pictures": "on",
+  "strata_version": "0.2.46",
+  "engine_version": "0.1.97"
+}
 ```
 
-PowerShell equivalent
+Run the benchmark with a fresh label. On Windows use PowerShell.
 
 ```powershell
-$env:LEB_BASE_URL = 'http://127.0.0.1:47831/v1'
-$env:LEB_MODEL = 'your-served-model-id'
-$env:LEB_CONTEXT = '131072'
-.\controller.cmd inspect
-.\controller.cmd benchmark ModelA --model-version Q5 --effort high --drafting DFlash --loops off --pictures on --strata-version 0.2.46 --engine-version 0.1.97 --plan
+.\controller.cmd benchmark ModelA --config model.local.json
 ```
 
-Use actual settings in place of these examples. The model name defaults to the served ID. Use `--model-name` to supply a display name. UTC date, generation seeds and device telemetry are automatic. The plan checks controls, budgets and output paths with zero generation requests. Review the plan, then remove only `--plan` to execute.
+On Linux and macOS use the shell launcher.
 
-Use `--smoke` for four unranked tasks. For subsequent models add `--match runs/v5/challenge-4/ModelA-all-projects`. See the [operator guide](docs/TWO-ROUND.md) for seed handling, additional models and the `--effort-only` comparison. The older `run` command and its [archived options](docs/README.md) remain available for reproducing historical protocols.
+```sh
+./controller.sh benchmark ModelA --config model.local.json
+```
+
+This runs the full ranked suite. Add `--plan` to check the settings without generation, or `--smoke` for a separate four-project diagnostic. Individual flags override the file. The settings describe the server, so change reasoning effort in the serving UI before overriding `--effort`.
+
+For subsequent models add `--match runs/v5/challenge-4/ModelA-all-projects`. See the [operator guide](docs/TWO-ROUND.md) for all settings and effort comparisons. The older `run` command and [archived options](docs/README.md) remain available for reproducing historical protocols.
 
 ## Live dashboard
 
@@ -135,6 +141,16 @@ A project passes only when every required build passes all 28 cases. The final s
 ```
 
 Open `report.html` in the run folder. Use `dashboard.json` for analysis and `trials.csv` for a spreadsheet. Keep the evidence folder and private ZIP together. They contain model replies and machine details. Compare models using the same profile, filters and protocol with `--match` pointing to the first completed run. [Comparison guide](docs/TWO-ROUND.md#compare-models)
+
+### Generate an HTML report from a CSV
+
+From the checkout, use Python 3.11+ with a copy of the Challenge 4 CSV. No model, worker or additional packages are needed.
+
+```sh
+python tools/report.py trials.csv --out reports/results.html
+```
+
+The preview recalculates scores from rows. New CSVs carry the run settings, elapsed time and framework revision. Older CSVs show only what they recorded. For evidence verification and official comparisons use the [complete run folder](docs/TWO-ROUND.md#verify-and-share-results).
 
 ## Development
 

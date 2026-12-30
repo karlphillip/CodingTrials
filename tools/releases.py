@@ -5,6 +5,10 @@ grading against its predecessor. Never regenerate this table with the manifest.
 """
 
 TWO_ROUND_BY_SOURCE = {
+    # Reusable model inputs, session provenance and portable reports.
+    # Same tasks, score totals, requests, worker checks and deadlines.
+    "84025c4c1183dd3a2bfd2d6ee3b7ffac4dd1f43e4a0d13338a33b9e48713bf32":
+        "272e63e8265882eb8794a33b2f0affb275520fc064ee0f8b18a37c4426195e1c",
     # Scorecard presentation only. The original Challenge 4 protocol used
     # the full controller source hash, distinct from the Preview 7 ID.
     "1bf2f30d77870f5e3a6358e048d3e642252a12ef690b1dfcb3e0a74b10be26df":
