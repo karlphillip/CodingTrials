@@ -165,7 +165,7 @@ class Launcher(unittest.TestCase):
     def test_refuse_v20_receipt_without_overwriting_it(self):
         old = self.home / "checks" / "worker.json"
         old.parent.mkdir()
-        record = dict(version="2.0.0", code=ops.WORKER_RELEASE, seed=ops.cli.SEED, image=IMAGE, controls={})
+        record = dict(version="2.0.0", code=ops.RELEASE, seed=ops.cli.SEED, image=IMAGE, controls={})
         original = json.dumps(dict(record, digest=fingerprint(record)))
         old.write_text(original)
         digest = hashlib.sha256((ops.ROOT / "labworker/launch.py").read_bytes()).hexdigest()

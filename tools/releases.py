@@ -5,16 +5,24 @@ grading against its predecessor. Never regenerate this table with the manifest.
 """
 
 EVALUATOR_BY_SOURCE = {
-    # v2.1 changes cp11 and cv14 only. Neither is used in the domain suites.
-    # v3 and v4 keep their worker identity and unchanged project descriptors.
-    "e7167ace02b4cf646c1756f3201545a1e529bbea68a95145b9083b472b97940d":
+    # v2.1 changes cp11 and cv14 only. The v3 worker, shared project files
+    # and domain suites are unchanged.
+    "810e3284bc9337bc25d4ff24fe33e35612f199909bf946544d06d753f6e620f5":
         "1da336e60bdd14784d25768008ab59f9628f13bca4546a305d16bb35dfffbe33",
-    "ca23d166716471871e9fbc56321d44d1b49ff3a19438b94743a5f14689cfbd91":
-        "023ae2e11867621d52f9a477d7cfce0e98545d22347c9be436ecbeb92c00c2ac",
     # Only the fresh worker build in tools/operations.py changed from 069988b.
     # Existing workers, receipts, tasks and grading retain the same v3 identity.
     "6fe3e3f5312250335d72bda4d109b450eaa0bb6cf89564e0fdcbb905d55df194":
         "1da336e60bdd14784d25768008ab59f9628f13bca4546a305d16bb35dfffbe33",
+    # Two-round runner is separate. Legacy schedules, workers and task
+    # descriptors are unchanged. Only the legacy CLI uses the first alias.
+    "272e63e8265882eb8794a33b2f0affb275520fc064ee0f8b18a37c4426195e1c":
+        "023ae2e11867621d52f9a477d7cfce0e98545d22347c9be436ecbeb92c00c2ac",
+    "fc0636f78f13107a79cc878a8a061ad11ae290e2ff778e48533671d98d61120a":
+        "6c7b831d2204e36641caa808b1b5b6bec5077318da1c0a9347fdc2373e575e67",
+    "1b17a9b349d3f0d6888cd4a47735d7f7faf8b92880d4a3362c2142af0f12d13c":
+        "9572cd424052da075a4f1fb3a1aaff321be3a919ea0aa587eb93da44a53389bc",
+    "46324f65ef78c4ea732bc403017346bcb1e9e52f3dd0873ec7314436d6ffd10e":
+        "3708f9e4dabd74e5eb91ad9141a4705a3ed07bc22a8527a925fd6185cba2fb4f",
     # Comparison-only statistics added after 5901943. Same Preview 7 evaluator.
     "86525b2bc8641423ec8ebecf2cc8e1a978b3da9c27640c897dfb702364fc6d54":
         "023ae2e11867621d52f9a477d7cfce0e98545d22347c9be436ecbeb92c00c2ac",

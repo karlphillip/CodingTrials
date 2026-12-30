@@ -8,7 +8,7 @@ Each runnable project has exactly one entry in its domain's `catalog.json`. The 
 | `goal`, `expected_result` | Public task objective and observable success criteria |
 | `difficulty` | One of the four filter values listed in the [README](../README.md#choose-projects) |
 | `framework_versions` | Major framework versions that include the task |
-| `profiles` | Runnable collections containing the project, including `complete` |
+| `profiles` | Runnable collections containing the project, including `complete` for historical tasks and `challenge-4` for official tasks |
 | `smoke_profiles` | Default smoke membership. A difficulty-filtered smoke takes the first matching project per domain. |
 
 The JSON describes public behavior. The adjacent Python modules construct the model-facing source tree, executable cases, oracles and controls. The loader validates IDs and metadata against bundled implementations. It never imports paths or executes code from JSON. The complete profile preserves catalog order, checks shared definitions and requires agreeing control receipts on a single worker image.

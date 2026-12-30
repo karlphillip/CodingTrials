@@ -9,6 +9,7 @@ from tools.operations import need
 
 from .core import results as evidence
 from . import protocol, report
+from .rounds import protocol as rounds
 
 
 def controller(folder):
@@ -30,14 +31,21 @@ def _active_manifest(raw):
     # Rebuilding every project on every tick competes with the run. Only reuse
     # validation for byte-identical manifests. Always recheck rows and the lock.
     manifest = json.loads(raw)
-    protocol.validate(manifest, reading=True)
+    if manifest["protocol"].get("version") == rounds.VERSION:
+        rounds.validate(manifest)
+    else:
+        protocol.validate(manifest, reading=True)
     return manifest
 
 
 def snapshot(folder, *, details=False):
     complete = (folder / "complete.json").is_file()
     if complete:
-        m, rows, _ = report.load(folder)
+        if rounds.is_current(folder):
+            from .rounds import report as current
+            m, rows, _ = current.load(folder)
+        else:
+            m, rows, _ = report.load(folder)
     else:
         m = _active_manifest((folder / "manifest.json").read_bytes())
         rows = evidence.rows_from(folder)
@@ -57,7 +65,10 @@ def snapshot(folder, *, details=False):
         state = "interrupted" if last.get("state") == "interrupted" else "incomplete"
     else:
         state = "unknown"
-    elapsed = sum(r["clock"]["end_s"] - r["clock"]["start_s"] for r in rows)
+    if m["protocol"]["version"] == rounds.VERSION:
+        elapsed = sum(r["round1_s"] + (r["round2_s"] or 0) for r in rows)
+    else:
+        elapsed = sum(r["clock"]["end_s"] - r["clock"]["start_s"] for r in rows)
     eta = elapsed * (len(order)-count) / count if count and state == "running" else None
     status = dict(state=state, session=key, recorded_state=last.get("state"), writer_locked=held,
                 saved=count, total=len(order), last_update_utc=last.get("at_utc"),

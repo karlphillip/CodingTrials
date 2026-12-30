@@ -17,10 +17,10 @@ from tools import build_worker
 ROOT = tasks.ROOT
 CHECKS = evaluate.RECEIPT
 RUNS = ROOT / "runs"
-RELEASE = "d3420018a5f322b02afb6c7f25eea543f72d940554efcfd255dbfce873c74600"
-# v3 and v4 use the original worker and projects/shared, outside the two revised v2 tasks.
-# Retain the worker identity recorded in their manifests.
-WORKER_RELEASE = "9b792b091c733d3e8906fa9243bde3a44727a927c7d373a363d8fb1c1a581316"
+V2_RELEASE = "d3420018a5f322b02afb6c7f25eea543f72d940554efcfd255dbfce873c74600"
+# RELEASE identifies the original shared worker in v3 and v4 manifests.
+# Keep the controller sources byte-identical for Challenge 4's source fingerprint.
+RELEASE = "9b792b091c733d3e8906fa9243bde3a44727a927c7d373a363d8fb1c1a581316"
 
 
 def need(ok, message):
@@ -37,7 +37,7 @@ def verify_sources():
         expected, name = line.split("  ", 1)
         need(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == expected,
              "Unexpected content in " + name)
-    need(evaluate.code_id() == RELEASE, "Frozen v2 code changed. Check the checkout and line endings.")
+    need(evaluate.code_id() == V2_RELEASE, "Frozen v2 code changed. Check the checkout and line endings.")
 
 
 def suites():

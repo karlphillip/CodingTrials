@@ -29,6 +29,8 @@ def source_id(profile):
     paths = [*sorted((ROOT / "domains").rglob("*.py")),
              *sorted((ROOT / "controller" / "challenge").glob("*.py")),
              ROOT / "controller" / "expanded.py", ROOT / "controller" / "advanced.py"]
+    if profile == "challenge-4":
+        paths.append(ROOT / "controller" / "frontier.py")
     return fingerprint([CHALLENGES[profile].PACK, pack.code_id(), {
         f.relative_to(ROOT).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest() for f in paths
     }])

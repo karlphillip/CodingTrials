@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from tools.operations import need
 
 from .core.catalog import suite
-from . import advanced, catalog, challenge, expanded
+from . import advanced, catalog, challenge, expanded, frontier
 
 
 @dataclass(frozen=True)
@@ -49,20 +49,23 @@ def choose(domain, available):
 
 CHALLENGES = {"challenge": challenge, "challenge-2": expanded, "challenge-3": advanced}
 RUNNABLE = ("preview", *CHALLENGES, "complete")
+# Keep the original complete selection and legacy runner frozen.
+CHALLENGES[frontier.PACK] = frontier
+PACKS = (*RUNNABLE, frontier.PACK)
 # Challenge 3 includes Challenge 2. Challenge 1 also has four older C++ projects.
 COMPONENTS = ("preview", "challenge", "challenge-3")
 
 
-def metadata():
-    return catalog.read(CORE, RUNNABLE)
+def metadata(profile=None):
+    return catalog.read(CORE, PACKS if profile == frontier.PACK else RUNNABLE)
 
 
 def projects(domain, smoke=False, profile="preview", difficulty=None):
-    need(profile in RUNNABLE, "This profile is a design inventory only")
+    need(profile in PACKS, "This profile is a design inventory only")
     need(difficulty is None or difficulty in catalog.LEVELS, "Invalid difficulty")
     available = challenge.DOMAINS if profile == "challenge" else CORE
     titles = {DOMAINS[key].title for key in choose(domain, available)}
-    records = metadata()
+    records = metadata(profile)
     if profile == "complete":
         # Catalog order is stable. Shared tasks must agree even on hidden cases.
         unique = {}
@@ -104,13 +107,13 @@ PROFILES = {"pilot": 1, "quick": 1, "standard": 3, "research": 3}
 
 def inventory(domain, profile, smoke=False, confirmation=False, difficulty=None):
     """Provide an offline preview even on a machine without a worker or server."""
-    need(not confirmation or (profile in CHALLENGES and not smoke),
+    need(not confirmation or (profile in CHALLENGES and profile in RUNNABLE and not smoke),
          "Confirmation requires a non-smoke Challenge run")
-    if profile in RUNNABLE:
-        records = metadata()
+    if profile in PACKS:
+        records = metadata(profile)
         rows = [dict(records[t.id], domain=t.domain, difficulty=t.difficulty)
                 for t in projects(domain, smoke, profile, difficulty)]
-        repeats = 1 if smoke else 5 if confirmation else 3
+        repeats = 1 if smoke or profile == frontier.PACK else 5 if confirmation else 3
     else:
         need(difficulty is None, "Design slots have no difficulty")
         need(not smoke, "--smoke requires the runnable preview pack")
@@ -125,5 +128,5 @@ def inventory(domain, profile, smoke=False, confirmation=False, difficulty=None)
                 numbers = {"quick": QUICK, "standard": STANDARD}.get(profile, range(1, item.slots + 1))
                 ids = [f"{item.code}-{i:03}" for i in numbers]
             rows.extend(dict(id=task_id, domain=item.title) for task_id in ids)
-    return dict(domain=domain, difficulty=difficulty, profile=profile, runnable=profile in RUNNABLE, smoke=smoke,
+    return dict(domain=domain, difficulty=difficulty, profile=profile, runnable=profile in PACKS, smoke=smoke,
                 projects=len(rows), repeats=repeats, trials=len(rows) * repeats, tasks=rows)

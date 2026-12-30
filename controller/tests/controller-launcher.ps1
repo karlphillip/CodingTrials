@@ -32,6 +32,7 @@ public class DomainControllerFixture {
 '@
     Test-DomainArguments 'list --profile complete --domain vision --difficulty expert' 'list|--profile|complete|--domain|vision|--difficulty|expert'
     Test-DomainArguments 'status "runs/path with spaces" --tui' 'status|runs/path with spaces|--tui'
+    Test-DomainArguments 'benchmark Four --model-name "Local Model" --pictures off --plan' 'benchmark|Four|--model-name|Local Model|--pictures|off|--plan'
     Test-DomainArguments 'run Full-A --plan' 'run|Full-A|--plan'
     Test-DomainArguments 'run Focus-A --domain vision --plan' 'run|Focus-A|--domain|vision|--plan'
     Test-DomainArguments 'run Study --profile challenge-2 --domain graphics --project CG-032 --budget 16384 --plan' 'run|Study|--profile|challenge-2|--domain|graphics|--project|CG-032|--budget|16384|--plan'

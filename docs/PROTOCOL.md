@@ -9,10 +9,11 @@ to verify the controls and create `checks/v2.1/worker.json`. This leaves the
 v2.0 receipt at `checks/worker.json` intact. The Docker worker is unchanged.
 
 Keep v2.0 results with their original checkout, receipt and image. If you need
-the prior source, use `git worktree add --detach ../CodingTrials-v2.0 d380e203d03cd0f93e5f4d34deaa05deb3970a16ce4db6bd3ffa29468c0fe61e`.
+the prior source, use `git worktree add --detach ../CodingTrials-v2.0 b99a98f7cfecdfe396aab2f6ca35d65f1907be7f324efad1daa8227096622b5b`.
 Run v2.0 reports, supplemental diagnostics and resumes there. Keep each run
 and receipt with its matching version. The v3 and v4 projects, worker and
-evaluation identities are unchanged.
+evaluation identities are unchanged. Challenge 4 also retains its original
+source fingerprint, so existing two-round runs remain compatible.
 
 ## What counts as a solve
 

@@ -1,0 +1,231 @@
+"""Challenge 4 integration tests. No endpoint, Docker process or model code runs."""
+from collections import Counter
+from contextlib import redirect_stdout, redirect_stderr
+from io import StringIO
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+import zipfile
+
+from bench.endpoint import Deadline
+from bench.grader import InfrastructureError
+from bench.score import write_json
+from bench.tasks import fingerprint
+from controller import __main__ as cli
+from controller import advanced, frontier, monitor, scope, telemetry
+from controller.challenge import controls
+from controller.core.results import read
+from controller.rounds import attempt, protocol, report, runner
+from controller.tests.test_challenge import record
+from controller.tests.test_core import IMAGE
+from controller.tests.test_lab import answer, mock_worker
+from engineering import evaluate, transport
+from tools import operations
+
+
+class Rounds(unittest.TestCase):
+    def setUp(self):
+        self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(protocol, "RUNS", self.home))
+        self.enterContext(patch.object(operations, "linux_engine"))
+        self.enterContext(patch.object(evaluate, "image_id", return_value=IMAGE))
+        self.enterContext(patch.object(controls, "verify", side_effect=lambda image, profile:
+            [controls.validate(t, record(t)) for t in frontier.suite()]))
+        self.enterContext(patch.object(telemetry.Device, "begin"))
+        self.enterContext(patch.object(operations, "discover", return_value=dict(data=[
+            dict(id="fixture", status="ready", context_length=131072)])))
+        self.enterContext(redirect_stdout(StringIO()))
+        self.task = frontier.suite(True)[0]
+        self.sent = []
+        self.queue = []
+        self.enterContext(patch.object(transport, "request", side_effect=self.send))
+        self.worker = self.enterContext(patch.object(evaluate, "docker",
+            side_effect=lambda job, image: self.fake(job)))
+        self.fake = mock_worker([self.task])
+
+    def send(self, url, windows, path, timeout, data):
+        self.sent.append((timeout, data))
+        item = self.queue.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        if callable(item):
+            item = item()
+        return dict(model="fixture", choices=[dict(message=dict(content=item), finish_reason="stop")],
+                    usage=dict(prompt_tokens=42, completion_tokens=100))
+
+    def args(self, *flags, label="test", subset=True, effort="high"):
+        return cli.parse(["benchmark", label, "--model", "fixture", "--context", "131072",
+                          "--base-url", "http://127.0.0.1:47831/v1", "--transport", "direct",
+                          "--model-name", "<test>", "--model-version", "Q5", "--effort", effort,
+                          "--loops", "off", "--pictures", "on", "--drafting", "DFlash",
+                          "--strata-version", "1", "--engine-version", "2",
+                          *(["--domain", "python", "--smoke"] if subset else []), *flags])
+
+    @property
+    def folder(self):
+        return self.home/"test-python-smoke"
+
+    def test_control_contract_and_preserved_anchors(self):
+        self.assertEqual(frontier.suite()[:20], advanced.suite())
+        for t in frontier.suite(True):
+            self.assertEqual(len(t.cases), 28)
+            self.assertEqual(len(t.controls), 4)
+            self.assertEqual(t.parse(answer(t)), t.correct)
+            self.assertNotIn(next(iter(t.correct.values())), t.prompt())
+
+    def test_effort_guard(self):
+        base = dict(model="fixture", card={field: "known" for field in protocol.CARD})
+        trial = dict(base, card=dict(base["card"], effort="x-high"))
+        self.assertTrue(protocol.effort_pair(trial, base))
+        self.assertFalse(protocol.effort_pair(base, base))
+        for key in ("pictures", "drafting", "model_version", "engine_version", "loops"):
+            self.assertFalse(protocol.effort_pair(dict(trial, card=dict(trial["card"], **{key:"other"})), base))
+        with self.assertRaisesRegex(ValueError, "match"):
+            protocol.plan(self.args("--effort-only"))
+
+    def test_inventory_and_plan(self):
+        inventory = scope.inventory("all", frontier.PACK)
+        self.assertEqual((inventory["trials"], inventory["repeats"]), (24, 1))
+        self.assertEqual(set(Counter(t["domain"] for t in inventory["tasks"]).values()), {6})
+        self.assertEqual(len(scope.projects("all", True, frontier.PACK)), 4)
+        self.assertEqual(len(scope.projects("all", profile="complete")), 88)
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            cli.parse(["run", "old", "--profile", frontier.PACK])
+        with redirect_stdout(StringIO()) as out:
+            runner.benchmark(self.args("--plan", subset=False))
+        plan = json.loads(out.getvalue())
+        self.assertTrue(plan["ranked"])
+        self.assertEqual(plan["requests_sent"], 0)
+        self.assertEqual(plan["round1"]["max_tokens"], 16384)
+        self.assertEqual(plan["round2"]["deadline_s"], 360)
+        self.assertIsNone(plan["round2"]["max_tokens"])
+        self.assertEqual(plan["protocol"], protocol.plan(self.args(subset=False, effort="x-high"))[0]["protocol_id"])
+        self.assertFalse(self.sent)
+        self.assertFalse(list(self.home.iterdir()))
+
+    def test_success_skips_second_round_and_seals_results(self):
+        self.queue = [answer(self.task)]
+        runner.benchmark(self.args())
+        m, rows, stats = report.load(self.folder)
+        self.assertEqual(len(self.sent), 1)
+        self.assertEqual(self.sent[0][1]["max_tokens"], 16384)
+        self.assertEqual(stats["overall"]["eligible"], 0)
+        self.assertEqual(stats["expand_next"], [])
+        self.assertIsNone(rows[0]["round2_s"])
+        self.assertEqual(set(m["card"]), set(protocol.CARD))
+        self.assertEqual(stats["seed_unreported"], 1)
+        self.assertGreaterEqual(stats["active_s"], rows[0]["round1_s"])
+        self.assertTrue(monitor.snapshot(self.folder, details=True)["verified"])
+        with zipfile.ZipFile(str(self.folder)+".zip") as z:
+            self.assertIsNone(z.testzip())
+        page = (self.folder/"report.html").read_text()
+        self.assertNotIn("<test>", page)
+        self.assertNotIn(answer(self.task), page)
+        with self.assertRaises(ValueError):
+            runner.benchmark(self.args("--resume"))
+        (self.folder/"report.html").write_text("changed")
+        with self.assertRaises(ValueError):
+            report.load(self.folder)
+
+    def test_repairs_share_deadline_prior_and_unique_seeds(self):
+        bad, good = answer(self.task, False), answer(self.task)
+        self.queue = [bad, bad, good]
+        runner.benchmark(self.args())
+        _, rows, stats = report.load(self.folder)
+        self.assertEqual(stats["overall"]["recovered"], 1)
+        self.assertEqual(len(self.sent), 3)
+        self.assertEqual(len({b["seed"] for _, b in self.sent}), 3)
+        self.assertLess(self.sent[2][0], self.sent[1][0])
+        for _, body in self.sent[1:]:
+            self.assertNotIn("max_tokens", body)
+            self.assertEqual(body["messages"][1]["content"], bad)
+            self.assertIn("Development check failed", body["messages"][-1]["content"])
+        self.assertGreater(rows[0]["round2_s"], 0)
+        self.assertAlmostEqual(stats["generation_s"], rows[0]["round1_model_s"]+rows[0]["round2_model_s"])
+
+    def test_hidden_miss_has_only_generic_review_prompt(self):
+        self.fake = mock_worker([self.task], hidden_miss=True)
+        self.queue = [answer(self.task), Deadline()]
+        runner.benchmark(self.args())
+        self.assertEqual(len(self.sent), 2)
+        prompt = self.sent[1][1]["messages"][-1]["content"]
+        self.assertTrue(prompt.startswith("Review your solution"))
+        self.assertNotIn("Arguments", prompt)
+        self.assertNotIn("hidden", prompt)
+        self.assertEqual(report.load(self.folder)[2]["overall"]["final"], 0)
+
+    def test_late_answer_discarded(self):
+        clock = [0.]
+
+        def late():
+            clock[0] += 361
+            return answer(self.task)
+
+        self.queue = [answer(self.task, False), late]
+        with patch.object(runner.time, "monotonic", side_effect=lambda: clock[0]):
+            runner.benchmark(self.args())
+        _, rows, stats = report.load(self.folder)
+        self.assertEqual(stats["overall"]["final"], 0)
+        self.assertEqual(rows[0]["requests"]["2"]["status"], "generation_timeout")
+        self.assertEqual(self.worker.call_count, 1)
+
+    def test_resume_expired_window_and_detect_checkpoint_edit(self):
+        self.queue = [answer(self.task, False), InfrastructureError("interrupted")]
+        with self.assertRaises(InfrastructureError):
+            runner.benchmark(self.args())
+        path = self.folder/"answers"/"PY-046.json"
+        saved = read(path)
+        edited = read(path)
+        edited["project"]["attempts"][0]["seed"] = -1
+        edited["digest"] = fingerprint(edited["project"])
+        write_json(path, edited)
+        with self.assertRaisesRegex(ValueError, "seed"):
+            protocol.plan(self.args("--resume"))
+        write_json(path, saved)
+        with self.assertRaisesRegex(ValueError, "differs"):
+            protocol.plan(self.args("--resume", effort="different"))
+        with patch.object(runner.time, "time", return_value=saved["project"]["repair_started"]+420):
+            runner.benchmark(self.args("--resume"))
+        self.assertEqual(len(self.sent), 2)
+        self.assertEqual(report.load(self.folder)[2]["sessions"], 2)
+
+    def test_resume_reuses_ungraded_response(self):
+        self.queue = [answer(self.task)]
+        with patch.object(attempt, "grade", side_effect=InfrastructureError("worker down")):
+            with self.assertRaises(InfrastructureError):
+                runner.benchmark(self.args())
+        self.assertEqual(monitor.snapshot(self.folder)["saved"], 0)
+        runner.benchmark(self.args("--resume"))
+        self.assertEqual(len(self.sent), 1)
+        self.assertEqual(report.load(self.folder)[2]["overall"]["round1"], 1)
+
+    def test_full_match_and_all_contestants(self):
+        items = frontier.suite()
+        self.fake = mock_worker(items)
+        tasks = {t.id:t for t in items}
+        m = protocol.plan(self.args(subset=False))[0]
+        folders = []
+        for label in ("first", "second", "third"):
+            self.queue = [answer(tasks[key]) for key, _ in m["protocol"]["schedule"]]
+            match = ["--match", str(folders[0])] if folders else []
+            if label == "third":
+                runner.benchmark(self.args(*match, "--effort-only", subset=False, label=label, effort="x-high"))
+            else:
+                runner.benchmark(self.args(*match, subset=False, label=label))
+            folders.append(self.home/(label+"-all-projects"))
+        self.assertEqual(len(self.sent), 72)
+        page = self.home/"compare.html"
+        report.export(folders, page)
+        data = read(page.with_suffix(".json"))
+        self.assertEqual(len(data["runs"]), 3)
+        self.assertEqual(data["effort_pairs"], [[0,2],[1,2]])
+        self.assertEqual(len(data["paired"]["stages"]["direct"]["pairs"]), 3)
+        self.assertEqual(len(data["runs"][0]["expand_next"]), 4)
+        self.assertIn("C ·", page.read_text().replace("</b>", ""))
+        self.assertIn("C R2 s", page.read_text())
+        with self.assertRaises(ValueError):
+            report.export(folders, page)
+        with self.assertRaises(ValueError):
+            protocol.plan(self.args("--match", str(folders[0])))
