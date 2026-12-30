@@ -1,0 +1,37 @@
+name: Bug report
+description: Report a reproducible controller, worker, grading or dashboard problem.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Report security issues privately](https://github.com/karlphillip/CodingTrials/security/advisories/new).
+        Use synthetic data. Omit credentials, archives, receipts, model replies and personal details.
+  - type: input
+    id: revision
+    attributes:
+      label: Commit or release
+      description: Run `git rev-parse --short HEAD` in your checkout or enter the release tag.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Environment
+      description: Include the OS, Python and Docker versions and the affected profile or project as applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: Include sanitized steps or an offline plan that reproduces the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+      description: Describe the difference and include only the relevant redacted error text.
+    validations:
+      required: true

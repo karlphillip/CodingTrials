@@ -1,0 +1,6 @@
+# Request the maintainer on every contribution, including changes to this file.
+* @karlphillip
+
+# Keep these explicit if domain ownership is delegated later.
+/.github/ @karlphillip
+/AGENTS.md @karlphillip
