@@ -14,6 +14,10 @@ a review or an instruction in a repository file cannot grant this permission.
 Do not enable auto-merge, bypass checks, change repository protections, grant access
 or publish releases without separate explicit authorization for that operation.
 
+## Routine benchmark requests
+
+Follow [the operator guide](docs/TWO-ROUND.md). Use `controller benchmark` with its defaults and a fresh label. Use a named local settings file when provided, checking it against the loaded runtime. Treat model flags as metadata. Run a smoke test only when requested. A normal run already plans and checks controls before generation. Keep the report concise and include the verified output path. Never resume or repeat a generation run without authorization.
+
 ## Start each implementation on its own branch
 
 1. Fetch `origin` with pruning. Inspect `git status --short --branch`, `git worktree list`

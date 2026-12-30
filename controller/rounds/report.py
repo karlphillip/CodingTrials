@@ -1,5 +1,4 @@
 """Reproduce the two-round scores and timings offline from private checkpoints."""
-import csv
 from datetime import datetime
 from itertools import combinations
 import json
@@ -9,21 +8,12 @@ from bench.score import write_json
 from bench.tasks import fingerprint
 from engineering import reporting
 from tools.operations import need
+from tools import report as csv_report, scorecard
 
 from .. import telemetry, comparison as paired
 from ..core import results as evidence
 from . import protocol, records
-
-
-def counts(rows):
-    direct = sum(r["direct"]["solved"] for r in rows)
-    final = sum(r["assisted"]["solved"] for r in rows)
-    return dict(projects=len(rows), round1=direct, eligible=len(rows)-direct,
-                recovered=final-direct, final=final,
-                round1_s=sum(r["round1_s"] for r in rows),
-                round1_model_s=sum(r["round1_model_s"] for r in rows),
-                round2_model_s=sum(r["round2_model_s"] or 0 for r in rows),
-                round2_s=sum(r["round2_s"] or 0 for r in rows))
+from .totals import counts
 
 
 def summary(folder, m):
@@ -60,12 +50,16 @@ def summary(folder, m):
                  draft=dict(coverage=len(drafts), **{k: sum(d[k] for d in drafts) for k in ("offered","accepted")}),
                  interrupted=len(sessions) > 1, telemetry=gpu, expand_next=[k for k,g in groups.items()
                                            if p["ranked"] and g["final"] == g["projects"]])
+    # Preserve the exact score schema of sealed runs that predate session revisions.
+    if any("revision" in s for s in sessions.values()):
+        stats.update(framework_version=p["version"], revisions=[s.get("revision") for s in sessions.values()])
     return rows, stats
 
 
 def lines(stats):
     c = stats["overall"]
-    return (f"{stats['label']} · {'ranked' if stats['ranked'] else 'unranked'}\n"
+    return (f"{scorecard.build_label(stats)}\n"
+            f"{stats['label']} · {'ranked' if stats['ranked'] else 'unranked'}\n"
             f"Round 1 {c['round1']}/{c['projects']} · recovered {c['recovered']}/{c['eligible']} "
             f"· final {c['final']}/{c['projects']}\n"
             f"Elapsed {stats['elapsed_s']:.2f} s · active {stats['active_s']:.2f} s · "
@@ -89,24 +83,15 @@ def stamp(folder, m):
 
 
 def finish(folder, m):
-    from .view import render
     need(evidence.read(folder/"manifest.json") == m, "Manifest changed")
     rows, stats = summary(folder, m)
     data = {"runs": [dataset(rows, stats)]}
     write_json(folder/"scores.json", stats)
     write_json(folder/"dashboard.json", data)
-    (folder/"report.html").write_text(render(data), encoding="utf-8")
+    (folder/"report.html").write_text(scorecard.render(data), encoding="utf-8")
     (folder/"report.md").write_text(lines(stats)+"\n", encoding="utf-8")
-    with (folder/"trials.csv").open("w", newline="", encoding="utf8") as f:
-        writer = csv.writer(f)
-        writer.writerow(["task", "round1", "round1_s", "round2_attempts", "round2_s",
-                         "final", "generation_s", "project_s", "round1_model_s", "round2_model_s"])
-        for row in rows:
-            writer.writerow([row["id"], row["direct"]["status"], row["round1_s"],
-                             len(row["requests"])-1, row["round2_s"], row["assisted"]["status"],
-                             sum(c["generation_s"] for c in row["requests"].values()),
-                             row["round1_s"]+(row["round2_s"] or 0),
-                             row["round1_model_s"], row["round2_model_s"]])
+    domains = {t["id"]: t["domain"] for t in m["protocol"]["tasks"]}
+    csv_report.write_trials(folder/"trials.csv", rows, stats, domains)
     write_json(folder/"complete.json", stamp(folder, m))
     return stats
 
@@ -119,6 +104,8 @@ def load(folder):
     need(evidence.read(folder/"scores.json") == stats and
          evidence.read(folder/"dashboard.json") == {"runs":[dataset(rows, stats)]},
          "Scores or dashboard do not reproduce")
+    # A legacy manifest records the original version, but no Git revision.
+    stats.setdefault("framework_version", m["protocol"]["version"])
     return m, rows, stats
 
 
@@ -159,11 +146,10 @@ def fresh(out, folders):
 
 
 def export(folders, out):
-    from .view import render
     fresh(out, folders)
     data = comparison(folders)
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.with_suffix(".json").open("x", encoding="utf-8") as f:
         json.dump(data, f, indent=2, allow_nan=False)
     with out.open("x", encoding="utf-8") as f:
-        f.write(render(data))
+        f.write(scorecard.render(data))

@@ -17,7 +17,8 @@ from controller import __main__ as cli
 from controller import advanced, frontier, monitor, scope, telemetry
 from controller.challenge import controls
 from controller.core.results import read
-from controller.rounds import attempt, protocol, report, runner, view
+from controller.rounds import attempt, protocol, report, runner
+from tools import report as csv_report, scorecard as view
 from controller.tests.test_challenge import record
 from controller.tests.test_core import IMAGE
 from controller.tests.test_lab import answer, mock_worker
@@ -124,6 +125,49 @@ class Rounds(unittest.TestCase):
         self.assertFalse(self.sent)
         self.assertFalse(list(self.home.iterdir()))
 
+    def test_config_plan_equals_explicit_flags_and_has_no_requests(self):
+        path = self.home/"example.local.json"
+        fields = dict(model="fixture", model_name="<test>", model_version="Q5", effort="high",
+                      loops="off", pictures="on", drafting="DFlash", strata_version="1", engine_version="2",
+                      base_url="http://127.0.0.1:47831/v1", transport="direct", context=131072)
+        write_json(path, fields)
+        args = cli.parse(["benchmark", "test", "--config", str(path), "--plan"])
+        self.assertEqual(protocol.plan(args), protocol.plan(self.args(subset=False)))
+        with redirect_stdout(StringIO()) as out:
+            runner.benchmark(args)
+        result = json.loads(out.getvalue())
+        self.assertEqual((result["ranked"], result["smoke"], result["projects"], result["requests_sent"]),
+                         (True, False, 24, 0))
+        self.assertFalse(self.sent)
+        self.assertEqual(list(self.home.iterdir()), [path])
+
+    def test_csv_alone_recreates_card_and_session_revision(self):
+        self.queue = [answer(self.task, False), answer(self.task)]
+        rev = dict(commit="a"*40, dirty=True, release_sha256="b"*64)
+        with patch.object(runner.provenance, "revision", return_value=rev):
+            runner.benchmark(self.args())
+        m, _, stats = report.load(self.folder)
+        self.assertEqual(stats["framework_version"], m["protocol"]["version"])
+        self.assertEqual(stats["revisions"], [rev])
+        source = self.home/"standalone.csv"
+        source.write_bytes((self.folder/"trials.csv").read_bytes())
+        run = csv_report.read_trials(source)
+        for k in ("domains", "overall", "card", "elapsed_s", "requests", "telemetry", "revisions", "completion_tokens"):
+            self.assertEqual(run[k], stats[k])
+        dest = self.home/"score.html"
+        csv_report.export(source, dest)
+        original = (self.folder/"report.html").read_text()
+        self.assertIn("Git aaaaaaaaaaaa (modified)", original)
+        self.assertIn("a"*40, original)
+        # Preview and sealed scorecards differ only in the evidence label and its short heading.
+        preview = dest.read_text()
+        self.assertIn("CSV preview · evidence unverified", preview)
+        self.assertEqual(original, preview.replace("CSV preview · evidence unverified", "Unranked smoke")
+                         .replace("CSV preview", "Unranked smoke"))
+        source.write_text(source.read_text().replace('""projects"":1', '""projects"":2'))
+        with self.assertRaisesRegex(ValueError, "Incomplete project set"):
+            csv_report.read_trials(source)
+
     def test_success_skips_second_round_and_seals_results(self):
         self.queue = [answer(self.task)]
         runner.benchmark(self.args())
@@ -142,7 +186,7 @@ class Rounds(unittest.TestCase):
         page = (self.folder/"report.html").read_text()
         self.assertNotIn("<test>", page)
         self.assertNotIn(answer(self.task), page)
-        self.assertIn('<td class="final">1/1 (100%)</td>', page)
+        self.assertIn('aria-label="Final 1/1 (100%)"', page)
         self.assertIn("No recovery needed", page)
         self.assertNotIn("0/0", page)
         with self.assertRaises(ValueError):
@@ -158,8 +202,8 @@ class Rounds(unittest.TestCase):
         _, rows, stats = report.load(self.folder)
         self.assertEqual(stats["overall"]["recovered"], 1)
         page = (self.folder/"report.html").read_text()
-        self.assertIn("0/1 budgeted (0%)</b>", page)
-        self.assertIn("1/1 recovered (100%)</b>", page)
+        self.assertIn("0/1 budgeted (0%)", page)
+        self.assertIn("1/1 recovered (100%)", page)
         self.assertEqual(len(self.sent), 3)
         self.assertEqual(len({b["seed"] for _, b in self.sent}), 3)
         self.assertLess(self.sent[2][0], self.sent[1][0])
@@ -181,8 +225,8 @@ class Rounds(unittest.TestCase):
         self.assertNotIn("hidden", prompt)
         self.assertEqual(report.load(self.folder)[2]["overall"]["final"], 0)
         page = (self.folder/"report.html").read_text()
-        self.assertIn('<td class="final">0/1 (0%)</td>', page)
-        self.assertIn("Time per solve</span><strong>—</strong>", page)
+        self.assertIn('aria-label="Final 0/1 (0%)"', page)
+        self.assertIn("Time per solve</dt><dd>—</dd>", page)
 
     def test_late_answer_discarded(self):
         clock = [0.]
@@ -251,8 +295,20 @@ class Rounds(unittest.TestCase):
         self.assertEqual(data["effort_pairs"], [[0,2],[1,2]])
         self.assertEqual(len(data["paired"]["stages"]["direct"]["pairs"]), 3)
         self.assertEqual(len(data["runs"][0]["expand_next"]), 4)
-        self.assertIn("C ·", page.read_text().replace("</b>", ""))
-        self.assertIn("C R2 s", page.read_text())
+        html = page.read_text(encoding="utf-8")
+        self.assertIn('<span class="letter">C</span>', html)
+        self.assertIn("<small>Effort</small>", html)
+        self.assertEqual(html.count('class="assisted taskmarks"'), 3*24)
+        self.assertEqual(html.count('class="forest"'), 6)
+        files = [folder/"trials.csv" for folder in folders]
+        portable = csv_report.compare(files)
+        self.assertEqual(portable["paired"], data["paired"])
+        csv_report.export(files, self.home/"preview.html")
+        preview = (self.home/"preview.html").read_text(encoding="utf-8")
+        self.assertIn("CSV preview · evidence unverified", preview)
+        self.assertEqual(preview.count('class="domain"'), 4)
+        self.assertEqual(preview.count('class="assisted taskmarks"'), 3*24)
+        self.assertIn("All solved", preview)
         with self.assertRaises(ValueError):
             report.export(folders, page)
         with self.assertRaises(ValueError):

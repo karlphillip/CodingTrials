@@ -5,7 +5,7 @@ import time
 from bench.score import write_json
 from bench.tasks import fingerprint
 from engineering import reporting, run
-from tools import operations as ops
+from tools import operations as ops, provenance
 from tools.operations import need
 
 from .. import protocol as legacy, runtime, scope, telemetry
@@ -77,9 +77,10 @@ def execute(m, folder, resume):
         session = f"{len(sessions)+1:03}"
         path = folder/"sessions"/(session+".json")
         need(not path.exists(), "Duplicate session")
+        revision = provenance.revision()
         start = time.monotonic()
         device = telemetry.Device(p["gpu_sampling"], start)
-        info = dict(started_utc=run.utc(), initial_rows=len(rows), resumed=resume)
+        info = dict(started_utc=run.utc(), initial_rows=len(rows), resumed=resume, revision=revision)
 
         def stamp(state):
             write_json(path, dict(info, state=state, rows=len(rows), at_utc=run.utc(),
