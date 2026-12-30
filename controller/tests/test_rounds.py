@@ -159,7 +159,11 @@ class Rounds(unittest.TestCase):
         original = (self.folder/"report.html").read_text()
         self.assertIn("Git aaaaaaaaaaaa (modified)", original)
         self.assertIn("a"*40, original)
-        self.assertEqual(dest.read_text(), original.replace("Unranked smoke", "CSV preview · evidence unverified"))
+        # Preview and sealed scorecards differ only in the evidence label and its short heading.
+        preview = dest.read_text()
+        self.assertIn("CSV preview · evidence unverified", preview)
+        self.assertEqual(original, preview.replace("CSV preview · evidence unverified", "Unranked smoke")
+                         .replace("CSV preview", "Unranked smoke"))
         source.write_text(source.read_text().replace('""projects"":1', '""projects"":2'))
         with self.assertRaisesRegex(ValueError, "Incomplete project set"):
             csv_report.read_trials(source)
@@ -182,7 +186,7 @@ class Rounds(unittest.TestCase):
         page = (self.folder/"report.html").read_text()
         self.assertNotIn("<test>", page)
         self.assertNotIn(answer(self.task), page)
-        self.assertIn('<td class="final">1/1 (100%)</td>', page)
+        self.assertIn('aria-label="Final 1/1 (100%)"', page)
         self.assertIn("No recovery needed", page)
         self.assertNotIn("0/0", page)
         with self.assertRaises(ValueError):
@@ -198,8 +202,8 @@ class Rounds(unittest.TestCase):
         _, rows, stats = report.load(self.folder)
         self.assertEqual(stats["overall"]["recovered"], 1)
         page = (self.folder/"report.html").read_text()
-        self.assertIn("0/1 budgeted (0%)</b>", page)
-        self.assertIn("1/1 recovered (100%)</b>", page)
+        self.assertIn("0/1 budgeted (0%)", page)
+        self.assertIn("1/1 recovered (100%)", page)
         self.assertEqual(len(self.sent), 3)
         self.assertEqual(len({b["seed"] for _, b in self.sent}), 3)
         self.assertLess(self.sent[2][0], self.sent[1][0])
@@ -221,8 +225,8 @@ class Rounds(unittest.TestCase):
         self.assertNotIn("hidden", prompt)
         self.assertEqual(report.load(self.folder)[2]["overall"]["final"], 0)
         page = (self.folder/"report.html").read_text()
-        self.assertIn('<td class="final">0/1 (0%)</td>', page)
-        self.assertIn("Time per solve</span><strong>—</strong>", page)
+        self.assertIn('aria-label="Final 0/1 (0%)"', page)
+        self.assertIn("Time per solve</dt><dd>—</dd>", page)
 
     def test_late_answer_discarded(self):
         clock = [0.]

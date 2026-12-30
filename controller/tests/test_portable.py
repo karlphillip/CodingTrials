@@ -117,3 +117,52 @@ class PortableReport(unittest.TestCase):
         html = scorecard.render({"runs": [run], "csv":True})
         for value in ("<script>", "<tag>", "<svg>", "<unsafe>"):
             self.assertNotIn(value, html)
+
+    def test_single_report_links_match_each_project_and_do_not_load_external_assets(self):
+        self.write(self.rows)
+        page = scorecard.render({"runs": [report.read_trials(self.source)], "csv": True})
+        self.assertIn('name="color-scheme" content="dark"', page)
+        self.assertIn("default-src 'none'", page)
+        self.assertNotIn("<script", page)
+        self.assertNotIn("<link", page)
+        self.assertIn("Final score 2/3 (66.7%)", page)
+        self.assertIn('style="--projects:3"', page)
+        for row, style in zip(self.rows, ("first", "recovery", "miss")):
+            key = row[0]
+            self.assertIn(f'<path class="{style}"', page)
+            self.assertIn(f'<tr id="{key}" class="r-{style}"', page)
+            self.assertIn(f'href="#{key}" class="stamp {style}"', page)
+            self.assertIn(f'class="barlink {style}"', page)
+            self.assertIn(f'id="show-{style}"', page)
+        self.assertLess(page.index('id="CP-043"'), page.index('id="PY-041"'))
+        self.assertIn('data-title="Round 2">360.00 s', page)
+        self.assertIn('data-title="Retries">0', page)
+        self.assertIn("Build error", page)
+        self.assertIn("Truncated", page)
+        self.assertIn("Deadline", page)
+
+    def test_zero_seconds_single_project_and_no_recovery(self):
+        self.write([["PY-041", "pass", "0", "0", "", "pass", "0", "0", "0", ""]])
+        page = scorecard.render({"runs": [report.read_trials(self.source)], "csv": True})
+        self.assertIn('aria-label="Final score 1/1 (100%)"', page)
+        self.assertIn("No recovery needed", page)
+        self.assertIn("All projects solved", page)
+        self.assertNotIn('href="#show-miss"', page)
+        self.assertIn('data-title="Round 2">—', page)
+        self.assertIn("wall clock unavailable", page)
+        self.assertNotIn("0/0", page)
+
+    def test_interrupted_session_and_partial_measurements(self):
+        self.write(self.rows)
+        run = report.read_trials(self.source)
+        run.update(interrupted=True, sessions=2, elapsed_s=450, active_s=378,
+                   framework_version="5.0.0", telemetry={"peak_used_mib": 1024, "peak_gpu_w": 0},
+                   revisions=[None, dict(commit="a"*64, dirty=True, release_sha256="b"*64)])
+        page = scorecard.render({"runs": [run], "csv": True})
+        self.assertIn("Interrupted run", page)
+        self.assertIn("CodingTrials 5.0.0 · Git unknown, aaaaaaaaaaaa (modified)", page)
+        self.assertIn("b"*64, page)
+        self.assertIn("225.0 s", page)
+        self.assertIn("1.0 <span>GiB", page)
+        self.assertIn("0.0 <span>W", page)
+        self.assertIn("Peak GPU temperature</dt><dd>—", page)

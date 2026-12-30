@@ -150,6 +150,8 @@ From the checkout, use Python 3.11+ with a copy of the Challenge 4 CSV. No model
 python tools/report.py trials.csv --out reports/results.html
 ```
 
+The standalone dark report runs offline. Select a project tile or timing bar to jump to its row. Filter by outcome to see which projects needed recovery.
+
 The preview recalculates scores from rows. New CSVs carry the run settings, elapsed time and framework revision. Older CSVs show only what they recorded. For evidence verification and official comparisons use the [complete run folder](docs/TWO-ROUND.md#verify-and-share-results).
 
 ## Development

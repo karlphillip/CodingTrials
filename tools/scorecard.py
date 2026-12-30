@@ -2,6 +2,9 @@
 from html import escape
 from string import ascii_uppercase
 
+from .report_parts import build_label, duration, percent
+from .single_report import render_single
+
 
 STYLE = """
 *{box-sizing:border-box}body{background:#f4f6fa;color:#17233a;margin:0;
@@ -51,35 +54,6 @@ border-bottom:1px solid #e4e9f1}
 footer{overflow-wrap:anywhere;margin-top:22px;font-size:13px}.good{color:#096853}.bad{color:#a53823}
 @media print{body{background:white;font-size:10pt}article,tr{break-inside:avoid}main{padding:0}}
 """
-
-
-def build_label(run):
-    version = run.get("framework_version", "unknown")
-    commits = []
-    for rev in run.get("revisions", []):
-        commit = (rev or {}).get("commit")
-        label = str(commit)[:12] if commit else "unknown"
-        if commit and rev.get("dirty") is True:
-            label += " (modified)"
-        elif commit and rev.get("dirty") is None:
-            label += " (working tree unknown)"
-        if label not in commits:
-            commits.append(label)
-    suffix = ", ".join(commits) if commits else "not recorded"
-    return f"CodingTrials {version} · Git {suffix}"
-
-
-def percent(count, total):
-    return f"{100 * count / total:.1f}".removesuffix(".0") + "%"
-
-
-def duration(seconds):
-    if seconds < 59.95:
-        return f"{seconds:.1f} s"
-    minutes, seconds = divmod(round(seconds), 60)
-    hours, minutes = divmod(minutes, 60)
-    prefix = f"{hours}h {minutes:02}m" if hours else f"{minutes}m"
-    return f"{prefix} {seconds:02}s"
 
 
 def card(letter, run):
@@ -153,6 +127,9 @@ def render(data):
     mode = "Official" if first["ranked"] else "Unranked smoke" if first["smoke"] else "Unranked subset"
     if data.get("csv"):
         mode = "CSV preview · evidence unverified"
+    if len(runs) == 1:
+        return render_single(first, mode)
+
     cards = "".join(card(letter, r) for letter, r in runs)
     domains = ""
     for name in first["domains"]:

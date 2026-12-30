@@ -1,4 +1,4 @@
-"""Generate a portable Challenge 4 scorecard from trials.csv, using only Python."""
+"""Generate a standalone dark HTML scorecard from one Challenge 4 trials.csv."""
 import argparse
 import csv
 import json
@@ -12,12 +12,12 @@ if not __package__:  # Also support python tools/report.py from any working dire
 
 from controller.rounds.totals import counts
 from tools import scorecard
+from tools.report_parts import DOMAINS
 
 
 COLUMNS = ["task", "round1", "round1_s", "round2_attempts", "round2_s", "final",
            "generation_s", "project_s", "round1_model_s", "round2_model_s"]
 PORTABLE = COLUMNS + ["domain", "run_json"]
-DOMAINS = {"PY": "Python", "CP": "C++", "CV": "Vision", "CG": "Graphics"}
 OUTCOMES = {"pass", "wrong_answer", "format_error", "build_error", "run_error",
             "build_timeout", "run_timeout", "output_limit", "bad_output", "generation_timeout",
             "truncated"}
@@ -72,8 +72,8 @@ def parse_row(row):
           math.isclose(seconds(row["generation_s"]), m1 + (m2 or 0), abs_tol=1e-6),
           "Inconsistent project times")
     return dict(id=task, domain=domain, round1_s=r1, round2_s=r2, round1_model_s=m1,
-                round2_model_s=m2, retries=retries, direct=dict(solved=first == "pass"),
-                assisted=dict(solved=final == "pass"))
+                round2_model_s=m2, retries=retries, direct=dict(status=first, solved=first == "pass"),
+                assisted=dict(status=final, solved=final == "pass"))
 
 
 def read_trials(path):
