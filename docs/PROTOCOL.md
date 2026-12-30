@@ -1,5 +1,20 @@
 # Evaluation protocol
 
+## v2.1 compatibility
+
+Version 2.1 widens size and offset arithmetic in the cp11 and cv14 projects.
+Two prompts change, including the locked frame consumer. Use fresh matched
+baselines for v2.1. Run `codingtrials.cmd setup` (or `./codingtrials.sh setup`)
+to verify the controls and create `checks/v2.1/worker.json`. This leaves the
+v2.0 receipt at `checks/worker.json` intact. The Docker worker is unchanged.
+
+Keep v2.0 results with their original checkout, receipt and image. If you need
+the prior source, use `git worktree add --detach ../CodingTrials-v2.0 b99a98f7cfecdfe396aab2f6ca35d65f1907be7f324efad1daa8227096622b5b`.
+Run v2.0 reports, supplemental diagnostics and resumes there. Keep each run
+and receipt with its matching version. The v3 and v4 projects, worker and
+evaluation identities are unchanged. Challenge 4 also retains its original
+source fingerprint, so existing two-round runs remain compatible.
+
 ## What counts as a solve
 
 The default track has four independent projects per domain. For each task the benchmark sends the issue, examples, locked consumer and current implementation in a fresh conversation. The response replaces only the listed editable files. Use `codingtrials.cmd prompt cp11` to inspect one such request.

@@ -1,6 +1,6 @@
 # Using Strata with CodingTrials
 
-For single-domain runs or the full v4 preview, use the [operator guide](V4-PROMPTS.md). For the original 64-project suite, use the [v3 prompts](V3-STRATA.md). This page covers the frozen v2 tracks.
+For single-domain runs or the full v4 preview, use the [operator guide](V4-PROMPTS.md). For the original 64-project suite, use the [v3 prompts](V3-STRATA.md). This page covers the v2.1 tracks. Use the [v2.0 checkout](PROTOCOL.md#v21-compatibility) for older runs.
 
 Strata can operate the launcher. The model being measured gets a separate fresh chat for each task. Keep previous answers, classroom examples and repository access out of those chats. Use one prompt at a time.
 
@@ -13,15 +13,15 @@ absent ones. Use the actual current server port for model discovery and runs.
 ```text
 Work in CodingTrials. Read the README and use its launcher for this machine.
 Report the Git branch and commit, run doctor and test, and list the project tasks.
-If an existing v2 run is available, verify it with report and show both scores.
+If an existing v2.1 run is available, verify it with report and show both scores.
 Do not start inference, build an image, change network settings, edit tracked
 files, or publish anything. Tell me which prerequisites are missing.
 ```
 
-## Bring an existing v2 setup into the new checkout
+## Bring an existing v2.1 setup into the new checkout
 
 ```text
-Use the CodingTrials launcher. Locate the original v2 checkout's checks/worker.json
+Use the CodingTrials launcher. Locate the original v2.1 checkout's checks/v2.1/worker.json
 and the extracted baseline. If the choice is ambiguous, stop and list the options.
 Use setup --reuse with that receipt, then doctor --require-ready and controls.
 Check report, coverage and vision for the baseline without replay. Report the

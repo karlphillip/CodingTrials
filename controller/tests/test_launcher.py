@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import codingtrials as app
+from bench.tasks import fingerprint
 from controller.tests.test_lab import P, answer, mock_reply, mock_worker
 from tools import manifest as checksums, operations as ops
 
@@ -21,7 +22,7 @@ URL = "http://127.0.0.1:8080/v1"
 class Launcher(unittest.TestCase):
     def setUp(self):
         self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.receipt = self.home / "checks" / "worker.json"
+        self.receipt = self.home / "checks" / "v2.1" / "worker.json"
         self.enterContext(patch.object(ops, "CHECKS", self.receipt))
         self.enterContext(patch.object(ops, "RUNS", self.home / "runs"))
         self.enterContext(patch.dict(os.environ, {}, clear=True))
@@ -160,6 +161,21 @@ class Launcher(unittest.TestCase):
         (out / "complete.json").write_text("{}")
         with self.assertRaisesRegex(ValueError, "incomplete"):
             ops.plan(self.args("--resume"))
+
+    def test_refuse_v20_receipt_without_overwriting_it(self):
+        old = self.home / "checks" / "worker.json"
+        old.parent.mkdir()
+        record = dict(version="2.0.0", code=ops.RELEASE, seed=ops.cli.SEED, image=IMAGE, controls={})
+        original = json.dumps(dict(record, digest=fingerprint(record)))
+        old.write_text(original)
+        digest = hashlib.sha256((ops.ROOT / "labworker/launch.py").read_bytes()).hexdigest()
+        with patch.object(ops, "test"), patch.object(ops, "linux_engine"), \
+                patch.object(ops.evaluate, "image_id", return_value=IMAGE), \
+                patch.object(ops, "docker_output", side_effect=[IMAGE, digest]):
+            with self.assertRaisesRegex(ValueError, "Control report mismatch"):
+                ops.setup(old)
+        self.assertEqual(old.read_text(), original)
+        self.assertFalse(self.receipt.exists())
 
     def test_import_never_rebuilds_or_replaces_receipt(self):
         verified = self.fake_engine()

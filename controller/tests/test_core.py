@@ -52,7 +52,7 @@ class Contracts(unittest.TestCase):
                              {"Intermediate":4, "Advanced":6, "Expert":6})
 
     def test_prompt_and_partitions(self):
-        self.assertEqual(evaluate.code_id(), operations.RELEASE)
+        self.assertEqual(evaluate.code_id(), operations.V2_RELEASE)
         for t in PROJECTS:
             self.assertEqual((t.dev,len(t.cases),len(t.expected)),(4,28,28))
             self.assertEqual(len({fingerprint(a) for a in t.cases}),TOTAL)

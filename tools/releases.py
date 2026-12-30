@@ -5,6 +5,10 @@ grading against its predecessor. Never regenerate this table with the manifest.
 """
 
 EVALUATOR_BY_SOURCE = {
+    # v2.1 changes cp11 and cv14 only. The v3 worker, shared project files
+    # and domain suites are unchanged.
+    "810e3284bc9337bc25d4ff24fe33e35612f199909bf946544d06d753f6e620f5":
+        "1da336e60bdd14784d25768008ab59f9628f13bca4546a305d16bb35dfffbe33",
     # Only the fresh worker build in tools/operations.py changed from 069988b.
     # Existing workers, receipts, tasks and grading retain the same v3 identity.
     "6fe3e3f5312250335d72bda4d109b450eaa0bb6cf89564e0fdcbb905d55df194":

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only supplement for completed LEB 2.0 projects runs. No model calls.
+"""Read-only supplement for completed LEB 2.1 projects runs. No model calls.
 
 Invoke from the verified LEB checkout. For example
 python3 -I -B /path/to/leb_vision_audit.py runs/model-a-projects
@@ -17,7 +17,7 @@ from dataclasses import replace
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-CODE = "9b792b091c733d3e8906fa9243bde3a44727a927c7d373a363d8fb1c1a581316"
+CODE = "d3420018a5f322b02afb6c7f25eea543f72d940554efcfd255dbfce873c74600"
 VERSION = "vision-posthoc-1"
 KEYS = ("cv11", "cv14")
 
@@ -92,16 +92,16 @@ def cases_for(t, cases, data):
     return replace(t, dev=0, cases=arguments, expected=targets)
 
 
-def check_run(root, folder, mod):
+def check_run(folder, mod):
     data, evaluate, reporting, tasks, fingerprint = mod
-    require(evaluate.code_id() == CODE, "Use the unmodified LEB 2.0 release")
+    require(evaluate.code_id() == CODE, "Use the unmodified LEB 2.1 release")
     manifest, rows, summary = reporting.load(folder)
     p = manifest["protocol"]
     require(p["track"] == "projects" and not p["smoke"] and p["repeats"] == 1
             and p["case_seed"] == 20261221 and p["code"] == CODE,
-            "Expected one complete LEB 2.0 projects trial with the original seed")
+            "Expected one complete LEB 2.1 projects trial with the original seed")
     suite = tasks.suite("projects", p["case_seed"])
-    controls = evaluate.verified(root / "checks" / "worker.json", suite, p["case_seed"], p["image"])
+    controls = evaluate.verified(evaluate.RECEIPT, suite, p["case_seed"], p["image"])
     require(p["tasks"] == controls, "The run does not match the preflight controls")
     lookup = {t.id: t for t in suite}
     sources = {}
@@ -144,9 +144,9 @@ def run_batch(task, files, failure, names, runner, evaluate):
                         for m, g in grade["builds"].items()})
 
 
-def audit(folder, root, replay, mod):
+def audit(folder, replay, mod):
     data, evaluate, _, _, fingerprint = mod
-    output, lookup, sources = check_run(root, folder, mod)
+    output, lookup, sources = check_run(folder, mod)
     probes = fixtures()
     output["probe_digest"] = fingerprint(probes)
     output["script_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
@@ -183,11 +183,11 @@ def main():
     args = parser.parse_args()
     root = Path.cwd()
     require((root / "lab.py").is_file() and (root / "engineering/evaluate.py").is_file(),
-            "Run from the verified LEB 2.0 release directory")
+            "Run from the verified LEB 2.1 release directory")
     sys.path.insert(0, str(root))
     from engineering import data, evaluate, reporting, tasks
     from bench.tasks import fingerprint
-    result = audit(args.run, root, args.replay, (data, evaluate, reporting, tasks, fingerprint))
+    result = audit(args.run, args.replay, (data, evaluate, reporting, tasks, fingerprint))
     print(json.dumps(result, indent=2, allow_nan=False))
 
 

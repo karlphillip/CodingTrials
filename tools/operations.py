@@ -1,4 +1,4 @@
-"""User workflow around the unchanged LEB 2.0 scoring and transport implementation."""
+"""User workflow for LEB 2.1 and the shared worker."""
 
 import hashlib
 import json
@@ -15,8 +15,11 @@ from engineering import cli, evaluate, reporting, run, tasks, transport
 from tools import build_worker
 
 ROOT = tasks.ROOT
-CHECKS = ROOT / "checks" / "worker.json"
+CHECKS = evaluate.RECEIPT
 RUNS = ROOT / "runs"
+V2_RELEASE = "d3420018a5f322b02afb6c7f25eea543f72d940554efcfd255dbfce873c74600"
+# RELEASE identifies the original shared worker in v3 and v4 manifests.
+# Keep the controller sources byte-identical for Challenge 4's source fingerprint.
 RELEASE = "9b792b091c733d3e8906fa9243bde3a44727a927c7d373a363d8fb1c1a581316"
 
 
@@ -34,7 +37,7 @@ def verify_sources():
         expected, name = line.split("  ", 1)
         need(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == expected,
              "Unexpected content in " + name)
-    need(evaluate.code_id() == RELEASE, "Frozen v2 code changed. Check the checkout and line endings.")
+    need(evaluate.code_id() == V2_RELEASE, "Frozen v2 code changed. Check the checkout and line endings.")
 
 
 def suites():
@@ -105,7 +108,7 @@ def doctor(strict):
         except (OSError, ValueError, KeyError, TypeError) as e:
             data["issues"].append("Invalid receipt. " + str(e))
     else:
-        data["issues"].append("Missing checks/worker.json. Run setup or restore the matching preflight receipt.")
+        data["issues"].append("Missing checks/v2.1/worker.json. Run setup or restore the matching preflight receipt.")
     data["ready"] = not data["issues"] and data["verified_controls"] == 40
     emit(data)
     return int(strict and not data["ready"])

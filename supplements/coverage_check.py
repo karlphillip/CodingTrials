@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""LEB 2.0 project coverage. No model connection, no changes to official runs."""
+"""LEB 2.1 project coverage. No model connection, no changes to official runs."""
 
 import argparse
 import datetime as dt
@@ -18,8 +18,8 @@ from engineering import evaluate, reporting, tasks
 from scenarios import MUTATIONS, PAIRS, build, mutant
 
 
-PACK = "LEB-2.0-coverage-1.0"
-RELEASE = "9b792b091c733d3e8906fa9243bde3a44727a927c7d373a363d8fb1c1a581316"
+PACK = "LEB-2.1-coverage-1.0"
+RELEASE = "d3420018a5f322b02afb6c7f25eea543f72d940554efcfd255dbfce873c74600"
 STAGES = ("direct", "assisted")
 SEED = 20261221
 # Specific expected wrong answers for the 16 controls, in fixture order.
@@ -61,14 +61,14 @@ def timing(folder):
 
 
 def setup(folder):
-    require(evaluate.code_id() == RELEASE, "Use the unmodified LEB 2.0 release")
+    require(evaluate.code_id() == RELEASE, "Use the unmodified LEB 2.1 release")
     manifest, rows, stats = reporting.load(folder)
     p = manifest["protocol"]
     require(p["code"] == RELEASE and p["track"] == "projects" and p["repeats"] == 1
             and not p["smoke"] and p["case_seed"] == SEED and list(STAGES) == p["stages"],
-            "Expected the original 2.0 projects track, one trial and seed 20261221")
+            "Expected the 2.1 projects track, one trial and seed 20261221")
     suite = tasks.suite("projects", SEED)
-    receipt = ROOT / "checks" / "worker.json"
+    receipt = evaluate.RECEIPT
     controls = evaluate.verified(receipt, suite, SEED, p["image"])
     require(controls == p["tasks"], "Run and preflight disagree")
     require({t.id for t in suite} == set(PAIRS) == set(FAILURES) == set(MUTATIONS),
@@ -187,7 +187,7 @@ def replay(folder, ready):
             record["assisted"]["extra"] = grade(job, *sources[k, "assisted"], docker)
         print(f"Saved answers {k} evaluated", file=sys.stderr, flush=True)
     require(evaluate.code_id() == RELEASE and pack_id() == meta["pack_id"]
-            and sha(ROOT / "checks" / "worker.json") == meta["receipt_file_sha256"],
+            and sha(evaluate.RECEIPT) == meta["receipt_file_sha256"],
             "Source or receipt changed during replay")
     reporting.load(folder)
     require(read(folder / "complete.json")["digest"] == meta["completion"],

@@ -6,10 +6,26 @@ from unittest.mock import patch
 
 from controller import collection, protocol
 from controller.core import protocol as core
-from tools import manifest
+from engineering import evaluate
+from tools import manifest, operations
 
 
 class SourceLayout(unittest.TestCase):
+    def test_v21_controls_are_separate_from_the_shared_worker(self):
+        self.assertEqual(evaluate.VERSION, "2.1.0")
+        self.assertEqual(operations.CHECKS, protocol.ROOT / "checks/v2.1/worker.json")
+        self.assertNotEqual(operations.V2_RELEASE, operations.RELEASE)
+        self.assertEqual(operations.RELEASE,
+                         "9b792b091c733d3e8906fa9243bde3a44727a927c7d373a363d8fb1c1a581316")
+        self.assertEqual(protocol.source_id(),
+                         "272e63e8265882eb8794a33b2f0affb275520fc064ee0f8b18a37c4426195e1c")
+        self.assertEqual(collection.code_id("challenge-4"),
+                         "f72e3d137652426c9673b7f9d8ef7f8111f9a137161d948316f20357267a7bef")
+        self.assertEqual(protocol.code_id(),
+                         "023ae2e11867621d52f9a477d7cfce0e98545d22347c9be436ecbeb92c00c2ac")
+        self.assertEqual(collection.code_id("complete"),
+                         "f962bfa25d6edf059e9c0d08829c82035ef0669bd9060746bd61bc94aa659d70")
+
     def test_domain_case_membership(self):
         from domains.cpp import boundaries as cpp
         from domains.graphics import boundaries as graphics

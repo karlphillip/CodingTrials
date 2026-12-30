@@ -9,11 +9,11 @@ sys.path.insert(0, str(root))
 sys.dont_write_bytecode = True
 
 from engineering.evaluate import code_id
-from tools.operations import RELEASE
+from tools.operations import V2_RELEASE
 
 
 def generate():
-    if code_id() != RELEASE:
+    if code_id() != V2_RELEASE:
         raise ValueError("Frozen task or evaluator files changed. Use a new protocol version.")
     files = [root / name for name in ("lab.py", "leb.py", "codingtrials.py", "codingtrials.cmd", "codingtrials.sh", "controller.cmd", "controller.sh")]
     for name in ("bench", "worker", "engineering", "labworker", "projects", "tools", "supplements", "controller", "domains"):
