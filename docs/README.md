@@ -1,6 +1,6 @@
 # Technical guides
 
-Start with the [complete benchmark](../README.md). Use these narrower guides for individual packs or when verifying historical evidence. Pack-specific examples have their own scope and request counts.
+Start with the [official benchmark](../README.md) and [two-round operator guide](TWO-ROUND.md). Use these narrower guides for individual packs or when verifying historical evidence. Pack-specific examples have their own scope and request counts.
 
 - [Results, comparison and offline exports](DASHBOARD.md)
 - [Agent prompts for the default pack](V4-PROMPTS.md) and [controller reference](V4.md)

@@ -71,6 +71,7 @@ def schedule(items, smoke, profile="preview", repeats=None, difficulty=None):
 
 
 def selection(domain, smoke, profile, project, difficulty=None):
+    need(profile in scope.RUNNABLE, "Use benchmark for Challenge 4")
     items = scope.projects(domain, smoke, profile, difficulty)
     if project is None:
         return items
