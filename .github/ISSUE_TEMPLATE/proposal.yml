@@ -1,0 +1,35 @@
+name: Feature or challenge proposal
+description: Suggest a framework improvement or a new engineering challenge.
+title: "[Proposal] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Review [the contribution guide](https://github.com/karlphillip/CodingTrials/blob/main/CONTRIBUTING.md).
+        Keep private inputs, model replies and credentials out of the report.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - New challenge
+        - Controller or reporting
+        - Scoring or protocol
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Problem and proposed change
+      description: For a challenge, describe the domain, difficulty and defect the model should fix.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: How would we verify the change?
+      description: Describe success criteria, negative controls and any impact on existing comparisons.
+    validations:
+      required: true
