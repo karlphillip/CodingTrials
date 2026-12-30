@@ -12,35 +12,46 @@ if not __package__:  # Also support python tools/report.py from any working dire
 
 from controller import comparison
 from controller.rounds.totals import counts
-from tools import scorecard
+from tools import scorecard, throughput
 from tools.report_parts import DOMAINS
 
 
 COLUMNS = ["task", "round1", "round1_s", "round2_attempts", "round2_s", "final",
            "generation_s", "project_s", "round1_model_s", "round2_model_s"]
 PORTABLE = COLUMNS + ["domain", "run_json"]
+ROUND_FIELDS = [f"round{n}_{field}" for n in (1, 2)
+                for field in ("completion_tokens", "tok_s", "drafts_offered", "drafts_accepted")]
+MEASURED = PORTABLE + ROUND_FIELDS + ["requests_json"]
 OUTCOMES = {"pass", "wrong_answer", "format_error", "build_error", "run_error",
             "build_timeout", "run_timeout", "output_limit", "bad_output", "generation_timeout",
             "truncated"}
 
 
-def write_trials(path, rows, stats, domains):
+def round_fields(calls):
+    return [v for group in throughput.rounds(calls) for v in group.columns()]
+
+
+def write_trials(path, rows, stats, domains, *, mode="w"):
     """Keep the original columns. Store run-level data once, outside the score totals."""
     metadata = {k: stats[k] for k in (
         "label", "model", "card", "protocol", "ranked", "smoke", "sessions", "elapsed_s",
-        "active_s", "seed_unreported", "seed_mismatch", "telemetry", "framework_version", "revisions")}
+        "active_s", "seed_unreported", "seed_mismatch", "telemetry", "framework_version")}
+    metadata["revisions"] = stats.get("revisions", [])
     metadata["projects"] = len(rows)
     metadata["completion_tokens"] = stats.get("completion_tokens")
-    with path.open("w", newline="", encoding="utf-8") as f:
+    with path.open(mode, newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
-        writer.writerow(PORTABLE)
+        writer.writerow(MEASURED)
         for i, row in enumerate(rows):
+            calls = throughput.requests([row])
             writer.writerow([row["id"], row["direct"]["status"], row["round1_s"],
                              len(row["requests"])-1, row["round2_s"], row["assisted"]["status"],
                              sum(c["generation_s"] for c in row["requests"].values()),
                              row["round1_s"]+(row["round2_s"] or 0),
                              row["round1_model_s"], row["round2_model_s"], domains[row["id"]],
-                             json.dumps(metadata, allow_nan=False, separators=(",", ":")) if not i else ""])
+                             json.dumps(metadata, allow_nan=False, separators=(",", ":")) if not i else "",
+                             *round_fields(calls),
+                             json.dumps([c.portable() for c in calls], allow_nan=False, separators=(",", ":"))])
 
 
 def check(valid, message):
@@ -52,6 +63,40 @@ def seconds(value):
     n = float(value)
     check(math.isfinite(n) and 0 <= n < 1e12, "Invalid duration")
     return n
+
+
+def parse_requests(row, trial):
+    calls = json.loads(row["requests_json"])
+    check(isinstance(calls, list) and len(calls) == trial["retries"] + 1, "Wrong request count")
+    for i, call in enumerate(calls):
+        check(isinstance(call, dict) and type(call.get("round")) is int and
+              call["round"] == (2 if i else 1) and call.get("status") in OUTCOMES, "Invalid request")
+        if not i:
+            check(call["status"] == trial["direct"]["status"], "Wrong opening outcome")
+        check((call["status"] == "pass") == (i == len(calls)-1 and trial["assisted"]["solved"]),
+              "Inconsistent recovery outcome")
+        t = call.get("generation_s")
+        check(type(t) in (float, int) and 0 <= t < 1e12, "Invalid request time")
+        for field in ("prompt_tokens", "completion_tokens"):
+            n = call.get(field)
+            check(n is None or (type(n) is int and 0 <= n <= 2**53), "Invalid token count")
+        check(not t or math.isfinite((call.get("completion_tokens") or 0) / t), "Invalid request rate")
+        d = call.get("draft")
+        if d is not None:
+            check(isinstance(d, dict) and type(d.get("offered")) is int and type(d.get("accepted")) is int
+                  and 0 <= d["accepted"] <= d["offered"] <= 2**53, "Invalid draft counters")
+    check(math.isclose(calls[0]["generation_s"], trial["round1_model_s"], abs_tol=1e-6) and
+          math.isclose(sum(c["generation_s"] for c in calls[1:]), trial["round2_model_s"] or 0, abs_tol=1e-6),
+          "Inconsistent request times")
+    trial["requests"] = {str(i): c for i, c in enumerate(calls, 1)}
+    values = round_fields(throughput.requests([trial]))
+    for field, value in zip(ROUND_FIELDS, values):
+        if value is None:
+            check(not row[field], "Unexpected round measurement")
+        elif field.endswith("_tok_s"):
+            check(float(row[field]) == value, "Inconsistent round rate")
+        else:
+            check(int(row[field]) == value, "Inconsistent round counters")
 
 
 def parse_row(row):
@@ -73,9 +118,12 @@ def parse_row(row):
     check(math.isclose(seconds(row["project_s"]), r1 + (r2 or 0), abs_tol=1e-6) and
           math.isclose(seconds(row["generation_s"]), m1 + (m2 or 0), abs_tol=1e-6),
           "Inconsistent project times")
-    return dict(id=task, domain=domain, trial=1, round1_s=r1, round2_s=r2, round1_model_s=m1,
-                round2_model_s=m2, retries=retries, direct=dict(status=first, solved=first == "pass"),
-                assisted=dict(status=final, solved=final == "pass"))
+    trial = dict(id=task, domain=domain, trial=1, round1_s=r1, round2_s=r2, round1_model_s=m1,
+                 round2_model_s=m2, retries=retries, direct=dict(status=first, solved=first == "pass"),
+                 assisted=dict(status=final, solved=final == "pass"))
+    if "requests_json" in row:
+        parse_requests(row, trial)
+    return trial
 
 
 def read_trials(path):
@@ -83,7 +131,8 @@ def read_trials(path):
     with path.open(encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f, strict=True)
         check(reader.fieldnames is not None and len(set(reader.fieldnames)) == len(reader.fieldnames)
-              and set(reader.fieldnames) in (set(COLUMNS), set(PORTABLE)), "Expected Challenge 4 trials.csv")
+              and set(reader.fieldnames) in (set(COLUMNS), set(PORTABLE), set(MEASURED)),
+              "Expected Challenge 4 trials.csv")
         portable = "run_json" in reader.fieldnames
         for row in reader:
             check(None not in row and None not in row.values(), "Incomplete CSV row")
@@ -98,7 +147,8 @@ def read_trials(path):
         run = metadata[0]
         check(run["projects"] == len(trials), "Incomplete project set")
         check(isinstance(run["card"], dict) and isinstance(run["telemetry"], dict)
-              and isinstance(run["revisions"], list) and len(run["revisions"]) == run["sessions"]
+              and isinstance(run["revisions"], list)
+              and (len(run["revisions"]) == run["sessions"] or ("requests" in trials[0] and not run["revisions"]))
               and all(r is None or isinstance(r, dict) for r in run["revisions"]), "Invalid run metadata")
         check(type(run["ranked"]) is bool and type(run["smoke"]) is bool and
               (not run["ranked"] or (not run["smoke"] and len(trials) == 24)), "Invalid run scope")
@@ -109,6 +159,10 @@ def read_trials(path):
         for value in (run.get("completion_tokens"), run["telemetry"].get("estimated_gpu_wh")):
             check(value is None or (type(value) in (int, float) and math.isfinite(value) and value >= 0),
                   "Invalid measurement")
+        if "requests" in trials[0]:
+            calls = throughput.requests(trials)
+            total = sum(c.tokens for c in calls) if all(c.tokens is not None for c in calls) else None
+            check(run.get("completion_tokens") == total, "Inconsistent run token total")
         run["interrupted"] = run["sessions"] > 1
     else:
         # Legacy CSV rows have project time only. Never substitute it for elapsed time.
@@ -155,10 +209,24 @@ def compare(sources):
     return data
 
 
-def export(source, out):
-    check(out.suffix.lower() == ".html", "Choose a new .html file")
+def destination(out, suffix):
+    check(out.suffix.lower() == suffix, f"Choose a new {suffix} file")
     check(not any((p/"manifest.json").is_file() for p in out.resolve().parents),
           "Write outside the evidence folder")
+
+
+def export_csv(folder, out):
+    """Verify a sealed Challenge 4 run and write a separate CSV, preserving all evidence."""
+    from controller.rounds import report
+    destination(out, ".csv")
+    m, rows, stats = report.load(folder)
+    domains = {t["id"]: t["domain"] for t in m["protocol"]["tasks"]}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    write_trials(out, rows, stats, domains, mode="x")
+
+
+def export(source, out):
+    destination(out, ".html")
     data = compare(source) if isinstance(source, (list, tuple)) else dict(runs=[read_trials(source)], csv=True)
     html = scorecard.render(data)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -170,15 +238,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("csv", type=Path, nargs="?", help="single trials.csv")
+    inputs.add_argument("--export-csv", type=Path, metavar="RUN_FOLDER",
+                        help="verify a complete Challenge 4 run and export a new throughput CSV")
     inputs.add_argument("--compare", metavar="CSV", action="extend", nargs="+", type=Path,
                         help="compare 2 to 26 results in input order, using the same project IDs")
-    parser.add_argument("-o", "--out", type=Path, help="new .html file (default: reports/<name>.html)")
+    parser.add_argument("-o", "--out", type=Path, help="fresh .html or .csv file under reports/ by default")
     args = parser.parse_args()
     name = args.csv.stem if args.csv else "comparison"
     if name == "trials":
         name = args.csv.resolve().parent.name or name
     out = args.out or Path("reports") / (name + ".html")
     try:
+        if args.export_csv:
+            out = args.out or Path("reports") / (args.export_csv.resolve().name + ".csv")
+            export_csv(args.export_csv, out)
+            print("CSV", out)
+            return
         export(args.compare or args.csv, out)
     except (OSError, ValueError, TypeError, KeyError, csv.Error, OverflowError, RecursionError) as exc:
         parser.error(str(exc))

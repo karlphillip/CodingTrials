@@ -40,7 +40,25 @@ Keep one writer and one generation workload. Supervise unstable machines and sto
 
 Each session records the Git revision and tracked modification state where available, plus the SHA-256 of the release checksum manifest. Reports show the framework version and the revisions at execution time, including resumed sessions. A historical manifest can supply its version but cannot establish a missing commit. Rendering on a newer checkout leaves that history intact.
 
-`python tools/report.py trials.csv` writes a standalone, unverified preview under `reports/`. Use `--out path.html` for another fresh file outside run folders. The original ten columns are preserved. New exports append `domain` and one `run_json` cell with shared metadata. Scores and request counts are computed from the project rows. The older format has no wall time, so the preview labels summed project time separately. Use the complete folder with `dashboard` for a verified export.
+`python tools/report.py trials.csv` writes a standalone, unverified preview under `reports/`. Use `--out path.html` for another fresh file outside run folders. The original ten columns are preserved. Exports include `domain` and one `run_json` cell with shared metadata, followed by the request measurements described below. Scores and request counts are computed from the project rows. The older format has no wall time, so the preview labels summed project time separately. Use the complete folder with `dashboard` for a verified export.
+
+### Throughput
+
+**Round 1** covers the same projects in matched runs. **Recovery** covers only first-round misses and can include multiple attempts on each project. Compare those rates separately. The comparison chart shares a scale across both rounds and all models. Expand a domain to see individual projects.
+
+Each rate divides the sum of completion tokens by the sum of model request seconds for the same calls. This includes prompt processing and API overhead. Grading and time between requests are excluded. Tokenizers can differ between models, so consider time per solve and scores alongside tok/s.
+
+- A call needs a reported completion count and positive duration. Zero output tokens is a measurement. Missing counts and zero durations are excluded from both sums. An asterisk marks partial coverage. Timeouts still count toward total run time and remain in **Request details**.
+- Draft acceptance divides total accepted by total offered draft tokens across calls reporting both counters. No offers means no acceptance rate. The scatter plot uses only requests with both measures. Pearson correlation requires at least three paired points and variation on both axes.
+- The CSV adds `round1_completion_tokens`, `round1_tok_s`, `round1_drafts_offered`, `round1_drafts_accepted` and their `round2_` counterparts. These spreadsheet columns require full coverage for that metric. Skipped rounds and incomplete measurements stay blank. Rates are rounded to six decimal places.
+- Each project's `requests_json` is an ordered array of round, result status, model seconds, prompt and completion counts, and draft counters. It excludes prompts, replies, code and provider payloads. Reports calculate rates from the original measurements and check the flat columns for consistency.
+
+The tool reads older ten- and twelve-column files but cannot reconstruct missing request data from totals. To export from a sealed Challenge 4 folder, use a fresh path outside all evidence folders. Verification runs offline before writing. No inference or rescoring is required.
+
+```sh
+python tools/report.py --export-csv runs/v5/challenge-4/ModelA-all-projects --out reports/ModelA.csv
+python tools/report.py reports/ModelA.csv --out reports/ModelA.html
+```
 
 ### Compare CSV files
 

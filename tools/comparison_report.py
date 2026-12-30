@@ -1,8 +1,10 @@
 """Offline Challenge 4 comparison views. Model letters always follow input order."""
 from itertools import combinations
+import math
 import re
 from string import ascii_uppercase
 
+from . import speed_charts as speed, throughput
 from .report_parts import (DOMAINS, OUTCOMES, brand, build_label, dial, duration, icon, mesh,
                            model_title, outcome, percent, project_time, stylesheet, text)
 
@@ -52,8 +54,8 @@ def headline(runs, mode):
         status = f'{icon("info")} Protocol unknown'
     return f'''<header id="overview"><div class="wrap top">
     <a class="brand" href="#overview" aria-label="CodingTrials overview">{brand()}{badge}</a>
-    <nav aria-label="Report"><a href="#domains">Domains</a><a href="#efficiency">Efficiency</a>
-    <a href="#pairs">Head to head</a><a href="#details">Run details</a></nav>
+    <nav aria-label="Report"><a href="#domains">Domains</a><a href="#speed">Throughput</a><a href="#efficiency">Efficiency</a>
+    <a href="#pairs">Head to head</a><a href="#details">Details</a></nav>
     <a href="#details" class="date">{status}</a></div></header>
     <main class="wrap"><div class="mast">{mesh()}
     <div class="headline"><div class="kicker"><span>Challenge 4</span><i>/</i>{text(mode)}</div>
@@ -72,7 +74,7 @@ def per_solve(r, total):
     return total / solves if solves and total is not None else None
 
 
-def card(i, r):
+def card(i, r, calls):
     c = r["overall"]
     title, version = model_title(r)
     settings = r["card"]
@@ -89,6 +91,10 @@ def card(i, r):
     per = per_solve(r, active)
     per = f"{per:.1f}<small> s</small>" if per is not None else "—"
     remaining = f'<strong>{failed}</strong> unsolved' if failed else '<b class="green">All solved</b>'
+    first, _ = throughput.rounds(calls)
+    value = f"{first.display} <small>tok/s</small>" if first.measured else "—"
+    strip = (f'<a class="vx-strip" href="#speed"><span>{icon("flash")} Round 1 throughput</span>'
+             f'<b>{value} {icon("enter")}</b></a>')
     return f'''<article class="panel model" aria-labelledby="model-{i}">
     <div class="modelhead">{letter(i)}<div><h2 id="model-{i}">{title}</h2><p>{subtitle}</p></div>
     <a class="remaining" href="#domains">{remaining} {icon("enter")}</a></div>
@@ -96,7 +102,7 @@ def card(i, r):
     {rate("first", c["round1"], c["projects"], "projects")}
     {rate("recovery", c["recovered"], c["eligible"], "misses fixed")}</div></div>
     <div class="time"><div><span class="over">{icon("run")}{"Project time" if legacy else "Active time"}{note}</span>
-    <b>{clock}</b></div><div><span class="over">Per solve{note}</span><b>{per}</b></div></div></article>'''
+    <b>{clock}</b></div><div><span class="over">Per solve{note}</span><b>{per}</b></div></div>{strip}</article>'''
 
 
 def takeaway(runs):
@@ -174,6 +180,13 @@ def domain_note(runs, domains, stage):
     return f'<p class="{stage}">{message}</p>'
 
 
+def domain_rows(name, summary, rows, style="domain"):
+    return f'''<details class="{style}"><summary class="grid">
+        <span class="domainname"><svg class="chev" viewBox="0 0 16 16" stroke="currentColor"
+        fill="none" stroke-width="1.8" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>
+        {icon(name)}{name}</span>{summary}</summary><div class="items">{"".join(rows)}</div></details>'''
+
+
 def domains(runs):
     controls = ('<div class="actions"><div class="legend">' +
                 ''.join(f'<span class="{kind}-key"><i class="{kind}"></i>{label}</span>'
@@ -191,14 +204,74 @@ def domains(runs):
             values = "".join(column(i, r, "".join(project(by_id[i][uid], s) for s in stages))
                              for i, r in enumerate(runs))
             rows.append(f'<div class="grid proj"><span class="projectid">{text(uid)}</span>{values}</div>')
-        parts.append(f'''<details class="domain"><summary class="grid">
-        <span class="domainname"><svg class="chev" viewBox="0 0 16 16" stroke="currentColor"
-        fill="none" stroke-width="1.8" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>
-        {icon(name)}{name}</span>{summary}</summary><div class="items">{"".join(rows)}</div></details>''')
+        parts.append(domain_rows(name, summary, rows))
     findings = "".join(domain_note(runs, names, s) for s in stages)
     parts.append(f'<div class="finding">{icon("focus")}{findings}<small>Expand a domain for project times.</small></div>')
     board = grid(runs, "Domain", "".join(parts), "board")
     return f'<section class="domainset">{heading("domains","Domain results",controls)}{board}</section>'
+
+
+def speed_meter(summary, stage, peak):
+    if not summary.count:
+        return f'<span class="vx-none {stage}">No retries</span>'
+    coverage = (f"{summary.measured}/{summary.count}" if summary.measured != summary.count
+                else f"{summary.count} " + ("call" if summary.count == 1 else "calls"))
+    hover = (f"{summary.tokens:,} measured completion tokens · {summary.seconds:.2f} s · "
+             f"{summary.measured}/{summary.count} measured requests")
+    width = (summary.rate or 0) / peak * 100
+    return f'''<span class="vx-meter {stage}" title="{hover}">
+    <span class="vx-track"><i style="width:{width:.3f}%"></i></span>
+    <b>{summary.display}</b><small>{coverage}</small></span>'''
+
+
+def speed_board(runs, calls):
+    if not any(calls):
+        return f'<section id="speed">{speed.heading(False)}<p class="note">{speed.LEGACY}</p></section>'
+    # Use one axis across all projects, domains, rounds and models.
+    fastest = max((c.rate for group in calls for c in group if c.rate is not None), default=0)
+    unit = 10 ** math.floor(math.log10(fastest)) / 2 if fastest else 1
+    peak = math.ceil(fastest / unit) * unit if fastest else 1
+    recovery = any(c.retry for group in calls for c in group)
+
+    def cells(groups):
+        parts = []
+        for i, (first, retry) in enumerate(groups):
+            if not calls[i]:
+                value = '<span class="vx-none">Unavailable</span>'
+            else:
+                value = speed_meter(first, "vx-first", peak) + speed_meter(retry, "vx-retry", peak)
+            parts.append(column(i, runs[i], value))
+        return "".join(parts)
+
+    totals = [throughput.rounds(group) for group in calls]
+    body = [f'<div class="grid vx-all"><span class="domainname">Overall</span>{cells(totals)}</div>']
+    for domain in DOMAINS.values():
+        if domain not in runs[0]["domains"]:
+            continue
+        selected = [[c for c in group if c.domain == domain] for group in calls]
+        summary = cells([throughput.rounds(group) for group in selected])
+        ids = sorted(t["id"] for t in runs[0]["trials"] if DOMAINS[t["id"][:2]] == domain)
+        items = []
+        for uid in ids:
+            values = cells([throughput.rounds([c for c in group if c.project == uid]) for group in selected])
+            items.append(f'<div class="grid proj"><span class="projectid">{text(uid)}</span>{values}</div>')
+        body.append(domain_rows(domain, summary, items, "domain speed-domain"))
+
+    firsts = [pair[0] for pair in totals]
+    note = "Compare Round 1 on the same projects. Check coverage before comparing rates."
+    if all(t.measured == t.count and t.count for t in firsts):
+        best = max(t.rate for t in firsts)
+        leaders = [i for i, t in enumerate(firsts) if t.rate == best]
+        if len(leaders) == 1:
+            i = leaders[0]
+            note = (f'<b>{ascii_uppercase[i]} led Round 1 throughput</b> at {best:.1f} tok/s '
+                    f'and solved {runs[i]["overall"]["round1"]}/{firsts[i].count} on the first attempt.')
+    body.append(f'''<div class="finding">{icon("focus")}<p class="vx-first">{note}</p>
+    <p class="vx-retry"><b>Recovery workloads differ.</b> Only misses enter recovery, possibly with multiple retries.</p>
+    <small>Expand a domain for project rates.</small></div>''')
+    scale = f"All bars use a 0–{peak:g} tok/s scale. " if fastest else ""
+    return f'''<section id="speed">{speed.heading(recovery)}{grid(runs, "Tok/s", "".join(body), "board")}
+    <p class="vx-caption">{scale}{speed.CAPTION} Tokenizers can differ across models.</p></section>'''
 
 
 def efficiency(runs):
@@ -299,6 +372,11 @@ def metrics(r):
     seconds = c["round1_model_s"] + c["round2_model_s"]
     tokens = r.get("completion_tokens")
     yield "Completion throughput", measure(tokens/seconds if seconds and tokens is not None else None, "tok/s")
+    for title, group in zip(("Round 1", "Recovery"), throughput.rounds(throughput.requests(r["trials"]))):
+        yield title + " throughput", (f"{group.display} tok/s · {group.measured}/{group.count} measured"
+                                     if group.count else None)
+        yield title + " draft acceptance", (f"{group.acceptance:.1f}% · {group.drafts}/{group.count} reported"
+                                             if group.acceptance is not None else None)
     yield "Round 1 model time", measure(c["round1_model_s"], "s")
     yield "Round 2 model time", measure(c["round2_model_s"] if c["eligible"] else None, "s")
     yield "Summed project time", measure(c["round1_s"] + c["round2_s"], "s")
@@ -343,7 +421,8 @@ def render_comparison(data, mode):
     if not all(r.get("protocol") for r in runs):
         warning = ('<p class="note"><b>Legacy CSV.</b> Only project IDs can be matched across these runs. '
                    'Summed project time excludes run overhead. Protocol equivalence is unknown.</p>')
-    cards = "".join(card(i,r) for i,r in enumerate(runs))
+    calls = [throughput.requests(r["trials"]) for r in runs]
+    cards = "".join(card(i, r, calls[i]) for i, r in enumerate(runs))
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
@@ -352,6 +431,6 @@ def render_comparison(data, mode):
 <style>{stylesheet("comparison.css")}</style></head>
 <body class="{layout}" style="--runs:{n}">{headline(runs, mode)}{warning}
 <div class="cards leading">{cards}</div>{takeaway(runs)}
-{domains(runs)}{efficiency(runs)}{pairs(data)}{details(runs, mode)}
+{domains(runs)}{speed_board(runs, calls)}{efficiency(runs)}{pairs(data)}{details(runs, mode)}
 <footer><span>CodingTrials · Challenge 4 · {text(mode)}</span>
 <a href="#overview">Back to top {icon("up")}</a></footer></main></body></html>'''
