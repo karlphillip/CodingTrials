@@ -17,12 +17,31 @@ from controller import __main__ as cli
 from controller import advanced, frontier, monitor, scope, telemetry
 from controller.challenge import controls
 from controller.core.results import read
-from controller.rounds import attempt, protocol, report, runner
+from controller.rounds import attempt, protocol, report, runner, view
 from controller.tests.test_challenge import record
 from controller.tests.test_core import IMAGE
 from controller.tests.test_lab import answer, mock_worker
 from engineering import evaluate, transport
 from tools import operations
+
+
+class Scorecard(unittest.TestCase):
+    def test_fractional_and_whole_percentages(self):
+        self.assertEqual(view.percent(23, 24), "95.8%")
+        self.assertEqual(view.percent(5, 6), "83.3%")
+        self.assertEqual(view.percent(6, 6), "100%")
+        self.assertEqual(view.percent(0, 6), "0%")
+
+    def test_elapsed_time(self):
+        self.assertEqual(view.duration(2227.146), "37m 07s")
+        self.assertEqual(view.duration(3599.8), "1h 00m 00s")
+        self.assertEqual(view.duration(90061), "25h 01m 01s")
+        self.assertEqual(view.duration(0.7), "0.7 s")
+
+    def test_scored_plan_matches_original_challenge_four(self):
+        settings = protocol.settings("all", False, 131072, True, "sha256:" + "1"*64, "3.12.3")
+        self.assertEqual(fingerprint(settings),
+                         "b0084f3fed7e1d034a7ebd85cd300425022d94a365ab5bd33ff500de4145f1a7")
 
 
 class Rounds(unittest.TestCase):
@@ -123,6 +142,9 @@ class Rounds(unittest.TestCase):
         page = (self.folder/"report.html").read_text()
         self.assertNotIn("<test>", page)
         self.assertNotIn(answer(self.task), page)
+        self.assertIn('<td class="final">1/1 (100%)</td>', page)
+        self.assertIn("No recovery needed", page)
+        self.assertNotIn("0/0", page)
         with self.assertRaises(ValueError):
             runner.benchmark(self.args("--resume"))
         (self.folder/"report.html").write_text("changed")
@@ -135,6 +157,9 @@ class Rounds(unittest.TestCase):
         runner.benchmark(self.args())
         _, rows, stats = report.load(self.folder)
         self.assertEqual(stats["overall"]["recovered"], 1)
+        page = (self.folder/"report.html").read_text()
+        self.assertIn("0/1 budgeted (0%)</b>", page)
+        self.assertIn("1/1 recovered (100%)</b>", page)
         self.assertEqual(len(self.sent), 3)
         self.assertEqual(len({b["seed"] for _, b in self.sent}), 3)
         self.assertLess(self.sent[2][0], self.sent[1][0])
@@ -155,6 +180,9 @@ class Rounds(unittest.TestCase):
         self.assertNotIn("Arguments", prompt)
         self.assertNotIn("hidden", prompt)
         self.assertEqual(report.load(self.folder)[2]["overall"]["final"], 0)
+        page = (self.folder/"report.html").read_text()
+        self.assertIn('<td class="final">0/1 (0%)</td>', page)
+        self.assertIn("Time per solve</span><strong>—</strong>", page)
 
     def test_late_answer_discarded(self):
         clock = [0.]

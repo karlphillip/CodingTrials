@@ -7,7 +7,7 @@ from unittest.mock import patch
 from controller import collection, protocol
 from controller.core import protocol as core
 from engineering import evaluate
-from tools import manifest, operations
+from tools import manifest, operations, releases
 
 
 class SourceLayout(unittest.TestCase):
@@ -18,6 +18,8 @@ class SourceLayout(unittest.TestCase):
         self.assertEqual(operations.RELEASE,
                          "9b792b091c733d3e8906fa9243bde3a44727a927c7d373a363d8fb1c1a581316")
         self.assertEqual(protocol.source_id(),
+                         "1bf2f30d77870f5e3a6358e048d3e642252a12ef690b1dfcb3e0a74b10be26df")
+        self.assertEqual(releases.two_round_id(protocol.source_id()),
                          "272e63e8265882eb8794a33b2f0affb275520fc064ee0f8b18a37c4426195e1c")
         self.assertEqual(collection.code_id("challenge-4"),
                          "f72e3d137652426c9673b7f9d8ef7f8111f9a137161d948316f20357267a7bef")
@@ -66,3 +68,4 @@ class SourceLayout(unittest.TestCase):
                     self.assertNotEqual(protocol.code_id(), controller)
                     self.assertNotEqual(collection.code_id("complete"), pack)
                     self.assertEqual(protocol.code_id(), protocol.source_id())
+                    self.assertEqual(releases.two_round_id(protocol.source_id()), protocol.source_id())
