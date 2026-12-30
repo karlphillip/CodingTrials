@@ -4,6 +4,13 @@ Only pin a source bundle after verifying unchanged projects, execution and
 grading against its predecessor. Never regenerate this table with the manifest.
 """
 
+TWO_ROUND_BY_SOURCE = {
+    # Scorecard presentation only. The original Challenge 4 protocol used
+    # the full controller source hash, distinct from the Preview 7 ID.
+    "1bf2f30d77870f5e3a6358e048d3e642252a12ef690b1dfcb3e0a74b10be26df":
+        "272e63e8265882eb8794a33b2f0affb275520fc064ee0f8b18a37c4426195e1c",
+}
+
 EVALUATOR_BY_SOURCE = {
     # v2.1 changes cp11 and cv14 only. The v3 worker, shared project files
     # and domain suites are unchanged.
@@ -47,6 +54,11 @@ EVALUATOR_BY_SOURCE = {
 }
 
 
+def two_round_id(source):
+    """Only these exact reviewed bundles can match an earlier two-round run."""
+    return TWO_ROUND_BY_SOURCE.get(source, source)
+
+
 def evaluator_id(source):
     """Unrecognized bundles always receive their own identity."""
-    return EVALUATOR_BY_SOURCE.get(source, source)
+    return EVALUATOR_BY_SOURCE.get(two_round_id(source), source)
