@@ -171,4 +171,4 @@ The [benchmark projects](domains/) live at the repository root, grouped by domai
 
 Run `./codingtrials.sh test` or `.\codingtrials.cmd test` for framework regression tests. Host fixtures use a C++20 compiler named `g++` with sanitizers. The full native fixture suite runs on Linux. These checks use fixtures and do not benchmark your loaded model.
 
-[Repository map](domains/README.md) · [Contributing](AGENTS.md) · [Technical guides and archived protocols](docs/README.md) · [Apache 2.0](LICENSE)
+[Repository map](domains/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Technical guides and archived protocols](docs/README.md) · [Apache 2.0](LICENSE)
