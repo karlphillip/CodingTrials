@@ -5,6 +5,10 @@ grading against its predecessor. Never regenerate this table with the manifest.
 """
 
 EVALUATOR_BY_SOURCE = {
+    # Only the fresh worker build in tools/operations.py changed from 069988b.
+    # Existing workers, receipts, tasks and grading retain the same v3 identity.
+    "6fe3e3f5312250335d72bda4d109b450eaa0bb6cf89564e0fdcbb905d55df194":
+        "1da336e60bdd14784d25768008ab59f9628f13bca4546a305d16bb35dfffbe33",
     # Comparison-only statistics added after 5901943. Same Preview 7 evaluator.
     "86525b2bc8641423ec8ebecf2cc8e1a978b3da9c27640c897dfb702364fc6d54":
         "023ae2e11867621d52f9a477d7cfce0e98545d22347c9be436ecbeb92c00c2ac",

@@ -78,7 +78,7 @@ cd CodingTrials
 
 ### Prepare the worker once
 
-Check for the image with `docker image inspect local-engineering-bench:2` in the controller's Docker environment. **Only on a fresh installation with no existing image**, run `docker build -t local-engineering-bench:2 labworker`. The first build downloads packages. If a previously used image is missing, restore it to preserve comparability.
+Check for the image with `docker image inspect local-engineering-bench:2` in the controller's Docker environment. **Only on a fresh installation with no existing image**, run `python3 -B -m tools.build_worker` from the checkout root in the controller environment. This uses the [pinned Debian base](tools/docker/Dockerfile) and downloads packages at build time. Avoid building the frozen Dockerfile directly, which skips the pin. If a previously used image is missing, restore it to preserve comparability.
 
 ```sh
 ./controller.sh setup --profile complete --jobs 2
@@ -143,7 +143,7 @@ For the interactive **Textual** dashboard, install its dependencies once in a vi
 ```sh
 python3 -m venv ~/.venvs/codingtrials
 . ~/.venvs/codingtrials/bin/activate
-python -m pip install -r requirements-monitor.txt
+python -m pip install --require-hashes --only-binary=:all: -r requirements-monitor.txt
 ./controller.sh status runs/v4/complete/ModelA-all-projects --tui
 ```
 
