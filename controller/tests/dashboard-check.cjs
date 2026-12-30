@@ -64,6 +64,17 @@ function checkOverview() {
   assert.ok(ids["project-body"].textContent.includes(title));
   assert.ok([...ids.heat.nodes()].some(n => n.attrs.title === title));
   assert.ok([...ids.radar.nodes()].some(n => n.attrs.title === model));
+  const [project, detail, , otherDetail] = ids["project-body"].children;
+  const toggle = [...project.nodes()].find(n => n.tag === "button");
+  assert.equal(toggle.attrs["aria-controls"], detail.attrs.id);
+  assert.ok(detail.hidden);
+  toggle.onclick();
+  assert.equal(toggle.attrs["aria-expanded"], "true");
+  assert.ok(!detail.hidden && otherDetail.hidden);
+  assert.match(detail.textContent, /First replies/);
+  toggle.onclick();
+  assert.ok(detail.hidden);
+  assert.equal(toggle.attrs["aria-expanded"], "false");
   assert.equal(ids.cards.children.length, 3);
 }
 checkOverview();

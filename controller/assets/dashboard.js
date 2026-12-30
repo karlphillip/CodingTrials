@@ -365,10 +365,19 @@ function projectRow(project) {
   const toggle = el("button", {class: "toggle", "aria-expanded": false, "aria-controls": detail,
     "data-project": project.id}, el("span", {class: "arrow", "aria-hidden": true}, "›"),
     el("code", null, project.id), el("span", null, project.title));
+  const content = el("td", {colspan: 4 + results.length});
+  const detailRow = el("tr", {id: detail}, content);
+  detailRow.hidden = true;
+  toggle.onclick = () => {
+    const opening = detailRow.hidden;
+    if (opening) content.replaceChildren(...trialView(project.id));
+    detailRow.hidden = !opening;
+    toggle.setAttribute("aria-expanded", String(opening));
+  };
   const warnings = (flags.get(project.id) || []).flatMap(k => [el("br"), el("small", null, statusName(k))]);
   return [
     row(cell(toggle), cell(project.domain), cell(language(project)), cell(project.difficulty, warnings), results),
-    el("tr", {id: detail, hidden: ""}, el("td", {colspan: 4 + results.length}))
+    detailRow
   ];
 }
 
@@ -603,15 +612,6 @@ if (multi) {
     };
   });
 }
-$("project-body").onclick = e => {
-  const button = e.target.closest("[data-project]");
-  if (!button) return;
-  const detail = $(button.getAttribute("aria-controls"));
-  const opening = detail.hidden;
-  if (opening) detail.cells[0].replaceChildren(...trialView(button.dataset.project));
-  detail.hidden = !opening;
-  button.setAttribute("aria-expanded", String(opening));
-};
 for (const id of ["query", "domain", "filter", "sort"])
   $(id).oninput = () => { page = 0; projects(); };
 for (const id of ["prev", "next"])
