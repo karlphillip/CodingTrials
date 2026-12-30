@@ -11,6 +11,7 @@ from engineering import evaluate
 from tools import operations as ops
 
 from .core import protocol as pack
+from .rounds import protocol as rounds
 from . import calibration, catalog, collection, dashboard, protocol, report, runner, scope, study, monitor, runtime
 from .challenge import controls as challenge_controls
 
@@ -18,18 +19,19 @@ from .challenge import controls as challenge_controls
 def parse(argv):
     app = argparse.ArgumentParser(prog="controller", description="CodingTrials benchmark controller")
     cmds = app.add_subparsers(dest="action", required=True)
+    rounds.arguments(cmds, input_path)
     listing = cmds.add_parser("list", help="preview the selection without a model or worker")
     listing.add_argument("--json", action="store_true")
-    listing.add_argument("--profile", default="preview", choices=(*scope.RUNNABLE, *scope.PROFILES),
-                         help="complete runs every unique project. Use preview or a Challenge pack for a subset")
-    run = cmds.add_parser("run", help="benchmark all projects or one domain")
+    listing.add_argument("--profile", default="preview", choices=(*scope.PACKS, *scope.PROFILES),
+                         help="challenge-4 is the official pack. complete keeps the historical 88 projects")
+    run = cmds.add_parser("run", help="run a historical profile with its original scoring rules")
     controls = cmds.add_parser("native-controls", help="test trusted bundled controls only, no receipt")
     setup = cmds.add_parser("setup", help="verify this pack on the installed Docker worker")
     setup.add_argument("--jobs", type=int, default=2)
     doctor = cmds.add_parser("doctor", help="verify the selected worker receipt")
     doctor.add_argument("--require-ready", action="store_true")
     for cmd in (run, controls, setup, doctor):
-        cmd.add_argument("--profile", default="preview", choices=scope.RUNNABLE)
+        cmd.add_argument("--profile", default="preview", choices=scope.RUNNABLE if cmd is run else scope.PACKS)
     for cmd in (listing, run):
         cmd.add_argument("--confirmation", action="store_true",
                          help="five repeats per project under a separate Challenge protocol")
@@ -79,14 +81,14 @@ def parse(argv):
     compare = cmds.add_parser("compare", help="compare two completed runs with identical scope")
     compare.add_argument("left", type=input_path)
     compare.add_argument("right", type=input_path)
-    display = cmds.add_parser("dashboard", help="export verified v3 or v4 results as offline HTML and JSON")
+    display = cmds.add_parser("dashboard", help="export verified results as offline HTML and JSON")
     display.add_argument("folders", type=input_path, nargs="+", metavar="FOLDER")
     display.add_argument("--out", type=input_path, required=True, metavar="FILE.html")
     review = cmds.add_parser("calibrate", help="audit comparable results for saturation offline")
     review.add_argument("folders", type=input_path, nargs="+", metavar="FOLDER")
     review.add_argument("--out", type=input_path, metavar="FILE.json")
     args = app.parse_args(argv)
-    if getattr(args, "confirmation", False) and (args.profile not in scope.CHALLENGES or args.smoke):
+    if getattr(args, "confirmation", False) and (args.profile not in scope.CHALLENGES or args.profile not in scope.RUNNABLE or args.smoke):
         app.error("--confirmation requires a Challenge profile without --smoke")
     if args.action == "run":
         if args.budget and (args.profile not in scope.CHALLENGES or args.smoke or args.confirmation or args.match):
@@ -97,7 +99,7 @@ def parse(argv):
             app.error("--telemetry requires GPU monitoring")
     if args.action == "status" and args.tui and args.json:
         app.error("Choose either --tui or --json")
-    if hasattr(args, "domain"):
+    if hasattr(args, "domain") and args.action != "benchmark":
         if args.difficulty and len(args.difficulty) != 1:
             app.error("Specify --difficulty once")
         args.difficulty = args.difficulty[0] if args.difficulty else None
@@ -111,7 +113,10 @@ def main(argv=None):
     try:
         args = parse(argv)
         ops.verify_sources()
-        if args.action == "list":
+        if args.action == "benchmark":
+            from .rounds.runner import benchmark
+            benchmark(args)
+        elif args.action == "list":
             data = scope.inventory(args.domain, args.profile, args.smoke, args.confirmation, args.difficulty)
             if args.json:
                 ops.emit(data)
@@ -153,6 +158,15 @@ def main(argv=None):
                 LiveDashboard(args.folder).run()
             else:
                 monitor.show(args.folder, args.watch, args.json)
+        elif args.action in ("report", "pack") and rounds.is_current(args.folder):
+            from .rounds import report as current
+            if args.action == "pack":
+                current.archive(args.folder, args.out)
+            else:
+                print(current.lines(current.load(args.folder)[2]))
+        elif args.action == "compare" and (rounds.is_current(args.left) or rounds.is_current(args.right)):
+            from .rounds.report import comparison
+            ops.emit(comparison([args.left, args.right]))
         elif args.action == "report":
             manifest, _, stats = report.load(args.folder)
             print(report.lines(manifest, stats))
@@ -163,7 +177,11 @@ def main(argv=None):
         elif args.action == "calibrate":
             calibration.export(args.folders, args.out)
         elif args.action == "dashboard":
-            dashboard.export(args.folders, args.out)
+            if any(rounds.is_current(path) for path in args.folders):
+                from .rounds.report import export
+                export(args.folders, args.out)
+            else:
+                dashboard.export(args.folders, args.out)
             print("Dashboard", args.out)
             print("Dashboard data", args.out.with_suffix(".json"))
         return 0

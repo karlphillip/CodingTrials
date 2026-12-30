@@ -350,7 +350,8 @@
       "profiles": [
         "challenge-2",
         "challenge-3",
-        "complete"
+        "complete",
+        "challenge-4"
       ],
       "smoke_profiles": [
         "challenge-2"
@@ -358,7 +359,8 @@
       "goal": "Reorder telemetry across a wrapping sequence space.",
       "expected_result": "Updated base, pending mask and delivered payloads for each packet.",
       "framework_versions": [
-        "4"
+        "4",
+        "5"
       ]
     },
     {
@@ -369,13 +371,15 @@
       "profiles": [
         "challenge-2",
         "challenge-3",
-        "complete"
+        "complete",
+        "challenge-4"
       ],
       "smoke_profiles": [],
       "goal": "Allocate aligned staging memory with pinned and recycled handles.",
       "expected_result": "Alignment probe and allocation outcomes with valid remaining free capacity.",
       "framework_versions": [
-        "4"
+        "4",
+        "5"
       ]
     },
     {
@@ -386,13 +390,15 @@
       "profiles": [
         "challenge-2",
         "challenge-3",
-        "complete"
+        "complete",
+        "challenge-4"
       ],
       "smoke_profiles": [],
       "goal": "Route messages through periodic departures.",
       "expected_result": "Departure probe and earliest arrival per node with unreachable nodes marked.",
       "framework_versions": [
-        "4"
+        "4",
+        "5"
       ]
     },
     {
@@ -403,13 +409,15 @@
       "profiles": [
         "challenge-2",
         "challenge-3",
-        "complete"
+        "complete",
+        "challenge-4"
       ],
       "smoke_profiles": [],
       "goal": "Recover a journal after nested transactions and crashes.",
       "expected_result": "Flushability and correct live and durable state after each command.",
       "framework_versions": [
-        "4"
+        "4",
+        "5"
       ]
     },
     {
@@ -419,7 +427,8 @@
       "difficulty": "challenge",
       "profiles": [
         "challenge-3",
-        "complete"
+        "complete",
+        "challenge-4"
       ],
       "smoke_profiles": [
         "challenge-3",
@@ -428,7 +437,25 @@
       "goal": "Reuse aligned memory across transient render passes.",
       "expected_result": "An interval-overlap probe and optimal legal placement or an infeasible result.",
       "framework_versions": [
-        "4"
+        "4",
+        "5"
+      ]
+    },
+    {
+      "id": "CP-046",
+      "title": "Route periodic transfers with a consumable express pass",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-4"
+      ],
+      "smoke_profiles": [
+        "challenge-4"
+      ],
+      "goal": "Route on a periodic network with a fare budget and one express pass.",
+      "expected_result": "Optimal arrival time, total fare and pass usage, or evidence of infeasibility.",
+      "framework_versions": [
+        "5"
       ]
     }
   ]

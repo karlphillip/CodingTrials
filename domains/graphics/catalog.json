@@ -285,7 +285,8 @@
         "challenge",
         "challenge-2",
         "challenge-3",
-        "complete"
+        "complete",
+        "challenge-4"
       ],
       "smoke_profiles": [
         "challenge",
@@ -294,7 +295,8 @@
       "goal": "Project moving landmarks through nested frame changes.",
       "expected_result": "Stable two-frame projections preserving submillimeter camera motion.",
       "framework_versions": [
-        "4"
+        "4",
+        "5"
       ]
     },
     {
@@ -306,13 +308,15 @@
         "challenge",
         "challenge-2",
         "challenge-3",
-        "complete"
+        "complete",
+        "challenge-4"
       ],
       "smoke_profiles": [],
       "goal": "Collapse eligible mesh edges while preserving topology.",
       "expected_result": "Accepted collapses and final oriented faces in the prescribed order.",
       "framework_versions": [
-        "4"
+        "4",
+        "5"
       ]
     },
     {
@@ -324,13 +328,15 @@
         "challenge",
         "challenge-2",
         "challenge-3",
-        "complete"
+        "complete",
+        "challenge-4"
       ],
       "smoke_profiles": [],
       "goal": "Combine environment and point light sampling.",
       "expected_result": "Finite summed RGB estimates under extreme probability densities.",
       "framework_versions": [
-        "4"
+        "4",
+        "5"
       ]
     },
     {
@@ -342,13 +348,15 @@
         "challenge",
         "challenge-2",
         "challenge-3",
-        "complete"
+        "complete",
+        "challenge-4"
       ],
       "smoke_profiles": [],
       "goal": "Track a gimbal target within joint limits.",
       "expected_result": "Globally closest feasible poses even at singularities and unreachable targets.",
       "framework_versions": [
-        "4"
+        "4",
+        "5"
       ]
     },
     {
@@ -358,7 +366,8 @@
       "difficulty": "challenge",
       "profiles": [
         "challenge-3",
-        "complete"
+        "complete",
+        "challenge-4"
       ],
       "smoke_profiles": [
         "challenge-3",
@@ -367,7 +376,25 @@
       "goal": "Resolve subpixel depth and interpolate varying attributes.",
       "expected_result": "Per-sample winner IDs and perspective-correct attributes with empty markers.",
       "framework_versions": [
-        "4"
+        "4",
+        "5"
+      ]
+    },
+    {
+      "id": "CG-046",
+      "title": "Composite a priority volume with subtractive masks",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-4"
+      ],
+      "smoke_profiles": [
+        "challenge-4"
+      ],
+      "goal": "Resolve visibility and composite clipped volumes with subtractive masks.",
+      "expected_result": "Rounded intensity, material runs and per-interval coverage.",
+      "framework_versions": [
+        "5"
       ]
     }
   ]

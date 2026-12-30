@@ -110,3 +110,20 @@ jobs:
           python3 -B -m controller setup --profile challenge-3 --jobs 2
           python3 -B -m controller doctor --profile challenge-3 --require-ready
           python3 -B -m controller run ci --profile challenge-3 --telemetry --model fixture --context 131072 --base-url http://127.0.0.1:8080/v1 --plan
+
+  two-rounds:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify the two-round pack in Docker and plan without inference
+        run: |
+          python3 -B -m tools.build_worker
+          ./controller.sh setup --profile challenge-4 --jobs 2
+          ./controller.sh doctor --profile challenge-4 --require-ready
+          ./controller.sh benchmark CI --plan --model fixture --context 131072 \
+            --base-url http://127.0.0.1:8080/v1 --model-version fixture \
+            --effort high --drafting off --loops off --pictures off \
+            --strata-version fixture --engine-version fixture

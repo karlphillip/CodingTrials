@@ -1,0 +1,136 @@
+"""Challenge 4. The model card identifies the contestant, never the task schedule."""
+from datetime import date
+import os
+import platform
+import re
+from pathlib import Path
+
+from bench.tasks import fingerprint
+from engineering import evaluate, run
+from tools import operations as ops
+from tools.operations import need
+
+from .. import collection, frontier, protocol as legacy, scope, seeds
+from ..core import protocol as core
+from ..core.results import read
+
+VERSION = "5.0.0"
+RUNS = core.ROOT / "runs" / "v5" / frontier.PACK
+TOKENS = 16384
+SECONDS = 360
+CARD = ("model_name", "model_version", "effort", "context", "drafting", "loops",
+        "pictures", "strata_version", "engine_version", "date")
+
+
+def is_current(folder):
+    path = folder / "manifest.json"
+    return path.is_file() and read(path).get("protocol", {}).get("version") == VERSION
+
+
+def arguments(commands, input_path):
+    parser = commands.add_parser("benchmark", help="official two-round benchmark")
+    parser.add_argument("label")
+    parser.add_argument("--profile", choices=[frontier.PACK], default=frontier.PACK)
+    parser.add_argument("--domain", default="all", type=scope.canonical)
+    parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--plan", action="store_true")
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--match", type=input_path)
+    parser.add_argument("--effort-only", action="store_true",
+                        help="require --match with only the recorded effort and date differing")
+    for name in ("model", "base-url", "transport", "context"):
+        default = {"transport": "auto", "context": 131072}.get(name)
+        parser.add_argument("--"+name, type=int if name == "context" else str,
+                            default=os.getenv("LEB_"+name.upper().replace("-", "_")) or default)
+    parser.add_argument("--model-name", help="display name, defaults to served ID")
+    for name in ("model-version", "effort", "drafting", "strata-version", "engine-version"):
+        parser.add_argument("--"+name, required=True, help="record observed setting or unknown")
+    for name in ("loops", "pictures"):
+        parser.add_argument("--"+name, choices=("on", "off", "unknown"), required=True)
+
+
+def settings(domain, smoke, context, windows, image, python):
+    need(type(context) is int and context > TOKENS, "Leave context space for the task and output")
+    need(type(smoke) is bool and type(windows) is bool and re.fullmatch(r"sha256:[a-f0-9]{64}", image),
+         "Invalid runtime contract")
+    items = scope.projects(domain, smoke, frontier.PACK)
+    order = legacy.schedule(items, smoke, frontier.PACK, 1)
+    # Use the actual source fingerprint, never the legacy evaluator alias.
+    return dict(version=VERSION, python=python, code=legacy.source_id(), pack=frontier.PACK,
+                pack_code=collection.code_id(frontier.PACK), image=image,
+                smoke=smoke, ranked=not smoke and domain == "all", domain=domain,
+                tasks=[core.descriptor(t) for t in items], schedule=order, repeats=1,
+                generation_seeds=seeds.policy(order, "distinct"), retry_seed="repair-index-1-based",
+                temperature=0.2, context=context, windows=windows, gpu_sampling="auto",
+                telemetry="device-v1", round1=dict(max_tokens=TOKENS, timeout_s=SECONDS),
+                round2=dict(max_tokens=None, deadline_s=SECONDS, eligibility="strict-failure",
+                            feedback="development-only", selection="first-strict-pass"))
+
+
+def validate(m):
+    p, card = m["protocol"], m["card"]
+    need(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", m["label"]), "Invalid run label")
+    need(set(card) == set(CARD) and card["context"] == p["context"] and
+         date.fromisoformat(card["date"]).isoformat() == card["date"], "Invalid model card")
+    for value in [m["model"], *(card[k] for k in CARD if k != "context")]:
+        need(isinstance(value, str) and value.strip() and len(value) <= 160 and value.isprintable(),
+             "Use short, nonempty model metadata without control characters")
+    need(all(card[k] in ("on", "off", "unknown") for k in ("loops", "pictures")),
+         "Invalid loops or pictures setting")
+    expected = settings(p["domain"], p["smoke"], p["context"], p["windows"], p["image"], p["python"])
+    need(fingerprint(p) == m["protocol_id"] == fingerprint(expected), "Wrong two-round protocol")
+
+
+def match(m, reference):
+    need(m["protocol"]["ranked"] and m["protocol_id"] == reference["protocol_id"],
+         "Match requires the identical full scored two-round protocol")
+
+
+def effort_pair(m, reference):
+    """Match recorded variables only. This cannot attest to the server's behavior."""
+    fixed = set(CARD) - {"effort", "date"}
+    effort = {v["card"]["effort"].lower() for v in (m, reference)}
+    return (len(effort) == 2 and "unknown" not in effort
+            and m["model"] == reference["model"]
+            and all(m["card"][k] == reference["card"][k] and
+                    str(m["card"][k]).lower() != "unknown" for k in fixed))
+
+
+def plan(args):
+    from . import records, report
+
+    need(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", args.label), "Use a simple run label")
+    need(not args.effort_only or args.match, "An effort comparison needs --match")
+    need(args.model, "Specify the exact served --model ID")
+    ops.local_endpoint(args)
+    ops.linux_engine()
+    image = evaluate.image_id()
+    collection.verify(image, frontier.PACK)
+    p = settings(args.domain, args.smoke, args.context, args.windows, image, platform.python_version())
+    kind = "smoke" if args.smoke else "projects"
+    folder = RUNS / f"{args.label}-{args.domain}-{kind}"
+    archive = Path(str(folder) + ".zip")
+    need(not folder.is_symlink() and not archive.exists() and not archive.is_symlink(),
+         "Output already exists")
+    card = {k: getattr(args, k) for k in CARD if k != "date"}
+    card["model_name"] = card["model_name"] or args.model
+    card["date"] = run.utc()[:10]
+    if args.resume:
+        need(folder.is_dir() and not (folder/"complete.json").exists(), "Resume only an incomplete run")
+        old = read(folder/"manifest.json")
+        card["date"] = old["card"]["date"]
+    else:
+        need(not folder.exists(), "Use a fresh label or explicitly resume")
+    m = dict(label=args.label, model=args.model, base_url=args.base_url,
+             card=card, protocol=p, protocol_id=fingerprint(p))
+    validate(m)
+    if args.resume:
+        need(old == m, "Resume configuration differs")
+        records.checkpoints(folder, m)
+    if args.match:
+        reference = report.load(args.match)[0]
+        match(m, reference)
+        if args.effort_only:
+            need(effort_pair(m, reference), "Verify every model setting and change only reasoning effort")
+        report.fresh(legacy.comparison_path(folder), [folder, args.match])
+    return m, folder, archive

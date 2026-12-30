@@ -9,6 +9,16 @@ EVALUATOR_BY_SOURCE = {
     # Existing workers, receipts, tasks and grading retain the same v3 identity.
     "6fe3e3f5312250335d72bda4d109b450eaa0bb6cf89564e0fdcbb905d55df194":
         "1da336e60bdd14784d25768008ab59f9628f13bca4546a305d16bb35dfffbe33",
+    # Two-round runner is separate. Legacy schedules, workers and task
+    # descriptors are unchanged. Only the legacy CLI uses the first alias.
+    "272e63e8265882eb8794a33b2f0affb275520fc064ee0f8b18a37c4426195e1c":
+        "023ae2e11867621d52f9a477d7cfce0e98545d22347c9be436ecbeb92c00c2ac",
+    "fc0636f78f13107a79cc878a8a061ad11ae290e2ff778e48533671d98d61120a":
+        "6c7b831d2204e36641caa808b1b5b6bec5077318da1c0a9347fdc2373e575e67",
+    "1b17a9b349d3f0d6888cd4a47735d7f7faf8b92880d4a3362c2142af0f12d13c":
+        "9572cd424052da075a4f1fb3a1aaff321be3a919ea0aa587eb93da44a53389bc",
+    "46324f65ef78c4ea732bc403017346bcb1e9e52f3dd0873ec7314436d6ffd10e":
+        "3708f9e4dabd74e5eb91ad9141a4705a3ed07bc22a8527a925fd6185cba2fb4f",
     # Comparison-only statistics added after 5901943. Same Preview 7 evaluator.
     "86525b2bc8641423ec8ebecf2cc8e1a978b3da9c27640c897dfb702364fc6d54":
         "023ae2e11867621d52f9a477d7cfce0e98545d22347c9be436ecbeb92c00c2ac",

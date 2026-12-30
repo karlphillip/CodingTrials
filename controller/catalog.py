@@ -11,6 +11,7 @@ LEVELS = ("intermediate", "advanced", "expert", "challenge")
 
 def read(domains, profiles, root=None):
     records = {}
+    seen = set()
     for slug in domains:
         path = (root or ROOT / "domains") / slug / "catalog.json"
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -18,20 +19,27 @@ def read(domains, profiles, root=None):
              f"Invalid catalog header in {path}")
         for row in data["projects"]:
             key = row["id"]
-            need(isinstance(key, str) and key and key not in records, f"Duplicate or invalid project {key}")
+            need(isinstance(key, str) and key and key not in seen, f"Duplicate or invalid project {key}")
+            seen.add(key)
             need(all(isinstance(row[k], str) and row[k].strip()
                      for k in ("title", "goal", "expected_result")), f"Missing description for {key}")
             need(row["difficulty"] in LEVELS and row["language"] in ("py", "cpp"),
                  f"Invalid difficulty or language for {key}")
-            for field, allowed in (("profiles", profiles), ("smoke_profiles", row["profiles"])):
+            for field, allowed in (("profiles", (*profiles, "challenge-4")), ("smoke_profiles", row["profiles"])):
                 values = row[field]
                 need(isinstance(values, list) and len(values) == len(set(values))
                      and set(values) <= set(allowed), f"Invalid {field} for {key}")
-            need("complete" in row["profiles"] and len(row["profiles"]) >= 2,
+            current = "challenge-4" in row["profiles"]
+            legacy = "complete" in row["profiles"]
+            need((legacy and len(set(row["profiles"]) - {"challenge-4"}) >= 2)
+                 or row["profiles"] == ["challenge-4"],
                  f"Missing profile for {key}")
-            versions = ["3", "4"] if "preview" in row["profiles"] else ["4"]
+            versions = ["3", "4"] if "preview" in row["profiles"] else ["4"] if legacy else []
+            if current:
+                versions.append("5")
             need(row["framework_versions"] == versions, f"Invalid framework versions for {key}")
-            records[key] = dict(row, domain=slug)
+            if legacy or (current and "challenge-4" in profiles):
+                records[key] = dict(row, domain=slug)
     return records
 
 

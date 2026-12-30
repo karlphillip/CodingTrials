@@ -284,7 +284,8 @@
       "profiles": [
         "challenge-2",
         "challenge-3",
-        "complete"
+        "complete",
+        "challenge-4"
       ],
       "smoke_profiles": [
         "challenge-2"
@@ -292,7 +293,8 @@
       "goal": "Aggregate out-of-order events under duplicate delivery.",
       "expected_result": "Discard count and window sums ordered by exclusive end time.",
       "framework_versions": [
-        "4"
+        "4",
+        "5"
       ]
     },
     {
@@ -303,13 +305,15 @@
       "profiles": [
         "challenge-2",
         "challenge-3",
-        "complete"
+        "complete",
+        "challenge-4"
       ],
       "smoke_profiles": [],
       "goal": "Replay expiring leases and priority renewals.",
       "expected_result": "Waiting and active counts with sorted active IDs after each record.",
       "framework_versions": [
-        "4"
+        "4",
+        "5"
       ]
     },
     {
@@ -320,13 +324,15 @@
       "profiles": [
         "challenge-2",
         "challenge-3",
-        "complete"
+        "complete",
+        "challenge-4"
       ],
       "smoke_profiles": [],
       "goal": "Translate overlapping ranges while retaining collisions.",
       "expected_result": "Ordered maximal intervals of constant positive multiplicity.",
       "framework_versions": [
-        "4"
+        "4",
+        "5"
       ]
     },
     {
@@ -337,13 +343,15 @@
       "profiles": [
         "challenge-2",
         "challenge-3",
-        "complete"
+        "complete",
+        "challenge-4"
       ],
       "smoke_profiles": [],
       "goal": "Recover frames across escaped chunk boundaries.",
       "expected_result": "Error counts and valid payloads in stream order without checksum bytes.",
       "framework_versions": [
-        "4"
+        "4",
+        "5"
       ]
     },
     {
@@ -353,7 +361,8 @@
       "difficulty": "challenge",
       "profiles": [
         "challenge-3",
-        "complete"
+        "complete",
+        "challenge-4"
       ],
       "smoke_profiles": [
         "challenge-3",
@@ -362,7 +371,25 @@
       "goal": "Schedule inference under release times, dependencies and mode changes.",
       "expected_result": "Optimal reward, finishing time and tie-broken job order.",
       "framework_versions": [
-        "4"
+        "4",
+        "5"
+      ]
+    },
+    {
+      "id": "PY-046",
+      "title": "Optimize a sliding-window encoding with repeat distances",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-4"
+      ],
+      "smoke_profiles": [
+        "challenge-4"
+      ],
+      "goal": "Encode overlapping copies while tracking reusable distances.",
+      "expected_result": "Minimum bit cost, command count and canonical encoding.",
+      "framework_versions": [
+        "5"
       ]
     }
   ]
