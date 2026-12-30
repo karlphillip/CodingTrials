@@ -1,0 +1,15 @@
+#speed{scroll-margin:20px}
+.vx-switch{display:flex;gap:2px;min-width:0;padding:3px;background:#081d25;border:1px solid #2e505a;border-radius:10px;margin:0}
+.vx-switch label{display:block;position:relative}
+.vx-switch input{margin:0;position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.vx-switch span{display:block;color:var(--soft);font-size:13px;font-weight:600;padding:5px 16px;line-height:1.38;border:1px solid transparent;border-radius:7px}
+.vx-switch input:checked+span{color:var(--mint);background:#153d3f;border-color:#34615d}
+.vx-switch input:hover+span{color:white}
+.vx-switch input:focus-visible+span{outline:2px solid #fff;outline-offset:1px}
+.vx-switch legend{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+.vx-retry{display:none}
+#speed:has(#vx-retry:checked) .vx-first{display:none}
+#speed:has(#vx-retry:checked) .vx-retry{display:block}
+.vx-caption{color:var(--soft);font-size:13px;line-height:1.5;margin:12px 0}
+@media screen and (max-width:560px){#speed .sectionhead{align-items:flex-start;flex-direction:column;gap:12px}.vx-switch span{padding:5px 14px}}
+@media print{#speed{break-inside:avoid}.vx-switch{border:0}.vx-switch label:has(input:not(:checked)){display:none}}

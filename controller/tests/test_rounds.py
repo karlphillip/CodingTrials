@@ -150,7 +150,14 @@ class Rounds(unittest.TestCase):
         self.assertEqual(stats["framework_version"], m["protocol"]["version"])
         self.assertEqual(stats["revisions"], [rev])
         source = self.home/"standalone.csv"
-        source.write_bytes((self.folder/"trials.csv").read_bytes())
+        before = (self.folder/"complete.json").read_bytes()
+        csv_report.export_csv(self.folder, source)
+        self.assertEqual(source.read_bytes(), (self.folder/"trials.csv").read_bytes())
+        self.assertEqual(before, (self.folder/"complete.json").read_bytes())
+        with self.assertRaises(FileExistsError):
+            csv_report.export_csv(self.folder, source)
+        with self.assertRaisesRegex(ValueError, "outside"):
+            csv_report.export_csv(self.folder, self.folder/"new.csv")
         run = csv_report.read_trials(source)
         for k in ("domains", "overall", "card", "elapsed_s", "requests", "telemetry", "revisions", "completion_tokens"):
             self.assertEqual(run[k], stats[k])
@@ -307,6 +314,9 @@ class Rounds(unittest.TestCase):
         preview = (self.home/"preview.html").read_text(encoding="utf-8")
         self.assertIn("CSV preview · evidence unverified", preview)
         self.assertEqual(preview.count('class="domain"'), 4)
+        self.assertEqual(preview.count('class="vx-strip"'), 3)
+        self.assertEqual(preview.split('<section id="speed">')[1].split('</section>')[0],
+                         html.split('<section id="speed">')[1].split('</section>')[0])
         self.assertEqual(preview.count('class="assisted taskmarks"'), 3*24)
         self.assertIn("All solved", preview)
         with self.assertRaises(ValueError):

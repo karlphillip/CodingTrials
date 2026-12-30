@@ -135,7 +135,7 @@ def mesh():
 
 def stylesheet(name):
     return "".join(Path(__file__).with_name(k).read_text(encoding="utf-8")
-                   for k in ("report_base.css", name))
+                   for k in ("report_base.css", name, "throughput.css"))
 
 
 OUTCOMES = {"first": "Budgeted", "recovery": "Recovered", "miss": "Unsolved"}

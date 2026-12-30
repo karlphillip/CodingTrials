@@ -3,6 +3,7 @@ from datetime import date
 import math
 import re
 
+from . import speed_charts as speed, throughput
 from .report_parts import (DOMAINS, OUTCOMES, brand, build_label, dial, duration, icon, mesh,
                            model_title, outcome, percent, project_time, stylesheet, text)
 
@@ -29,8 +30,8 @@ def masthead(run, mode):
     calendar = f'<span class="date">{icon("date")} {text(when)}</span>' if when else ""
     return f'''<header id="overview"><div class="wrap top">
     <a class="brand" href="#overview" aria-label="CodingTrials overview">{brand()}{badge}</a>
-    <nav aria-label="Report"><a href="#domains">Domains</a><a href="#projects">Projects</a>
-    <a href="#details">Run details</a></nav>{calendar}</div></header>
+    <nav aria-label="Report"><a href="#domains">Domains</a><a href="#speed">Throughput</a><a href="#projects">Projects</a>
+    <a href="#details">Details</a></nav>{calendar}</div></header>
     <main class="wrap">
     <div class="mast">{mesh()}
     <div class="headline"><div class="kicker"><span>Challenge 4</span><i>/</i>
@@ -164,13 +165,15 @@ def domain_table(run):
             continue
         g = groups[domain]
         trials = sorted((r for r in run["trials"] if r["id"].startswith(prefix)), key=lambda r: r["id"])
+        rate, _ = throughput.rounds(throughput.requests(trials))
+        inline = (f'<a class="vx-inline" href="#speed">R1 · {rate.display} tok/s</a>' if rate.count else "")
         recovered = f'{g["recovered"]}/{g["eligible"]}' if g["eligible"] else "—"
         final, total = g["final"], g["projects"]
         score = f"{final}/{total} ({percent(final, total)})"
         first, second = g["round1_s"], g["round2_s"]
         minutes, seconds = divmod(round(first + second), 60)
         timed = f"{second:.1f} s" if g["eligible"] else "—"
-        body.append(f'''<tr><th scope="row"><span class="domainname">{icon(domain)}{domain}</span></th>
+        body.append(f'''<tr><th scope="row"><span class="domainname">{icon(domain)}{domain}</span>{inline}</th>
         <td class="tiles"><div>{"".join(tile(row) for row in trials)}</div></td>
         <td class="budget" data-title="Budgeted">{g["round1"]}/{total}</td>
         <td class="rec" data-title="Recovered">{recovered}</td>
@@ -194,6 +197,7 @@ def project_row(row, peak):
     style = outcome(row)
     retries = row["retries"] if "retries" in row else len(row["requests"]) - 1
     first, second = row["round1_s"], row["round2_s"]
+    r1, r2 = throughput.rounds(throughput.requests([row]))
     status = row["direct"]["status"]
     initial = "Runtime error" if status == "run_error" else text(status.replace("_", " ").capitalize())
     timed = f"{second:.2f} s" if second is not None else "—"
@@ -203,8 +207,8 @@ def project_row(row, peak):
     <td class="outcome"><span class="{style}">{icon(style)}{label}</span></td>
     <td class="initial" data-title="First result">{initial}</td>
     <td class="projectplot">{time_bar(first, second, peak, "smtrack")}</td>
-    <td class="num rone" data-title="Round 1">{first:.2f} s</td>
-    <td class="num rtwo" data-title="Round 2">{timed}</td>
+    <td class="num rone" data-title="Round 1">{first:.2f} s{speed.project_speed(r1)}</td>
+    <td class="num rtwo" data-title="Round 2">{timed}{speed.project_speed(r2)}</td>
     <td class="num retries" data-title="Retries">{retries}</td>
     <td class="num totals" data-title="Total">{project_time(row):.2f} s</td></tr>'''
 
@@ -217,7 +221,7 @@ def project_table(run):
     filters = "".join(f'<a id="show-{k}" href="#show-{k}">{OUTCOMES.get(k, "All")} <span>{n}</span></a>'
                       for k, n in counts.items() if n)
     return f'''<section id="projects" aria-labelledby="phead">
-    <div class="sectionhead"><h2 id="phead">Project timing</h2>
+    <div class="sectionhead"><h2 id="phead">Project timing and speed</h2>
     <div class="filters" role="group" aria-label="Filter by outcome">{filters}</div></div>
     <div class="panel breakdown"><table><thead><tr>
     <th>Project</th><th>Outcome</th><th>First result</th><th class="projectplot">Time by round</th>
@@ -225,7 +229,8 @@ def project_table(run):
     <th class="num"><i class="swatch recovery"></i>Round 2</th>
     <th class="num retries">Retries</th><th class="num totals" aria-sort="descending">Total ↓</th></tr></thead>
     <tbody>{"".join(project_row(row, peak) for row in rows)}</tbody></table>
-    <div class="finding">{icon("info")}<p>Project times include grading. Each missed project gets one
+    <div class="finding">{icon("info")}<p>Project times include grading. Rates use only model request time.
+    Each missed project gets one
     360-second recovery window, shared across retries. A submission made before the deadline can
     finish grading later. A dash means the project skipped recovery.</p></div></div></section>'''
 
@@ -303,6 +308,7 @@ def details(run, mode):
 
 
 def render_single(run, mode):
+    calls = throughput.requests(run["trials"])
     style = stylesheet("scorecard.css")
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -310,7 +316,8 @@ def render_single(run, mode):
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>{text(run["label"])} · Challenge 4 · CodingTrials</title>
 <style>{style}</style></head>
-<body>{masthead(run, mode)}{overview(run)}{warning(run)}{domain_table(run)}
+<body>{masthead(run, mode)}{overview(run)}{speed.overview(calls)}{warning(run)}{domain_table(run)}
+{speed.single(calls, run["domains"])}
 {project_table(run)}{details(run, mode)}
 <footer>{brand()}<a href="#overview">Back to top {icon("up")}</a></footer>
 </main></body></html>'''
