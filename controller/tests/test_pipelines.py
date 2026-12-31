@@ -13,7 +13,7 @@ from controller.tests.test_core import IMAGE
 from controller.tests.test_lab import answer
 from domains.cpp import scheduling
 from domains.graphics import rendering
-from domains.python import coding, streaming
+from domains.python import coding, legacy_pipeline, streaming
 from domains.vision import imaging
 from tools import comparison_report
 
@@ -133,6 +133,17 @@ class Inventory(TestCase):
 
 
 class Anchors(TestCase):
+    def test_savepoint_development_exposes_midpoint_heuristic(self):
+        task = next(t for t in pipelines.suite() if t.id == "PY-062")
+        (row,) = task.cases[task.dev - 1]
+        h, w, a, b, c = row[:5]
+        self.assertEqual((h, w, a, b, c), (5, 5, 0, 0, 0))
+        x = [row[i : i + w] for i in range(5, len(row), w)]
+        resolved = streaming.optimal(streaming.journal(x, False), False)
+        self.assertEqual(legacy_pipeline.tiles(resolved, False), [28, 1])
+        self.assertEqual(coding.cuts_bottom(resolved, False), [23, 1])
+        self.assertEqual(task.expected[task.dev - 1][-2:], [23, 1])
+
     def test_stream_minimum_copy(self):
         # A spurious length-one copy ties the correct final literal.
         for f in (coding.stream, coding.stream_forward):

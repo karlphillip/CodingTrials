@@ -114,7 +114,7 @@ PILOT_BY_SOURCE = {
 def scoring_id(source):
     """Preserve Challenge 5 scoring across reviewed diagnostic and separate-pack additions."""
     if source in (
-        "a446a864f710666a9fc5b7b7f65b2b21fb5ed44c3c7107b0c17ce282a1121cd8",  # Challenge 6 added
+        "b81fdffdbabfaaf7e9972683145d997c2bbdd0b0a02ff746d54bc5af699ddf30",  # Challenge 6 added
         "46a509db01ed09aa5897022a9ee80909d72f6ae7c1b11afeb5d61e706e3212e6",
         "2053a6bf554ac42978f6e21c87a57bcddd3f82feaa022c5b459ed750e5f7f508",
     ):

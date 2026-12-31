@@ -191,6 +191,10 @@ def cases(key):
     for i, (h, w) in enumerate(shapes):
         flags = 0 if i < DEV else [1, 2, 4, 3, 5, 6, 7][(i - 5) % 7]
         values = [draw() for _ in range(h * w)]
+        if key == "PY-062" and i == 3:
+            # A noncentral cut beats the legacy midpoint heuristic. Keep the
+            # original draws above so later cases retain the same inputs.
+            values = [1] * (h * w)
         if i == 10:
             values = [0] * (h * w)
         if i == 15:
