@@ -173,7 +173,7 @@ def model_title(run):
     return f"{text(title)} <span>{text(size.upper())}</span>", version
 
 
-def dial(counts):
+def dial(counts, primary=False):
     total, solved = counts["projects"], counts["final"]
     scores = (["first"] * counts["round1"] + ["recovery"] * counts["recovered"]
               + ["miss"] * (total - solved))
@@ -196,6 +196,9 @@ def dial(counts):
         arc = (f"M {point(start,133)} A 133 133 0 {large} 1 {point(end,133)} "
                f"L {point(end,114)} A 114 114 0 {large} 0 {point(start,114)}Z")
         paths.append(f'<path class="{style}" d="{arc}"/>')
+    label = "Round 1" if primary else "Final score"
+    if primary:
+        solved = counts["round1"]
     score = percent(solved, total)
     return f'''<div class="dial">
     <svg viewBox="0 0 300 300" fill="none" aria-hidden="true">
@@ -203,10 +206,11 @@ def dial(counts):
     <circle cx="150" cy="150" r="103" stroke="#326059" opacity=".8"/>
     <g fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width="2">
     {"".join(paths)}</g></svg>
-    <div class="face" role="group" aria-label="Final score {solved}/{total} ({score})">
-    <span class="over">Final score</span><strong>{score[:-1]}<span>%</span></strong>
+    <div class="face" role="group" aria-label="{label} {solved}/{total} ({score})">
+    <span class="over">{label}</span><strong>{score[:-1]}<span>%</span></strong>
     <span class="dialcount"><b>{solved}</b> of {total} solved</span></div></div>'''
 
 
 def pack_title(run):
-    return "Challenge 5 pilot" if run.get("pack") == "challenge-5-pilot" else "Challenge 4"
+    return {"challenge-5-pilot": "Challenge 5 pilot", "challenge-5": "Challenge 5",
+            "challenge-5-calibration": "Challenge 5 calibration"}.get(run.get("pack"), "Challenge 4")

@@ -20,6 +20,8 @@ from tools.releases import evaluator_id
 from ..core import protocol as pack
 from ..core.catalog import CORE, DEV, ROOT, TOTAL
 from ..scope import CHALLENGES
+from ..catalog import COLLECTION
+from ..collection_tasks import IDS as COLLECTION_IDS
 
 RECEIPTS = ROOT / "checks" / "challenge"
 
@@ -31,7 +33,9 @@ def source_id(profile):
              ROOT / "controller" / "expanded.py", ROOT / "controller" / "advanced.py"]
     if profile == "challenge-4":
         paths.append(ROOT / "controller" / "frontier.py")
-    if profile == "challenge-5-pilot":
+    if profile in COLLECTION:
+        paths.append(ROOT / "controller" / "collection_tasks.py")
+    if profile == "challenge-5-pilot" or profile in COLLECTION:
         paths.append(ROOT / "controller" / "pilot.py")
     return fingerprint([CHALLENGES[profile].PACK, pack.code_id(), {
         f.relative_to(ROOT).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest() for f in paths
@@ -56,6 +60,9 @@ def baseline(indices):
 
 def validate(t, record):
     need(set(record) == {"reference", "starter", *t.controls}, "Missing controls for " + t.id)
+    strict = t.id in COLLECTION_IDS
+    if strict:
+        need(len(t.controls) == 4 and "alternate" in t.controls, "Expected two solutions and three faults")
     for name, builds in record.items():
         bad = builds["release"]
         failures(bad)
@@ -65,7 +72,12 @@ def validate(t, record):
         elif name == "starter":
             baseline(bad)
         else:
+            if strict:
+                need(all(i >= DEV for i in bad), f"{t.id} {name} must pass development")
             need(any(i >= DEV for i in bad), f"{t.id} withheld cases missed {name}")
+    if strict:
+        signatures = {tuple(record[k]["release"]) for k in t.controls if k != "alternate"}
+        need(len(signatures) == 3, f"{t.id} faults must fail distinct sets of withheld cases")
     return dict(pack.descriptor(t), baseline_failed=record["starter"]["release"])
 
 

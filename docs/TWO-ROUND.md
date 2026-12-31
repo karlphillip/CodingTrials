@@ -83,6 +83,69 @@ Use the first **scored** folder as `--match RUN_FOLDER` for each later scored ru
 
 For an effort experiment, first run High and then change only the effort to X-High in the serving UI if supported. Keep the actual model, version, context, drafting, loop setting, picture input, software, machine, display configuration, power and other sampling settings fixed. For X-High use `--match PATH_TO_HIGH --effort-only`. This checks recorded settings, requires known values and rejects unchanged effort. The same models can be included in the wider dashboard. Inspect per-project wins, losses, truncations, timed recoveries, elapsed and model time. A larger final score may reflect both speed and reasoning. Compare budgeted success separately.
 
+## Challenge 5
+
+The full `challenge-5` collection schedules 32 new projects. Each domain contributes IDs 053 through 060. The original pilot and Challenge 4 remain available with their existing receipts and protocol IDs. Challenge 4 stays the default while the difficulty of the new collection is measured.
+
+| Domain | Projects in ID order |
+| --- | --- |
+| Python | Ordered async fan-out, schema changes, versioned quantiles, crew rotation, event-time joins, shared async cache, formula engine, optimal byte patches |
+| C++ | Concurrent image pool, stable iterators, work stealing, SPSC queue, callback dispatcher, allocator-aware storage, lazy ranges, constrained routing |
+| Vision | Feature crossings, tiled segmentation, planar stabilization, rolling shutter, stereo matching, pose disambiguation, panorama seams, trajectory stitching |
+| Graphics | Scene graph edits, skinning, clipped multisampling, hierarchical depth, render graph scheduling, temporal reconstruction, sparse media, cross-queue barriers |
+
+### Prepare and compare runs
+
+Use the usual worker image. Each profile needs its own setup receipt. These checks and the plan send no model requests.
+
+```powershell
+.\controller.cmd list --profile challenge-5
+.\controller.cmd setup --profile challenge-5 --jobs 2
+.\controller.cmd doctor --profile challenge-5 --require-ready
+.\controller.cmd threadcheck --repeats 3
+.\controller.cmd benchmark ModelA --profile challenge-5 --config model.local.json --plan
+```
+
+For a smaller calibration run, use `challenge-5-calibration` in setup, doctor, benchmark and paths. It takes PY-053/058, CP-053/055, CV-053/057 and CG-053/057 from the new collection. These eight overlap the full collection, so disclose prior exposure when interpreting results. A complete calibration run supports descriptive matching under its own protocol. Smoke runs take project 053 in each selected domain and cannot be matched.
+
+When ready for inference, choose a fresh label per run and check that each settings file describes the model actually loaded.
+
+```powershell
+.\controller.cmd benchmark ModelA --profile challenge-5 --config model.local.json
+.\controller.cmd benchmark ModelB --profile challenge-5 --config other.local.json `
+    --match runs/v5/challenge-5/ModelA-all-projects
+```
+
+Only the full 32-project selection is ranked for Challenge 5. **Round 1 is the primary score**. Report recovered projects over eligible first-round misses and the final total separately. The shared recovery window, first strict pass, token budgets, generation seeds and development-only feedback follow the same rules as Challenge 4. A hidden rejection counts one response that passed development and failed withheld grading, including repair responses. Active time per final solve divides the sum of active session durations by final solves. It is unavailable when no project passes.
+
+Setup checks 896 cases across the collection. Each project has two correct implementations, a starter and three intentionally faulty implementations. Every faulty implementation must pass all four development cases and fail at least one of the 24 withheld cases. Each of the three defects must fail a different set of withheld cases. The starter must both pass and fail withheld cases. C++ and graphics require agreement between optimized and ASan/UBSan builds. Controls establish that specific defects are detected. Model difficulty requires separate measurements.
+
+### Multithreading checks
+
+The scored worker runs real C++20 threads in these four projects. Barriers, latches, stop tokens and explicit handoffs control progress. The probes check observed behavior without scoring wall-clock speed. The worker deadline bounds deadlocks.
+
+| ID | Behavior checked |
+| --- | --- |
+| CP-053 | Concurrent publication, alias ownership, stale generations and last-reader release |
+| CP-055 | Persistent worker identity, local LIFO and remote FIFO order, cyclic stealing, cooperative stop, rejection and joins |
+| CP-056 | Full and empty boundaries, capacity one, non-power-of-two wraparound and ordered concurrent transfers |
+| CP-057 | Snapshot order, reentrant mutation, replacement, throwing callbacks and retired capture lifetime |
+
+`threadcheck` is an additional diagnostic. It first requires ThreadSanitizer to identify a known data race. A separate instrumented build checks both trusted solutions on all 28 traces per project, twice by default. Choose 1 to 10 repetitions. A failed initialization or unsupported host is a diagnostic failure. A clean run cannot establish lock freedom or prove all possible interleavings safe. This command never changes scores or writes a setup receipt.
+
+To check the passing answers of a completed full or C++ run, use the original Docker image and receipt. The controller verifies the sealed evidence before replay. Only Docker executes saved answers.
+
+```powershell
+.\controller.cmd threadcheck --replay runs/v5/challenge-5/ModelA-all-projects --repeats 3
+```
+
+For development on a trusted Linux host, these commands exercise bundled sources only. They require a C++20 compiler with sanitizer runtimes, Python, NumPy and OpenCV. Native checks leave Docker readiness unchanged.
+
+```bash
+./controller.sh native-controls --profile challenge-5
+./controller.sh threadcheck --native --repeats 3
+```
+
 ## Challenge 5 pilot
 
 Run the pilot explicitly with `benchmark --profile challenge-5-pilot`. It uses the two-round budget, repair policy and isolated CPU worker. It has a separate receipt, schedule, protocol identity and output directory. All pilot runs are **unranked**. The historical design inventory called `pilot` remains separate.

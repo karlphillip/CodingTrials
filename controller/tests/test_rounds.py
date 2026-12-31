@@ -280,6 +280,45 @@ class Rounds(unittest.TestCase):
         self.assertEqual(len(self.sent), 1)
         self.assertEqual(report.load(self.folder)[2]["overall"]["round1"], 1)
 
+    def test_challenge_five_sealed_run_csv_and_repair(self):
+        self.enterContext(patch.object(protocol, "COLLECTION_RUNS", self.home))
+        items = scope.projects("all", profile="challenge-5")
+        tasks = {t.id: t for t in items}
+        args = self.args("--profile", "challenge-5", subset=False, label="full")
+        m, folder, archive = protocol.plan(args)
+        self.assertEqual(folder.parent, self.home/"challenge-5")
+        order = [tasks[k] for k, _ in m["protocol"]["schedule"]]
+        self.queue = [answer(order[0])] + [answer(t) for t in order]
+        normal, first = mock_worker(items), mock_worker([order[0]], hidden_miss=True)
+        self.fake = lambda job: (first if len(self.sent) == 1 else normal)(job)
+        runner.benchmark(args)
+        self.assertTrue(archive.exists())
+        self.assertEqual(len(self.sent), 33)
+        self.assertTrue(self.sent[1][1]["messages"][-1]["content"].startswith("Review your solution"))
+        _, _, stats = report.load(folder)
+        portable = csv_report.read_trials(folder/"trials.csv")
+        for run in (stats, portable):
+            self.assertTrue(run["ranked"])
+            self.assertEqual(run["pack"], "challenge-5")
+            self.assertEqual(run["hidden_rejections"], 1)
+            totals = run["overall"]
+            self.assertEqual((totals["round1"],totals["recovered"],totals["final"]), (31,1,32))
+        page = (folder/"report.html").read_text()
+        self.assertIn("Round 1 31/32", page)
+        self.assertIn("Final 32/32", page)
+        self.assertIn("Development passes rejected by hidden checks 1", page)
+        self.assertIn("Challenge 5", view.render(dict(runs=[portable],csv=True)))
+        copy = self.home/"other.csv"
+        copy.write_bytes((folder/"trials.csv").read_bytes())
+        paired = csv_report.compare([folder/"trials.csv", copy])
+        self.assertEqual(list(paired["paired"]["domain_sizes"].values()), [8]*4)
+        self.assertIn('value="direct" checked', view.render(paired))
+        copy.write_text(copy.read_text().replace("CP-060", "CP-052"))
+        with self.assertRaisesRegex(ValueError, "Challenge 5 scope"):
+            csv_report.read_trials(copy)
+        matched = self.args("--profile", "challenge-5", "--match", str(folder), subset=False, label="next")
+        self.assertEqual(protocol.plan(matched)[0]["protocol_id"], m["protocol_id"])
+
     def test_pilot_evidence_csv_and_match(self):
         self.enterContext(patch.object(protocol, "PILOT_RUNS", self.home/pilot.PACK))
         items = pilot.suite()

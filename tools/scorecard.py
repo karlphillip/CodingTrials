@@ -11,6 +11,8 @@ def render(data):
     mode = "Official" if first["ranked"] else "Unranked smoke" if first["smoke"] else "Unranked subset"
     if first.get("pack") == "challenge-5-pilot" and not first["smoke"]:
         mode = "Unranked pilot" if first["overall"]["projects"] == 8 else "Unranked subset"
+    if first.get("pack") == "challenge-5-calibration" and not first["smoke"]:
+        mode = "Unranked calibration"
     if data.get("csv"):
         mode = "CSV preview · evidence unverified"
     if len(runs) == 1:

@@ -449,6 +449,235 @@
         "data_format": "json-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CV-053",
+      "title": "Feature tracks through crossings",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "smoke_profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "goal": "Identify moving markers despite contrast reversal and simultaneous disappearance.",
+      "expected_result": "Return quarter-pixel centers in identity order with explicit absence flags.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "feature-crossings",
+        "task_type": "implementation",
+        "skills": [
+          "OpenCV",
+          "moments",
+          "tracking"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-054",
+      "title": "Tiled instance segmentation",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Combine overlapping padded masks without mixing classes.",
+      "expected_result": "Recover canonical component IDs, area, moments and perimeter including holes.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "tiled-instances",
+        "task_type": "repair",
+        "skills": [
+          "OpenCV",
+          "segmentation",
+          "connected components"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-055",
+      "title": "Planar stabilization with parallax",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Compose planar transforms from masked correspondences.",
+      "expected_result": "Project held-out landmarks or reject missing and rank-deficient links.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "planar-motion",
+        "task_type": "implementation",
+        "skills": [
+          "homography",
+          "linear algebra",
+          "parallax"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "absolute-1e-6"
+      }
+    },
+    {
+      "id": "CV-056",
+      "title": "Rolling-shutter correction",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reproject a known plane using the camera center at each row time.",
+      "expected_result": "Produce the exact nearest-neighbor pixels and coverage mask in both readout directions.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "rolling-shutter",
+        "task_type": "implementation",
+        "skills": [
+          "camera calibration",
+          "interpolation",
+          "image warping"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-057",
+      "title": "Asynchronous stereo reconstruction",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "smoke_profiles": [],
+      "goal": "Match asynchronous frames and recover original sensor coordinates.",
+      "expected_result": "Return optimal frame pairs and triangulated depths, rejecting points behind the cameras.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "stereo-join",
+        "task_type": "repair",
+        "skills": [
+          "triangulation",
+          "calibration",
+          "sequence alignment"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "absolute-1e-6"
+      }
+    },
+    {
+      "id": "CV-058",
+      "title": "Pose selection for a planar target",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Filter candidate poses against observations across multiple frames.",
+      "expected_result": "Return the unique valid rigid transform or distinguish ambiguity from rejection.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "planar-pose",
+        "task_type": "implementation",
+        "skills": [
+          "pose estimation",
+          "reprojection",
+          "cheirality"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "absolute-1e-6"
+      }
+    },
+    {
+      "id": "CV-059",
+      "title": "Occlusion-aware panorama seam",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Optimize exposure-corrected seams across cyclic frames with scene cuts.",
+      "expected_result": "Minimize total energy subject to masks, bend costs and temporal penalties.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "panorama-seam",
+        "task_type": "repair",
+        "skills": [
+          "image stitching",
+          "dynamic programming",
+          "temporal coherence"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-060",
+      "title": "Multi-camera trajectory stitching",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Associate tracklets across cameras with corrected travel windows.",
+      "expected_result": "Minimize transition and missing-link cost with canonical successor IDs.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "trajectory-links",
+        "task_type": "implementation",
+        "skills": [
+          "data association",
+          "matching",
+          "clock synchronization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

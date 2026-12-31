@@ -515,6 +515,238 @@
         "data_format": "length-prefixed-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CP-053",
+      "title": "Concurrent image buffer pool",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "smoke_profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "goal": "Publish versioned images while readers pin individual pixels.",
+      "expected_result": "Keep old views alive, reject stale versions and release the image after the last reader.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "frame-pool",
+        "task_type": "implementation",
+        "skills": [
+          "multithreading",
+          "smart pointers",
+          "RAII",
+          "aliasing"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-054",
+      "title": "Stable iterators across container mutations",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Transfer ranges between lists or within one list, then optionally erase a node.",
+      "expected_result": "Preserve object identity, order, valid iterators and exact destruction counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "stable-splice",
+        "task_type": "repair",
+        "skills": [
+          "STL",
+          "iterators",
+          "node lifetime"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-055",
+      "title": "Cancellable work-stealing thread pool",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement a worker pool with owner queues, stealing and cooperative shutdown.",
+      "expected_result": "Run jobs on the correct worker, discard queued work on stop and join every thread.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "work-stealing",
+        "task_type": "implementation",
+        "skills": [
+          "multithreading",
+          "stop tokens",
+          "condition variables",
+          "STL"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-056",
+      "title": "Lock-free SPSC circular buffer",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement a bounded lock-free single-producer single-consumer FIFO.",
+      "expected_result": "Transfer every integer in order across full, empty, capacity-one and wrap boundaries.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "spsc",
+        "task_type": "implementation",
+        "skills": [
+          "multithreading",
+          "atomics",
+          "memory ordering"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-057",
+      "title": "Thread-safe callback dispatcher",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Dispatch a priority snapshot concurrently with registration and removal.",
+      "expected_result": "Preserve snapshot order, allow reentrant changes and release retired listeners safely.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "snapshot-dispatch",
+        "task_type": "repair",
+        "skills": [
+          "multithreading",
+          "STL",
+          "reentrancy",
+          "smart pointers"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-058",
+      "title": "Allocator-aware type-erased container",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Store move-only callables with inline and aligned remote storage.",
+      "expected_result": "Respect allocator ownership and retain both values if a cross-resource move fails.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "erased-storage",
+        "task_type": "implementation",
+        "skills": [
+          "type erasure",
+          "polymorphic allocators",
+          "exception safety"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-059",
+      "title": "Lazy range-processing pipeline",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Build a composable lazy view over a borrowed sequence.",
+      "expected_result": "Honor filtering, direction and limits while measuring each requested element lazily.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "range-view",
+        "task_type": "implementation",
+        "skills": [
+          "STL",
+          "C++20 ranges",
+          "lazy evaluation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-060",
+      "title": "Optimal routing under resource constraints",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Find a route under a fare cap, permit checks and a single-use discount.",
+      "expected_result": "Return the canonical optimum across time, paid fare, edge count and node order.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "resource-routing",
+        "task_type": "implementation",
+        "skills": [
+          "graph algorithms",
+          "STL",
+          "resource constraints"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

@@ -454,6 +454,235 @@
         "data_format": "length-prefixed-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CG-053",
+      "title": "Atomic scene graph edits",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "smoke_profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "goal": "Validate simultaneous edits to a transform hierarchy.",
+      "expected_result": "Reject cyclic changes atomically and compute updated world transforms and bounds.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "scene-hierarchy",
+        "task_type": "implementation",
+        "skills": [
+          "scene graphs",
+          "affine transforms",
+          "transactions"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-054",
+      "title": "Skinned mesh frames",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Rebuild the surface frame after morphing and skinning a triangle.",
+      "expected_result": "Preserve tangent handedness at mirrored seams and handle degeneracy consistently.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "skin-frames",
+        "task_type": "implementation",
+        "skills": [
+          "skinning",
+          "tangent frames",
+          "UV seams"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "absolute-1e-6"
+      }
+    },
+    {
+      "id": "CG-055",
+      "title": "Clipped multisample rasterization",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Resolve projected triangles at four subpixel locations.",
+      "expected_result": "Apply clip rules, shared-edge ownership, depth ties and perspective attributes consistently.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "multisampling",
+        "task_type": "repair",
+        "skills": [
+          "rasterization",
+          "clipping",
+          "perspective interpolation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "absolute-1e-6"
+      }
+    },
+    {
+      "id": "CG-056",
+      "title": "Conservative hierarchical depth",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Classify suffix rectangles of an irregular depth buffer.",
+      "expected_result": "Return conservative visibility for uncovered pixels and both depth conventions.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "depth-pyramid",
+        "task_type": "implementation",
+        "skills": [
+          "visibility",
+          "reversed depth",
+          "range queries"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-057",
+      "title": "Weighted render graph scheduling",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "smoke_profiles": [],
+      "goal": "Choose an executable pass order minimizing transient memory.",
+      "expected_result": "Meet all dependencies and achieve the optimal allocation cost or reject a cycle.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "transient-resources",
+        "task_type": "implementation",
+        "skills": [
+          "render graphs",
+          "scheduling",
+          "resource aliasing"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-058",
+      "title": "Temporal reconstruction",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct a scanline across jitter and resolution changes.",
+      "expected_result": "Reject invalid or occluded history and blend accepted samples after neighborhood clamping.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "temporal-history",
+        "task_type": "implementation",
+        "skills": [
+          "motion compensation",
+          "reprojection",
+          "clamping"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "absolute-1e-6"
+      }
+    },
+    {
+      "id": "CG-059",
+      "title": "Sparse volume integration",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Integrate overlapping density runs in world distance.",
+      "expected_result": "Return radiance and transmission with correct run priority and partially clipped cells.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "sparse-media",
+        "task_type": "implementation",
+        "skills": [
+          "volume rendering",
+          "transmittance",
+          "intervals"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "absolute-1e-6"
+      }
+    },
+    {
+      "id": "CG-060",
+      "title": "Cross-queue resource barriers",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Compile cross-queue timeline waits for overlapping subresources.",
+      "expected_result": "Retain every conflicting order with a minimum set of transitive waits.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "queue-barriers",
+        "task_type": "implementation",
+        "skills": [
+          "render graphs",
+          "synchronization",
+          "hazard analysis"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }
