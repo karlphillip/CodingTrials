@@ -286,6 +286,9 @@ class Rounds(unittest.TestCase):
     def test_challenge_six_sealed_run_csv_and_repair(self):
         self.collection_roundtrip("challenge-6", "Challenge 6", "CP-068")
 
+    def test_corrected_pipeline_roundtrip(self):
+        self.collection_roundtrip("challenge-6.1", "Challenge 6.1", "CP-068")
+
     def collection_roundtrip(self, pack, title, example):
         self.enterContext(patch.object(protocol, "COLLECTION_RUNS", self.home))
         items = scope.projects("all", profile=pack)
@@ -303,7 +306,7 @@ class Rounds(unittest.TestCase):
         self.assertTrue(self.sent[1][1]["messages"][-1]["content"].startswith("Review your solution"))
         _, _, stats = report.load(folder)
         portable = csv_report.read_trials(folder/"trials.csv")
-        if pack == "challenge-6":
+        if pack in ("challenge-6", "challenge-6.1"):
             text = report.lines(stats)
             self.assertIn("Round 1 perfect domains", text)
             self.assertIn("Final perfect domains · C++, Graphics, Python, Vision", text)

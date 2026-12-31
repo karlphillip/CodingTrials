@@ -159,14 +159,14 @@ def read_trials(path):
             check("hidden_rejections" not in run, "Unexpected hidden rejection count")
         if pack in catalog.COLLECTION:
             from controller import collection_tasks, pipelines
-            group = pipelines if pack == pipelines.PACK else collection_tasks
+            group = pipelines if pack in catalog.PIPELINES else collection_tasks
             all_ids = group.IDS
-            selection = all_ids if pack == group.PACK else set(collection_tasks.Calibration.IDS)
+            selection = all_ids if pack in catalog.FULL_COLLECTIONS else set(collection_tasks.Calibration.IDS)
             if run["smoke"]:
                 selection = {min(t for t in selection if t.startswith(p)) for p in DOMAINS}
             prefixes = {t[:2] for t in ids}
             check(len(prefixes) in (1, 4) and ids == {t for t in selection if t[:2] in prefixes}
-                  and run["ranked"] == (ids == all_ids), f"Invalid Challenge {6 if pack == pipelines.PACK else 5} scope")
+                  and run["ranked"] == (ids == all_ids), f"Invalid Challenge {pack.split('-')[1]} scope")
             rejected = run.get("hidden_rejections")
             check(type(rejected) is int and 0 <= rejected <= sum(1 + r["retries"] for r in trials),
                   "Invalid hidden rejection count")

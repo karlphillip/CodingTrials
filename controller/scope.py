@@ -55,6 +55,7 @@ CHALLENGES[pilot.PACK] = pilot
 CHALLENGES[collection_tasks.PACK] = collection_tasks
 CHALLENGES[collection_tasks.Calibration.PACK] = collection_tasks.Calibration
 CHALLENGES[pipelines.PACK] = pipelines
+CHALLENGES[pipelines.Revised.PACK] = pipelines.Revised
 PACKS = (*RUNNABLE, *catalog.TWO_ROUND)
 # Challenge 3 includes Challenge 2. Challenge 1 also has four older C++ projects.
 COMPONENTS = ("preview", "challenge", "challenge-3")

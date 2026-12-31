@@ -95,6 +95,36 @@ class Inventory(TestCase):
         copy.cases[0][0][0] = 999
         self.assertEqual(fingerprint(pipelines.suite()[0].cases), frozen)
 
+    def test_driver_owns_thread_include(self):
+        fixed = scope.projects("all", profile="challenge-6.1")
+        self.assertEqual(threadcheck.tasks("challenge-6.1"), [t for t in fixed if t.id in pipelines.THREADED])
+        for old, new in zip(self.tasks, fixed, strict=True):
+            if old.id not in pipelines.THREADED:
+                self.assertEqual(old, new)
+                continue
+            self.assertEqual((old.id, old.cases, old.expected), (new.id, new.cases, new.expected))
+            self.assertNotIn("#include <thread>", old.base["main.cpp"])
+            self.assertIn("#include <thread>", new.base["main.cpp"])
+            for files in (new.base, new.correct, *new.controls.values()):
+                self.assertNotIn("#include <thread>", files["inbox.hpp"])
+        self.assertEqual(self.tasks, pipelines.suite())
+
+    def test_historical_pipeline_identity(self):
+        def version(profile):
+            return protocol.settings("all", False, 131072, True, IMAGE, "3.11", profile)
+
+        old, revised = map(version, ("challenge-6", "challenge-6.1"))
+        self.assertEqual(old["code"], "b81fdffdbabfaaf7e9972683145d997c2bbdd0b0a02ff746d54bc5af699ddf30")
+        self.assertEqual(old["pack_code"], "8656f2c664dbd08e5545db19a0bd9855d8244f869b2a5e0872b58cf548831991")
+        self.assertTrue(revised["ranked"])
+        for k in ("schedule", "generation_seeds", "round1", "round2"):
+            self.assertEqual(old[k], revised[k])
+        for k in ("tasks", "code", "pack_code"):
+            self.assertNotEqual(old[k], revised[k])
+        with self.assertRaises(ValueError):
+            protocol.match(dict(protocol=old, protocol_id=fingerprint(old)),
+                           dict(protocol=revised, protocol_id=fingerprint(revised)))
+
     def test_threadcheck_profiles(self):
         args = cli.parse(["threadcheck", "--profile", pipelines.PACK, "--native"])
         self.assertEqual(args.profile, pipelines.PACK)

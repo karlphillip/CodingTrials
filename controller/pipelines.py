@@ -351,3 +351,23 @@ def _suite(smoke):
 
 def suite(smoke=False):
     return deepcopy(_suite(smoke))
+
+
+class Revised:
+    """The driver owns its dependencies. Keep the 6.0 builder intact for replay."""
+
+    PACK = "challenge-6.1"
+    IDS = IDS
+    THREADED = THREADED
+
+    @staticmethod
+    def suite(smoke=False):
+        items = suite(smoke)
+        for t in items:
+            if t.id not in THREADED:
+                continue
+            t.base["main.cpp"] = '#include <thread>\n#include <memory>\n' + t.base["main.cpp"]
+            # Exercise the driver without a transitive include in either solution.
+            for files in (t.base, t.correct, *t.controls.values()):
+                files["inbox.hpp"] = files["inbox.hpp"].replace("#include <thread>\n", "")
+        return items

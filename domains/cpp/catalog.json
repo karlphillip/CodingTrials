@@ -754,10 +754,12 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "goal": "Publish page events, replay a clock cache and find an optimal remapping.",
       "expected_result": "Reproduce both intermediate grids. Return the exact packet cost and count under the predictor switching rules.",
@@ -785,7 +787,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Fit cache requests into a persistent token budget and subdivide the resulting load.",
@@ -814,7 +817,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Schedule constrained jobs, restore monotonicity and compress their delay traces.",
@@ -843,7 +847,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Model affinity, calculate bottleneck routes and optimize two inspection paths.",
@@ -872,7 +877,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Rebuild aligned allocations and choose a canonical relocation for each epoch.",
@@ -901,7 +907,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Track fragment lifetimes, compact offsets and packetize the corrected pages.",
@@ -930,7 +937,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Detect wait cycles and admit a feasible load before compressing the schedule.",
@@ -959,7 +967,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Propagate directed waits and partition the resulting bottleneck map.",

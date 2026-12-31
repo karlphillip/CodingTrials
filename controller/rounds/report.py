@@ -73,7 +73,7 @@ def lines(stats):
         cost = f'{stats["active_s"]/c["final"]:.2f} s' if c["final"] else "n/a"
         detail = (f'Primary score is Round 1 · active time per final solve {cost} · '
                   f'development passes rejected by hidden checks {stats["hidden_rejections"]}\n')
-    if stats.get("pack") == "challenge-6" and stats["ranked"]:
+    if stats.get("pack") in catalog.PIPELINES and stats["ranked"]:
         for key, label in (("round1", "Round 1"), ("final", "Final")):
             full = [d for d, g in stats["domains"].items() if g[key] == g["projects"]]
             detail += f"{label} perfect domains · {', '.join(full) or 'none'}\n"
