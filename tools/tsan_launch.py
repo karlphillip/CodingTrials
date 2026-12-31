@@ -3,6 +3,7 @@
 
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -14,18 +15,27 @@ MAX_STARTS = 128
 MAPPING = re.compile(
     rb"FATAL: ThreadSanitizer: unexpected memory mapping 0x[0-9a-f]{1,16}-0x[0-9a-f]{1,16}\n?"
 )
-READY = b"CT-TSAN-READY\n"
+INIT = b"CT-TSAN-INIT\n"
+READY = INIT + b"CT-TSAN-READY\n"
 
 
-def collision(code, out, err):
-    # TSan's default exit code 66 is also used for actual races. Require the
-    # entire diagnostic, no progress marker, no additional report and no output.
-    return code == 66 and not out and MAPPING.fullmatch(err) is not None
+def startup_failure(code, out, err):
+    # Older TSan can fault allocating its heap before checking the layout.
+    # Require positive evidence that execution is inside the first __tsan_init.
+    # Fail closed on missing markers, completed init, stdout or extra diagnostics.
+    if out or not err.startswith(INIT):
+        return None
+    if code == -signal.SIGSEGV and err == INIT:
+        return "segv"
+    if code == 66 and MAPPING.fullmatch(err[len(INIT) :]):
+        return "mapping"
+    return None
 
 
 def main():
     program = Path(__file__).resolve().with_name("instrumented")
     inputs = sys.stdin.buffer.read()
+    retries = {"mapping": 0, "segv": 0}
     # Spool output under the worker's file size limit. Retain the same process
     # group and single outer deadline for all starts combined.
     for attempt in range(1, MAX_STARTS + 1):
@@ -34,29 +44,49 @@ def main():
             out.seek(0)
             err.seek(0)
             first = err.read(256)
-            if collision(result.returncode, out.read(1), first):
-                if attempt < MAX_STARTS:
-                    continue
+            failure = startup_failure(result.returncode, out.read(1), first)
+            if failure and attempt < MAX_STARTS:
+                retries[failure] += 1
+                continue
+            if attempt > 1:
                 print(
-                    f"ThreadSanitizer could not start after {attempt} address layout conflicts.",
+                    f"TSan startup retries: {retries['mapping']} mapping, {retries['segv']} SIGSEGV",
                     file=sys.stderr,
+                    flush=True,
                 )
-            elif attempt > 1:
-                print(f"TSan layout retries: {attempt - 1}", file=sys.stderr)
-
-            # A ready marker precedes all ordinary application code. Even an
-            # identical message printed by the application is never retried.
+            if failure:
+                print(
+                    f"ThreadSanitizer could not start after {attempt} attempts.",
+                    file=sys.stderr,
+                    flush=True,
+                )
             started = first.startswith(READY)
-            err.seek(len(READY) if started else 0)
+            initializing = first.startswith(INIT) and not started
+            marker = READY if started else INIT if initializing else b""
+            err.seek(len(marker))
             out.seek(0)
             shutil.copyfileobj(err, sys.stderr.buffer)
             shutil.copyfileobj(out, sys.stdout.buffer)
             if result.returncode < 0:
-                print(f"Instrumented process stopped by signal {-result.returncode}.", file=sys.stderr)
+                phase = "after TSan initialization" if started else "before the TSan entry marker"
+                if initializing:
+                    phase = "inside __tsan_init"
+                print(
+                    f"Instrumented process stopped by signal {-result.returncode} {phase}.",
+                    file=sys.stderr,
+                )
                 return 128 - result.returncode
-            if result.returncode == 0 and not started:
-                print("Missing ThreadSanitizer startup marker.", file=sys.stderr)
+            if not started and not failure:
+                print(
+                    f"ThreadSanitizer initialization was not confirmed (child exit {result.returncode}).",
+                    file=sys.stderr,
+                )
                 return 1
+            if result.returncode and first == READY:
+                print(
+                    "Process exited after TSan initialization without a diagnostic.",
+                    file=sys.stderr,
+                )
             return result.returncode
 
 

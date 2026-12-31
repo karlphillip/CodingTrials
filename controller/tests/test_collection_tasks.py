@@ -28,7 +28,9 @@ class Collection(unittest.TestCase):
 
     def test_inventory_and_separation(self):
         items = self.projects
-        expected = {f"{prefix}-{k:03}" for prefix in ("CP", "CG", "PY", "CV") for k in range(53, 61)}
+        expected = {
+            f"{prefix}-{k:03}" for prefix in ("CP", "CG", "PY", "CV") for k in range(53, 61)
+        }
         self.assertEqual(len(items), 32)
         self.assertEqual({t.id for t in items}, expected)
         self.assertEqual(Counter(t.difficulty for t in items), {"Expert": 8, "Challenge": 24})
@@ -73,7 +75,9 @@ class Collection(unittest.TestCase):
             return protocol.settings(domain, smoke, 131072, False, IMAGE, "3.11", profile)
 
         p = settings(full.PACK)
-        self.assertEqual(p["code"], "1e8905531de00b72d7c4fc1fbf4d4f9a3d40a90f12a85ea3f01dd53860ffd081")
+        self.assertEqual(
+            p["code"], "1e8905531de00b72d7c4fc1fbf4d4f9a3d40a90f12a85ea3f01dd53860ffd081"
+        )
         self.assertEqual(p["pack_code"], controls.source_id(full.PACK))
         self.assertEqual(p["primary"], "round1")
         self.assertTrue(p["ranked"])
@@ -102,14 +106,16 @@ class Collection(unittest.TestCase):
         self.assertEqual(roster.oracle([1, 2, 3, 0, 0, 2, 9, 9, 1, 0, 1, 4, 5, 6]), [3, 1, 1, 0])
         self.assertEqual(patches.oracle([1, 1, 5, 4, 4, 4, 4, 4]), [4])
         self.assertEqual(
-            joins.oracle([2, 0, 1, 3, 1, 2, 4, 2, 0, 3]), [0, 1, 0, 1, 1, 2, 0, 1, 1, -1, 1, 2, 0, 0, 0]
+            joins.oracle([2, 0, 1, 3, 1, 2, 4, 2, 0, 3]),
+            [0, 1, 0, 1, 1, 2, 0, 1, 1, -1, 1, 2, 0, 0, 0],
         )
         # A dormant self-reference becomes active on a condition edit.
         values = sheet.oracle([3, 1, 0, 1, 2, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0])
         self.assertEqual(values[7:14], [3, 1, -1, 0, 0, 0, 0])
         self.assertEqual(values[14:], [3, 0, 0, 0, 0, 0, 0])
         self.assertEqual(
-            tiles.oracle([3, 3, 0, 1, 0, 0, 1, 1, 1, 2, 1, 1]), [1, 0, 0, 2, 1, 1, 8, 2, 1, 1, 1, 1, 1, 4]
+            tiles.oracle([3, 3, 0, 1, 0, 0, 1, 1, 1, 2, 1, 1]),
+            [1, 0, 0, 2, 1, 1, 8, 2, 1, 1, 1, 1, 1, 4],
         )
 
     def test_primary_score(self):
@@ -126,19 +132,61 @@ class ThreadValidation(unittest.TestCase):
     def test_modes_and_detection(self):
         with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
             cli.parse(["threadcheck", "--native", "--replay", "folder"])
-        for args in (("ok", ""), ("run_error", "ThreadSanitizer: unexpected memory mapping")):
+        race = "WARNING: ThreadSanitizer: data race"
+        for status, code, details in (
+            ("ok", 0, race),
+            ("run_error", 66, "ThreadSanitizer: unexpected memory mapping"),
+            ("run_error", 139, race),
+            ("run_timeout", 66, race),
+        ):
             with self.assertRaises(ValueError):
-                threadcheck.verify_detector(*args)
+                threadcheck.verify_detector(dict(status=status, exit_code=code, details=details))
         with redirect_stdout(StringIO()):
-            threadcheck.verify_detector("run_error", "WARNING: ThreadSanitizer: data race")
+            threadcheck.verify_detector(dict(status="run_error", exit_code=66, details=race))
         items = threadcheck.tasks()
         self.assertEqual(tuple(t.id for t in items), full.THREADED)
         for t in items:
             job = threadcheck.packet(t, t.correct)
             self.assertEqual(job["mode"], "release")
             self.assertIn("-fsanitize=thread", job["files"]["CMakeLists.txt"])
+            self.assertIn("-Wl,--wrap=__tsan_init", job["files"]["CMakeLists.txt"])
             self.assertNotIn("CMakeLists.txt", t.base)
             self.assertIn("std::jthread", t.prompt() + answer(t))
+
+    def test_worker_failure_includes_the_final_error_after_retries(self):
+        task = threadcheck.tasks()[0]
+        log = StringIO()
+        result = dict(
+            status="run_error",
+            exit_code=139,
+            details="TSan startup retries: 10 mapping, 1 SIGSEGV\n"
+            "Instrumented process stopped by signal 11 after TSan initialization.\n"
+            "\x1b[31m" + "x" * 2000,
+            stdout="private trace output",
+        )
+        with redirect_stdout(log), self.assertRaises(ValueError) as caught:
+            threadcheck.validate(task, "alternate", result)
+        self.assertIn("10 mapping, 1 SIGSEGV", log.getvalue())
+        error = str(caught.exception)
+        self.assertIn("CP-053 alternate", error)
+        self.assertIn("run_error, exit 139", error)
+        self.assertIn("signal 11 after TSan initialization", error)
+        self.assertNotIn("private trace output", error)
+        self.assertNotIn("\x1b", error)
+        self.assertLess(len(error), 1300)
+
+    def test_sanitizer_report_or_trace_disagreement_cannot_pass(self):
+        task = threadcheck.tasks()[0]
+        rows = [f"{len(r)} " + " ".join(map(str, r)) for r in task.expected]
+        result = dict(status="ok", exit_code=0, stdout="\n".join(rows))
+        threadcheck.validate(task, "alternate", result)
+        result["details"] = "WARNING: ThreadSanitizer: data race"
+        with self.assertRaisesRegex(ValueError, "sanitizer_report"):
+            threadcheck.validate(task, "alternate", result)
+        result["details"] = ""
+        result["stdout"] = "0\n" + "\n".join(rows[1:])
+        with self.assertRaisesRegex(ValueError, "1 of 28 traces disagreed"):
+            threadcheck.validate(task, "alternate", result)
 
     def test_replay_is_worker_only_and_requires_original_image(self):
         t = threadcheck.tasks()[0]
@@ -155,7 +203,9 @@ class ThreadValidation(unittest.TestCase):
             patch.object(
                 evaluate,
                 "docker",
-                return_value=dict(status="run_error", details="WARNING: ThreadSanitizer: data race"),
+                return_value=dict(
+                    status="run_error", exit_code=66, details="WARNING: ThreadSanitizer: data race"
+                ),
             )
         )
 

@@ -96,8 +96,11 @@ PILOT_BY_SOURCE = {
 
 
 def scoring_id(source):
-    """Keep the original scoring identity for the reviewed threadcheck-only fix."""
-    if source == "46a509db01ed09aa5897022a9ee80909d72f6ae7c1b11afeb5d61e706e3212e6":
+    """Keep the original scoring identity for reviewed threadcheck-only fixes."""
+    if source in (
+        "46a509db01ed09aa5897022a9ee80909d72f6ae7c1b11afeb5d61e706e3212e6",
+        "2053a6bf554ac42978f6e21c87a57bcddd3f82feaa022c5b459ed750e5f7f508",
+    ):
         return "1e8905531de00b72d7c4fc1fbf4d4f9a3d40a90f12a85ea3f01dd53860ffd081"
     return source
 

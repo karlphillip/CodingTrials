@@ -19,17 +19,27 @@ project(threadcheck LANGUAGES CXX)
 add_executable(instrumented startup.cpp main.cpp)
 target_compile_features(instrumented PRIVATE cxx_std_20)
 target_compile_options(instrumented PRIVATE -O1 -g1 -fno-pie -fsanitize=thread -pthread)
-target_link_options(instrumented PRIVATE -no-pie -fsanitize=thread -pthread)
+target_link_options(instrumented PRIVATE -no-pie -fsanitize=thread -pthread -Wl,--wrap=__tsan_init)
 configure_file(launch_tsan.py probe COPYONLY)
 file(CHMOD "${CMAKE_CURRENT_BINARY_DIR}/probe" PERMISSIONS OWNER_READ OWNER_EXECUTE)
 """
 
-# GCC initializes TSan before ordinary constructors. Mark that boundary before
-# project code can run, including constructors in the editable header.
-STARTUP = r"""#include <unistd.h>
-__attribute__((constructor(101))) static void started() {
-    constexpr char marker[] = "CT-TSAN-READY\n";
-    if (write(STDERR_FILENO, marker, sizeof(marker)-1) != sizeof(marker)-1) _exit(1);
+# GCC calls __tsan_init from libtsan_preinit.o before constructors, then again
+# from instrumented objects. Bracket only the first call. Avoid the sanitizer's
+# write interceptor and instrumentation in this bootstrap function itself.
+STARTUP = r"""#include <sys/syscall.h>
+#include <unistd.h>
+
+extern "C" void __real___tsan_init();
+extern "C" __attribute__((no_sanitize_thread)) void __wrap___tsan_init() {
+    static bool entered = false;
+    if (entered) return __real___tsan_init();
+    entered = true;
+    constexpr char init[] = "CT-TSAN-INIT\n";
+    constexpr char ready[] = "CT-TSAN-READY\n";
+    if (syscall(SYS_write, STDERR_FILENO, init, sizeof(init)-1) != sizeof(init)-1) _exit(1);
+    __real___tsan_init();
+    if (syscall(SYS_write, STDERR_FILENO, ready, sizeof(ready)-1) != sizeof(ready)-1) _exit(1);
 }
 """
 
@@ -41,17 +51,21 @@ def launcher_files():
     }
 
 
-def startup_note(details):
-    match = re.match(r"TSan layout retries: (\d+)\n", details)
+def diagnostics(result):
+    details = result.get("details", "")
+    match = re.match(r"TSan startup retries: (\d+) mapping, (\d+) SIGSEGV\n", details)
     if match:
-        print(f"ThreadSanitizer retried {match[1]} startup layout conflicts", flush=True)
-    if details.startswith("ThreadSanitizer could not start after "):
-        return (
-            f" TSan startup limit reached ({tsan_launch.MAX_STARTS} starts). "
-            "The benchmark receipt is unaffected. For trusted controls only, "
-            "try threadcheck --native on a compatible Linux toolchain."
-        )
-    return ""
+        print(match[0].rstrip(), flush=True)
+        details = details[match.end() :]
+    # Saved submissions can write arbitrary bytes. Bound the excerpt and keep
+    # control sequences out of the terminal. Never echo stdout or trace inputs.
+    return "".join(c if c.isprintable() or c == "\n" else "?" for c in details[:1200]).strip()
+
+
+def failure(label, result, status, details):
+    code = result.get("exit_code")
+    suffix = f", exit {code}" if code is not None else ""
+    return f"{label} ({status}{suffix})" + ("\n" + details if details else "")
 
 
 # This bundled diagnostic has no happens-before edge between the writes.
@@ -66,11 +80,13 @@ int main() {
 """
 
 
-def verify_detector(status, details):
-    note = startup_note(details)
+def verify_detector(result):
+    details = diagnostics(result)
     need(
-        status == "run_error" and "WARNING: ThreadSanitizer: data race" in details and not note,
-        "ThreadSanitizer failed its known-race control: " + details[:600] + note,
+        result["status"] == "run_error"
+        and result.get("exit_code") == 66
+        and "WARNING: ThreadSanitizer: data race" in details,
+        failure("ThreadSanitizer failed its known-race control", result, result["status"], details),
     )
     print("ThreadSanitizer detected the known data race", flush=True)
 
@@ -90,14 +106,24 @@ def packet(t, src):
     return job
 
 
-def check(t, src, runner, label):
-    result = runner(packet(t, src))
-    note = startup_note(result.get("details", ""))
+def validate(t, label, result):
+    details = diagnostics(result)
     grade = evaluate.judge(t, range(len(t.cases)), result)
-    need(
-        grade["status"] == "pass" and "ThreadSanitizer" not in result.get("details", ""),
-        f"{t.id} {label} failed TSan or trace validation ({grade['status']})" + note,
-    )
+    status = grade["status"]
+    if result["status"] == "ok" and "ThreadSanitizer" in result.get("details", ""):
+        status = "sanitizer_report"
+    if status != "pass":
+        if status == "wrong_answer":
+            details = f"{len(grade['failed'])} of {len(t.cases)} traces disagreed."
+        elif status == "bad_output":
+            details = grade["diagnostic"]
+        raise ValueError(
+            failure(f"{t.id} {label} failed TSan or trace validation", result, status, details)
+        )
+
+
+def check(t, src, runner, label):
+    validate(t, label, runner(packet(t, src)))
     print(f"{t.id} {label} passed ThreadSanitizer and all 28 traces", flush=True)
 
 
@@ -114,6 +140,7 @@ def compile_native(folder):
             "-no-pie",
             "-pthread",
             "-fsanitize=thread",
+            "-Wl,--wrap=__tsan_init",
             "startup.cpp",
             "main.cpp",
             "-o",
@@ -126,13 +153,19 @@ def compile_native(folder):
 
 
 def run_native(folder, data=""):
-    return subprocess.run(
+    run = subprocess.run(
         [sys.executable, "-I", "-B", "launch_tsan.py"],
         cwd=folder,
         input=data,
         text=True,
         capture_output=True,
         timeout=10,
+    )
+    return dict(
+        status="run_error" if run.returncode else "ok",
+        exit_code=run.returncode,
+        stdout=run.stdout,
+        details=run.stderr,
     )
 
 
@@ -141,8 +174,7 @@ def native(repeats):
     with tempfile.TemporaryDirectory() as folder:
         (Path(folder) / "main.cpp").write_text(RACE, encoding="utf-8")
         compile_native(folder)
-        result = run_native(folder)
-        verify_detector("run_error" if result.returncode else "ok", result.stderr)
+        verify_detector(run_native(folder))
     for t in tasks():
         for name, src in (("primary", t.correct), ("alternate", t.controls["alternate"])):
             job = t.packet(src, range(len(t.cases)), "release")
@@ -151,14 +183,7 @@ def native(repeats):
                     (Path(folder) / k).write_text(v, encoding="utf-8")
                 compile_native(folder)
                 for _ in range(repeats):
-                    run = run_native(folder, job["stdin"])
-                    note = startup_note(run.stderr)
-                    need(
-                        run.returncode == 0 and "ThreadSanitizer" not in run.stderr,
-                        f"{t.id} {name} ThreadSanitizer failed or unavailable: {run.stderr[:600]}" + note,
-                    )
-                    grade = evaluate.judge(t, range(28), dict(status="ok", stdout=run.stdout))
-                    need(grade["status"] == "pass", f"{t.id} {name} trace failure")
+                    validate(t, name, run_native(folder, job["stdin"]))
                 print(f"{t.id} {name} TSan OK, {repeats} x 28 traces", flush=True)
 
 
@@ -186,8 +211,7 @@ def isolated(folder, repeats):
     selected = tasks()
     test = packet(selected[0], selected[0].correct)
     test["files"] = {"main.cpp": RACE, "CMakeLists.txt": PROJECT, **launcher_files()}
-    result = worker(test)
-    verify_detector(result["status"], result.get("details", ""))
+    verify_detector(worker(test))
     for t in selected:
         for _ in range(repeats):
             check(t, t.correct, worker, "primary")
@@ -204,7 +228,9 @@ def isolated(folder, repeats):
 def arguments(parser, path=Path):
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument(
-        "--native", action="store_true", help="only bundled controls on a trusted Linux developer host"
+        "--native",
+        action="store_true",
+        help="only bundled controls on a trusted Linux developer host",
     )
     modes.add_argument(
         "--replay", type=path, help="also check passing answers in the original Docker image"
