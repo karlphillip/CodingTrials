@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from tools.operations import need
 
 from .core.catalog import suite
-from . import advanced, catalog, challenge, collection_tasks, expanded, frontier, pilot
+from . import advanced, catalog, challenge, collection_tasks, expanded, frontier, pilot, pipelines
 
 
 @dataclass(frozen=True)
@@ -54,6 +54,7 @@ CHALLENGES[frontier.PACK] = frontier
 CHALLENGES[pilot.PACK] = pilot
 CHALLENGES[collection_tasks.PACK] = collection_tasks
 CHALLENGES[collection_tasks.Calibration.PACK] = collection_tasks.Calibration
+CHALLENGES[pipelines.PACK] = pipelines
 PACKS = (*RUNNABLE, *catalog.TWO_ROUND)
 # Challenge 3 includes Challenge 2. Challenge 1 also has four older C++ projects.
 COMPONENTS = ("preview", "challenge", "challenge-3")

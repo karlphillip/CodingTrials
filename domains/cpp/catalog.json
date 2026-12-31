@@ -747,6 +747,240 @@
         "data_format": "length-prefixed-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CP-061",
+      "title": "Versioned page remapping",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [
+        "challenge-6"
+      ],
+      "goal": "Publish page events, replay a clock cache and find an optimal remapping.",
+      "expected_result": "Reproduce both intermediate grids. Return the exact packet cost and count under the predictor switching rules.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "versioned-page-remapping",
+        "task_type": "implementation",
+        "skills": [
+          "concurrent immutable snapshots",
+          "clock cache with hot references",
+          "stable minimum-cost remapping",
+          "stateful predictive packetization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-062",
+      "title": "Cache bandwidth broker",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Fit cache requests into a persistent token budget and subdivide the resulting load.",
+      "expected_result": "Reproduce both intermediate grids. Minimize subdivision cost and count optimal ordered trees.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "cache-bandwidth-broker",
+        "task_type": "repair",
+        "skills": [
+          "concurrent immutable snapshots",
+          "clock cache with hot references",
+          "token-bucket admission",
+          "optimal rectangular subdivision"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-063",
+      "title": "Affinity queue shaping",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Schedule constrained jobs, restore monotonicity and compress their delay traces.",
+      "expected_result": "Reproduce both intermediate grids. Minimize encoded size and count distinct optimal tokenizations.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "affinity-queue-shaping",
+        "task_type": "implementation",
+        "skills": [
+          "concurrent immutable snapshots",
+          "affinity-aware event scheduling",
+          "integer isotonic correction",
+          "overlapping dictionary encoding"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-064",
+      "title": "Failover lane planner",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Model affinity, calculate bottleneck routes and optimize two inspection paths.",
+      "expected_result": "Reproduce both intermediate grids. Return minimum traversal cost and count all optimal pairs of paths.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "failover-lane-planner",
+        "task_type": "implementation",
+        "skills": [
+          "concurrent immutable snapshots",
+          "affinity-aware event scheduling",
+          "minimum bottleneck routing",
+          "paired path optimization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-065",
+      "title": "Fragmentation-aware relocation",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Rebuild aligned allocations and choose a canonical relocation for each epoch.",
+      "expected_result": "Reproduce both intermediate grids. Return minimum traversal cost and count all optimal pairs of paths.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "fragmentation-aware-relocation",
+        "task_type": "repair",
+        "skills": [
+          "concurrent immutable snapshots",
+          "aligned lifetime allocation",
+          "stable minimum-cost remapping",
+          "paired path optimization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-066",
+      "title": "Monotone address compaction",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Track fragment lifetimes, compact offsets and packetize the corrected pages.",
+      "expected_result": "Reproduce both intermediate grids. Return the exact packet cost and count under the predictor switching rules.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "monotone-address-compaction",
+        "task_type": "implementation",
+        "skills": [
+          "concurrent immutable snapshots",
+          "aligned lifetime allocation",
+          "integer isotonic correction",
+          "stateful predictive packetization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-067",
+      "title": "Wait-chain load shedding",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Detect wait cycles and admit a feasible load before compressing the schedule.",
+      "expected_result": "Reproduce both intermediate grids. Minimize encoded size and count distinct optimal tokenizations.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "wait-chain-load-shedding",
+        "task_type": "implementation",
+        "skills": [
+          "concurrent immutable snapshots",
+          "mutable wait-for graph",
+          "token-bucket admission",
+          "overlapping dictionary encoding"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-068",
+      "title": "Cycle-aware forwarding",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Propagate directed waits and partition the resulting bottleneck map.",
+      "expected_result": "Reproduce both intermediate grids. Minimize subdivision cost and count optimal ordered trees.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "cycle-aware-forwarding",
+        "task_type": "implementation",
+        "skills": [
+          "concurrent immutable snapshots",
+          "mutable wait-for graph",
+          "minimum bottleneck routing",
+          "optimal rectangular subdivision"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

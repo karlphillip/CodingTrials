@@ -58,7 +58,8 @@ def settings(domain, smoke, context, windows, image, python, profile=frontier.PA
     order = legacy.schedule(items, smoke, profile, 1)
     # Preserve comparable runs when only the separate sanitizer diagnostic changed.
     source = legacy.source_id()
-    code = {frontier.PACK: two_round_id(source), pilot.PACK: pilot_id(source)}.get(profile, scoring_id(source))
+    code = {frontier.PACK: two_round_id(source), pilot.PACK: pilot_id(source),
+            "challenge-6": source}.get(profile, scoring_id(source))
     tasks = [core.descriptor(t) for t in items]
     if profile != frontier.PACK:
         records = scope.metadata(profile)
@@ -67,7 +68,7 @@ def settings(domain, smoke, context, windows, image, python, profile=frontier.PA
     scoring = {"primary": "round1"} if profile in catalog.COLLECTION else {}
     return dict(**scoring, version=VERSION, python=python, code=code, pack=profile,
                 pack_code=collection.code_id(profile), image=image,
-                smoke=smoke, ranked=profile in (frontier.PACK, "challenge-5") and not smoke and domain == "all", domain=domain,
+                smoke=smoke, ranked=profile in (frontier.PACK, *catalog.FULL_COLLECTIONS) and not smoke and domain == "all", domain=domain,
                 tasks=tasks, schedule=order, repeats=1,
                 generation_seeds=seeds.policy(order, "distinct"), retry_seed="repair-index-1-based",
                 temperature=0.2, context=context, windows=windows, gpu_sampling="auto",

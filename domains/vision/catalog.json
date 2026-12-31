@@ -678,6 +678,232 @@
         "data_format": "json-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CV-061",
+      "title": "Seeded silhouette repair",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [
+        "challenge-6"
+      ],
+      "goal": "Recover seeded regions, repair voids and optimize the transport of the mask.",
+      "expected_result": "Reproduce both intermediate grids. Return the exact packet cost and count under the predictor switching rules.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "seeded-silhouette-repair",
+        "task_type": "implementation",
+        "skills": [
+          "seeded component reconstruction",
+          "component boundary inpainting",
+          "stateful predictive packetization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-062",
+      "title": "Component lifetime mosaic",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Track reconstructed components and encode their ages under an exact copy policy.",
+      "expected_result": "Reproduce both intermediate grids. Minimize encoded size and count distinct optimal tokenizations.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "component-lifetime-mosaic",
+        "task_type": "repair",
+        "skills": [
+          "seeded component reconstruction",
+          "run-length track association",
+          "overlapping dictionary encoding"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-063",
+      "title": "Contrast-aware cut line",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Equalize local patches and preserve a minimum-curvature seam during subdivision.",
+      "expected_result": "Reproduce both intermediate grids. Minimize subdivision cost and count optimal ordered trees.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "contrast-aware-cut-line",
+        "task_type": "implementation",
+        "skills": [
+          "clipped local equalization",
+          "curvature-aware seam tracing",
+          "optimal rectangular subdivision"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-064",
+      "title": "Clipped feature persistence",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Find persistent high-contrast features and route two paths across them.",
+      "expected_result": "Reproduce both intermediate grids. Return minimum traversal cost and count all optimal pairs of paths.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "clipped-feature-persistence",
+        "task_type": "implementation",
+        "skills": [
+          "clipped local equalization",
+          "run-length track association",
+          "paired path optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-065",
+      "title": "Motion discontinuity field",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Match scanlines, derive geodesic costs and optimize the encoded motion field.",
+      "expected_result": "Reproduce both intermediate grids. Minimize encoded size and count distinct optimal tokenizations.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "motion-discontinuity-field",
+        "task_type": "repair",
+        "skills": [
+          "bidirectional block correspondence",
+          "geodesic propagation",
+          "overlapping dictionary encoding"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-066",
+      "title": "Scanline registration seam",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct motion, trace a smooth seam and predict successive bands.",
+      "expected_result": "Reproduce both intermediate grids. Return the exact packet cost and count under the predictor switching rules.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "scanline-registration-seam",
+        "task_type": "implementation",
+        "skills": [
+          "bidirectional block correspondence",
+          "curvature-aware seam tracing",
+          "stateful predictive packetization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-067",
+      "title": "Gradient void reconstruction",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Recover missing gradient regions and determine a minimum-cost image partition.",
+      "expected_result": "Reproduce both intermediate grids. Minimize subdivision cost and count optimal ordered trees.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "gradient-void-reconstruction",
+        "task_type": "implementation",
+        "skills": [
+          "signed gradient projection",
+          "component boundary inpainting",
+          "optimal rectangular subdivision"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-068",
+      "title": "Edge-aware propagation",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Propagate distances from gradient seeds and jointly route two contours.",
+      "expected_result": "Reproduce both intermediate grids. Return minimum traversal cost and count all optimal pairs of paths.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "edge-aware-propagation",
+        "task_type": "implementation",
+        "skills": [
+          "signed gradient projection",
+          "geodesic propagation",
+          "paired path optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

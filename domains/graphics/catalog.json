@@ -683,6 +683,232 @@
         "data_format": "length-prefixed-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CG-061",
+      "title": "Temporal atlas streaming",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [
+        "challenge-6"
+      ],
+      "goal": "Resample a wrapped atlas, reject history on camera cuts and encode the result.",
+      "expected_result": "Reproduce both intermediate grids. Return the exact packet cost and count under the predictor switching rules.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "temporal-atlas-streaming",
+        "task_type": "implementation",
+        "skills": [
+          "bilinear atlas sampling",
+          "temporal feedback with scene cuts",
+          "stateful predictive packetization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-062",
+      "title": "Filtered texture residency",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Resample and denoise a texture before partitioning it into rectangular pages.",
+      "expected_result": "Reproduce both intermediate grids. Minimize subdivision cost and count optimal ordered trees.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "filtered-texture-residency",
+        "task_type": "repair",
+        "skills": [
+          "bilinear atlas sampling",
+          "edge-aware reconstruction",
+          "optimal rectangular subdivision"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-063",
+      "title": "Transparent layer history",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Composite overlapping splats, reconstruct history and route two coupled rails.",
+      "expected_result": "Reproduce both intermediate grids. Return minimum traversal cost and count all optimal pairs of paths.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "transparent-layer-history",
+        "task_type": "implementation",
+        "skills": [
+          "depth-sorted splat compositing",
+          "temporal feedback with scene cuts",
+          "paired path optimization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-064",
+      "title": "Emissive sprite compression",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Build a multisample emission buffer, blur it and compress the composite.",
+      "expected_result": "Reproduce both intermediate grids. Minimize encoded size and count distinct optimal tokenizations.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "emissive-sprite-compression",
+        "task_type": "implementation",
+        "skills": [
+          "depth-sorted splat compositing",
+          "separable HDR bloom",
+          "overlapping dictionary encoding"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-065",
+      "title": "Vector glyph atlas",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Rasterize a coverage mask and optimally subdivide its signed distance field.",
+      "expected_result": "Reproduce both intermediate grids. Minimize subdivision cost and count optimal ordered trees.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "vector-glyph-atlas",
+        "task_type": "repair",
+        "skills": [
+          "multisample stencil rasterization",
+          "signed mask distance",
+          "optimal rectangular subdivision"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-066",
+      "title": "Stencil highlight transport",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Resolve stencil coverage, apply bloom and pack rows with predictor constraints.",
+      "expected_result": "Reproduce both intermediate grids. Return the exact packet cost and count under the predictor switching rules.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "stencil-highlight-transport",
+        "task_type": "implementation",
+        "skills": [
+          "multisample stencil rasterization",
+          "separable HDR bloom",
+          "stateful predictive packetization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-067",
+      "title": "Horizon shadow boundaries",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Compute directional occlusion and losslessly encode signed boundary distances.",
+      "expected_result": "Reproduce both intermediate grids. Minimize encoded size and count distinct optimal tokenizations.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "horizon-shadow-boundaries",
+        "task_type": "implementation",
+        "skills": [
+          "horizon occlusion",
+          "signed mask distance",
+          "overlapping dictionary encoding"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-068",
+      "title": "Adaptive occlusion seams",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Filter horizon occlusion and optimize coupled seam trajectories.",
+      "expected_result": "Reproduce both intermediate grids. Return minimum traversal cost and count all optimal pairs of paths.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "adaptive-occlusion-seams",
+        "task_type": "implementation",
+        "skills": [
+          "horizon occlusion",
+          "edge-aware reconstruction",
+          "paired path optimization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

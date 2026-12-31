@@ -10,7 +10,7 @@ import sys
 if not __package__:  # Also support python tools/report.py from any working directory.
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from controller import comparison
+from controller import catalog, comparison
 from controller.rounds.totals import counts
 from tools import scorecard, throughput
 from tools.report_parts import DOMAINS
@@ -155,24 +155,25 @@ def read_trials(path):
               and (len(run["revisions"]) == run["sessions"] or ("requests" in trials[0] and not run["revisions"]))
               and all(r is None or isinstance(r, dict) for r in run["revisions"]), "Invalid run metadata")
         pack = run.get("pack")
-        if pack not in ("challenge-5", "challenge-5-calibration"):
+        if pack not in catalog.COLLECTION:
             check("hidden_rejections" not in run, "Unexpected hidden rejection count")
-        if pack in ("challenge-5", "challenge-5-calibration"):
-            from controller.collection_tasks import Calibration
-            all_ids = {f"{p}-{n:03}" for p in DOMAINS for n in range(53, 61)}
-            selection = all_ids if pack == "challenge-5" else set(Calibration.IDS)
+        if pack in catalog.COLLECTION:
+            from controller import collection_tasks, pipelines
+            group = pipelines if pack == pipelines.PACK else collection_tasks
+            all_ids = group.IDS
+            selection = all_ids if pack == group.PACK else set(collection_tasks.Calibration.IDS)
             if run["smoke"]:
-                selection = {t for t in selection if t.endswith("053")}
+                selection = {min(t for t in selection if t.startswith(p)) for p in DOMAINS}
             prefixes = {t[:2] for t in ids}
             check(len(prefixes) in (1, 4) and ids == {t for t in selection if t[:2] in prefixes}
-                  and run["ranked"] == (ids == all_ids), "Invalid Challenge 5 scope")
+                  and run["ranked"] == (ids == all_ids), f"Invalid Challenge {6 if pack == pipelines.PACK else 5} scope")
             rejected = run.get("hidden_rejections")
             check(type(rejected) is int and 0 <= rejected <= sum(1 + r["retries"] for r in trials),
                   "Invalid hidden rejection count")
         elif "pack" in run:
             check(pack == "challenge-5-pilot" and not run["ranked"], "Invalid pilot scope")
         check(type(run["ranked"]) is bool and type(run["smoke"]) is bool and
-              (not run["ranked"] or (not run["smoke"] and len(trials) == (32 if pack == "challenge-5" else 24))),
+              (not run["ranked"] or (not run["smoke"] and len(trials) == (32 if pack in catalog.FULL_COLLECTIONS else 24))),
               "Invalid run scope")
         for key in ("elapsed_s", "active_s"):
             run[key] = seconds(run[key])
@@ -225,7 +226,7 @@ def compare(sources):
     data = dict(runs=runs, csv=True)
     if len(known) == len(runs) and runs[0]["ranked"]:
         groups = runs[0]["domains"]
-        size = 8 if runs[0].get("pack") == "challenge-5" else 6
+        size = 8 if runs[0].get("pack") in catalog.FULL_COLLECTIONS else 6
         check(len(groups) == 4 and all(g["projects"] == size for g in groups.values()),
               f"Expected {size} projects per ranked domain")
         projects = [dict(id=t["id"], domain=t["domain"]) for t in runs[0]["trials"]]

@@ -83,6 +83,57 @@ Use the first **scored** folder as `--match RUN_FOLDER` for each later scored ru
 
 For an effort experiment, first run High and then change only the effort to X-High in the serving UI if supported. Keep the actual model, version, context, drafting, loop setting, picture input, software, machine, display configuration, power and other sampling settings fixed. For X-High use `--match PATH_TO_HIGH --effort-only`. This checks recorded settings, requires known values and rejects unchanged effort. The same models can be included in the wider dashboard. Inspect per-project wins, losses, truncations, timed recoveries, elapsed and model time. A larger final score may reflect both speed and reasoning. Compare budgeted success separately.
 
+## Challenge 6
+
+`--profile challenge-6` selects 32 new projects, eight per domain (061 through 068). It has a separate receipt, schedule and protocol under the v5 framework. Challenge 4 stays the default. Use a fresh label and the same inference settings for every model under comparison.
+
+Each project connects three editable stages. The driver checks the output of the first two stages as well as an optimal cost and the number of ways to attain it. Each C++ project also ingests out-of-order revisions from concurrent writers and publishes immutable snapshots. Projects 062 and 065 in each domain include legacy code to repair. Other projects supply interfaces and a starter. A single reply must contain every editable file. The 16,384-token first answer and the shared 360-second repair window are unchanged.
+
+| Domain | Example work |
+| --- | --- |
+| Python | Restore nested transactions, reconstruct connectivity after rollbacks, resolve late arrivals and optimize a stream |
+| C++ | Preserve smart pointer lifetimes under concurrent updates, handle memory fragmentation and find a canonical allocation |
+| Vision | Associate image regions, reconstruct scanline motion and optimize a seam using Python, NumPy and OpenCV |
+| Graphics | Rasterize multisample coverage, composite splats in depth order and reconstruct history across scene cuts |
+
+### Run from PowerShell
+
+Use the existing v2 Docker worker. On a new installation first follow the [setup instructions](../README.md). Load the target model and check the local settings file, including the port, model ID, context, reasoning effort and runtime versions.
+
+```powershell
+.\controller.cmd list --profile challenge-6
+.\controller.cmd setup --profile challenge-6 --jobs 2
+.\controller.cmd doctor --profile challenge-6 --require-ready
+.\controller.cmd threadcheck --profile challenge-6 --repeats 3
+.\controller.cmd benchmark ModelA --profile challenge-6 --config model.local.json --plan
+.\controller.cmd benchmark ModelA --profile challenge-6 --config model.local.json
+.\controller.cmd report runs/v5/challenge-6/ModelA-all-projects
+```
+
+Setup verifies the two solutions, starter and three faults on each project without inference. Plan should show 32 projects, `ranked: true`, `smoke: false` and zero requests. The separate thread diagnostic verifies a known race before running both trusted implementations on all eight concurrent projects. It does not contribute to the score. To run it on passing model submissions too, use the same image and an isolated Docker worker.
+
+```powershell
+.\controller.cmd threadcheck --profile challenge-6 --repeats 3 `
+    --replay runs/v5/challenge-6/ModelA-all-projects
+```
+
+If interrupted, restore the same endpoint, model and settings. Repeat the benchmark command with the **same label** and `--resume`. Downtime counts against an already-started repair window. Keep the original evidence intact.
+
+To compare a second loaded model, use a new label and the first completed folder.
+
+```powershell
+.\controller.cmd benchmark ModelB --profile challenge-6 --config other.local.json `
+    --match runs/v5/challenge-6/ModelA-all-projects
+```
+
+### Interpret the results
+
+The primary result is Round 1 strict passes out of 32. The terminal summary lists any domains with 8/8 at Round 1 and after recovery. Treat a full domain as a signal to add harder projects in a future collection. Every correct answer earns credit, including a perfect run. Only the complete 32-project selection is ranked. Smoke checks use 061 and single-domain studies use eight projects. Both are unranked.
+
+The projects combine reusable stages in different ways. Task scores can therefore be correlated. Use matched runs and report first-attempt solves, final solves and time separately. One run cannot establish a model's failure probability. Compare the same pack and protocol, and disclose changes in model settings or prior exposure.
+
+On a trusted Linux developer host, `./controller.sh native-controls --profile challenge-6` and `./controller.sh threadcheck --profile challenge-6 --native --repeats 3` exercise only bundled sources. Neither creates a Docker receipt.
+
 ## Challenge 5
 
 The full `challenge-5` collection schedules 32 new projects. Each domain contributes IDs 053 through 060. The original pilot and Challenge 4 remain available with their existing receipts and protocol IDs. Challenge 4 stays the default while the difficulty of the new collection is measured.
