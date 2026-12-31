@@ -449,6 +449,233 @@
         "data_format": "json-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "PY-053",
+      "title": "Ordered async fan-out",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "smoke_profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "goal": "Schedule independent keys under a shared worker limit.",
+      "expected_result": "Preserve input order and exception identity, then cancel and join outstanding work.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "bounded-fanout",
+        "task_type": "implementation",
+        "skills": [
+          "asyncio",
+          "backpressure",
+          "cancellation"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-054",
+      "title": "Streaming schema changes",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Decode fragmented records with mutable dictionaries and rollback.",
+      "expected_result": "Restore decoder state at checkpoints across arbitrary record boundaries.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "stream-decoder",
+        "task_type": "implementation",
+        "skills": [
+          "binary protocols",
+          "incremental parsing",
+          "checkpointing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-055",
+      "title": "Versioned range statistics",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Apply range assignments to branching histories.",
+      "expected_result": "Report exact weighted sums and nearest-rank quartiles without expanding large weights.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "versioned-quantiles",
+        "task_type": "implementation",
+        "skills": [
+          "persistence",
+          "weighted statistics"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-056",
+      "title": "Minimum-cost crew rotation",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Assign qualified workers subject to rest, quotas and absences.",
+      "expected_result": "Minimize total cost, peak load and assignment sequence or reject infeasibility.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "crew-rotation",
+        "task_type": "implementation",
+        "skills": [
+          "dynamic programming",
+          "lexicographic optimization"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-057",
+      "title": "Event-time join with corrections",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Maintain an optimal one-to-one pairing as late events arrive.",
+      "expected_result": "Emit exact retractions, new links and retained sizes after each watermark or arrival.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "event-time-join",
+        "task_type": "implementation",
+        "skills": [
+          "streaming",
+          "sequence alignment",
+          "watermarks"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-058",
+      "title": "Shared computation cache",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "smoke_profiles": [],
+      "goal": "Deduplicate requests across independent subscribers and refreshes.",
+      "expected_result": "Handle stale completions, cancellation and distinct expiry times for hits and failures.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "shared-cache",
+        "task_type": "implementation",
+        "skills": [
+          "asyncio",
+          "cancellation",
+          "cache invalidation"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-059",
+      "title": "Incremental formula engine",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Track active spreadsheet dependencies across edits and reversals.",
+      "expected_result": "Return affected masks and recomputed values including conditional cycles.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "formula-engine",
+        "task_type": "implementation",
+        "skills": [
+          "dependency graphs",
+          "cycle detection",
+          "undo"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-060",
+      "title": "Optimal patch reconstruction",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Generate a minimum-cost patch with stateful distance discounts.",
+      "expected_result": "Reconstruct the exact target in the independent decoder at the optimal cost.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "byte-patch",
+        "task_type": "implementation",
+        "skills": [
+          "shortest paths",
+          "compression",
+          "overlapping copies"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

@@ -6,12 +6,13 @@ from tools.operations import need
 
 from .core.catalog import ROOT
 
-TWO_ROUND = ("challenge-4", "challenge-5-pilot")
+COLLECTION = ("challenge-5", "challenge-5-calibration")
+TWO_ROUND = ("challenge-4", "challenge-5-pilot", *COLLECTION)
 LEVELS = ("intermediate", "advanced", "expert", "challenge")
 
 
 def check_contract(row, slug, task=None):
-    """Versioned pilot metadata describes the trusted builder. It cannot change worker dispatch."""
+    """Versioned project metadata describes the trusted builder. It cannot change worker dispatch."""
     spec = row.get("contract")
     runtime = {"python": "python311", "vision": "python311-opencv",
                "cpp": "cpp20", "graphics": "cpp20"}[slug]
@@ -25,7 +26,7 @@ def check_contract(row, slug, task=None):
         and len(set(spec["skills"])) == len(spec["skills"])
         and spec["runtime"] == runtime
         and spec["data_format"] == ("json-rows" if row["language"] == "py" else "length-prefixed-rows")
-        and spec["grader"] in ("absolute-1e-6", "exact-integer"), "Invalid pilot contract for " + row["id"])
+        and spec["grader"] in ("absolute-1e-6", "exact-integer"), "Invalid project contract for " + row["id"])
     if task:
         need(spec["grader"] == ("absolute-1e-6" if task.floating else "exact-integer")
              and (runtime == "cpp20") == (task.lang == "cpp"), "Worker contract mismatch for " + task.id)
@@ -53,14 +54,14 @@ def read(domains, profiles, root=None):
                      and set(values) <= set(allowed), f"Invalid {field} for {key}")
             current = set(TWO_ROUND).intersection(row["profiles"])
             legacy = "complete" in row["profiles"]
-            need((legacy and "challenge-5-pilot" not in current and len(set(row["profiles"]) - current) >= 2)
-                 or (len(row["profiles"]) == 1 and current),
+            need((legacy and current <= {"challenge-4"} and len(set(row["profiles"]) - current) >= 2)
+                 or (len(row["profiles"]) == 1 and current) or set(row["profiles"]) == set(COLLECTION),
                  f"Missing profile for {key}")
             versions = ["3", "4"] if "preview" in row["profiles"] else ["4"] if legacy else []
             if current:
                 versions.append("5")
             need(row["framework_versions"] == versions, f"Invalid framework versions for {key}")
-            if "challenge-5-pilot" in current:
+            if current - {"challenge-4"}:
                 check_contract(row, slug)
             if legacy or current.intersection(profiles):
                 records[key] = dict(row, domain=slug)
@@ -75,7 +76,7 @@ def verify(items, records, profile, smoke, domains):
          f"Catalog membership differs for {profile} ({field})")
     for t in items:
         row = records[t.id]
-        if profile == "challenge-5-pilot":
+        if profile in TWO_ROUND and profile != "challenge-4":
             check_contract(row, row["domain"], t)
         need((t.title, t.lang, t.domain, t.difficulty.lower()) ==
              (row["title"], row["language"], domains[row["domain"]].title, row["difficulty"]),

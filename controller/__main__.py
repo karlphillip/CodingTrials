@@ -19,7 +19,9 @@ from .challenge import controls as challenge_controls
 def parse(argv):
     app = argparse.ArgumentParser(prog="controller", description="CodingTrials benchmark controller")
     cmds = app.add_subparsers(dest="action", required=True)
+    from . import threadcheck
     rounds.arguments(cmds, input_path)
+    threadcheck.arguments(cmds.add_parser("threadcheck", help="check Challenge 5 concurrency with ThreadSanitizer"), input_path)
     audit = cmds.add_parser("audit", help="check 32 supplemental cases without changing Challenge 4 scores")
     audit.add_argument("folder", nargs="?", type=input_path, help="sealed full Challenge 4 run")
     audit.add_argument("--controls", action="store_true", help="check both solutions and faults in Docker")
@@ -28,7 +30,7 @@ def parse(argv):
     listing = cmds.add_parser("list", help="preview the selection without a model or worker")
     listing.add_argument("--json", action="store_true")
     listing.add_argument("--profile", default="preview", choices=(*scope.PACKS, *scope.PROFILES),
-                         help="challenge-4 is the official pack. complete keeps the historical 88 projects")
+                         help="challenge-5 selects 32 projects. complete keeps the historical 88 projects")
     run = cmds.add_parser("run", help="run a historical profile with its original scoring rules")
     controls = cmds.add_parser("native-controls", help="test trusted bundled controls only, no receipt")
     setup = cmds.add_parser("setup", help="verify this pack on the installed Docker worker")
@@ -123,6 +125,9 @@ def main(argv=None):
         if args.action == "benchmark":
             from .rounds.runner import benchmark
             benchmark(args)
+        elif args.action == "threadcheck":
+            from .threadcheck import command
+            command(args)
         elif args.action == "audit":
             from .audit import command
             command(args)

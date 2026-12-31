@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from bench.tasks import fingerprint
 from controller import __main__ as cli
-from controller import audit, catalog, frontier, pilot, protocol as legacy, scope
+from controller import audit, catalog, frontier, pilot, scope
 from controller.challenge import controls
 from controller.core.protocol import descriptor
 from controller.rounds import protocol
@@ -72,8 +72,8 @@ class Pilot(unittest.TestCase):
         args = ("all", False, 131072, False, IMAGE, "3.12.3")
         p = protocol.settings(*args, pilot.PACK)
         self.assertFalse(p["ranked"])
-        self.assertEqual(p["code"], legacy.source_id())
-        self.assertEqual(p["pack_code"], controls.source_id(pilot.PACK))
+        self.assertEqual(p["code"], "ba02032dea0d41ef7a333db3f5a316be0f6e6a6974f23ae7aa8efdd5c56ca3c0")
+        self.assertEqual(p["pack_code"], "8cbabb6add00adcaffb85c51e205d9a969d299c0fb56509c1801910e36da041a")
         self.assertNotEqual(p["pack_code"], controls.code_id(frontier.PACK))
         self.assertTrue(all(t["contract"]["version"] == 1 for t in p["tasks"]))
         ranked = protocol.settings(*args)

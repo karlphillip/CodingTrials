@@ -11,7 +11,9 @@ Each runnable project has exactly one entry in its domain's `catalog.json`. The 
 | `profiles` | Runnable collections containing the project, including `complete` for historical tasks and `challenge-4` for official tasks |
 | `smoke_profiles` | Default smoke membership. A difficulty-filtered smoke takes the first matching project per domain. |
 
-The eight `challenge-5-pilot` records carry a version 1 `contract` with `family`, `task_type`, `skills`, `runtime`, `data_format` and `grader`. The two-round manifest binds these fields. The trusted builders select the worker language and grading tolerance. A changed or unsupported contract fails validation. Historical records retain the original schema. The pilot includes one Expert and one Challenge project per domain.
+The eight `challenge-5-pilot` records and 32 `challenge-5` records carry a version 1 `contract` with `family`, `task_type`, `skills`, `runtime`, `data_format` and `grader`. The two-round manifest binds these fields. The trusted builders select the worker language and grading tolerance. A changed or unsupported contract fails validation. Historical records retain the original schema. The pilot includes one Expert and one Challenge project per domain. The full collection includes two Expert and six Challenge projects per domain. Eight of these projects also belong to the unranked `challenge-5-calibration` subset.
+
+The [Challenge 5 operator guide](../docs/TWO-ROUND.md#challenge-5) describes the profiles and threading diagnostics. Each project has 4 development and 24 withheld cases. The three faulty controls must pass development and fail distinct sets of withheld cases in every applicable build. The starter must fail in all three partitions and retain at least one withheld success.
 
 Each domain's `supplemental.py` holds four pairs of Challenge 4 audit cases, their host-side answers, oracle functions and input transformations. They are excluded from scored case lists. See the [operator guide](../docs/TWO-ROUND.md#supplemental-challenge-4-audit).
 

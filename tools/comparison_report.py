@@ -27,11 +27,12 @@ def heading(anchor, title, extra=""):
     return f'<div class="sectionhead"><h2 id="{anchor}">{title}</h2>{extra}</div>'
 
 
-def switch(group):
+def switch(group, first=False):
     items = "".join(
         f'<label><input id="{group}-{stage}" type="radio" name="{group}" value="{stage}" {attr}>'
         f'<span>{label}</span></label>'
-        for stage, label, attr in [("direct", "Budgeted", ""), ("assisted", "Final", "checked")])
+        for stage, label, attr in [("direct", "Budgeted", "checked" if first else ""),
+                                   ("assisted", "Final", "" if first else "checked")])
     return f'<fieldset class="switch"><legend class="sr">Select {group} stage</legend>{items}</fieldset>'
 
 
@@ -98,7 +99,7 @@ def card(i, r, calls):
     return f'''<article class="panel model" aria-labelledby="model-{i}">
     <div class="modelhead">{letter(i)}<div><h2 id="model-{i}">{title}</h2><p>{subtitle}</p></div>
     <a class="remaining" href="#domains">{remaining} {icon("enter")}</a></div>
-    <div class="modelbody">{dial(c)}<div class="rates">
+    <div class="modelbody">{dial(c, "hidden_rejections" in r)}<div class="rates">
     {rate("first", c["round1"], c["projects"], "projects")}
     {rate("recovery", c["recovered"], c["eligible"], "misses fixed")}</div></div>
     <div class="time"><div><span class="over">{icon("run")}{"Project time" if legacy else "Active time"}{note}</span>
@@ -106,16 +107,22 @@ def card(i, r, calls):
 
 
 def takeaway(runs):
-    best = max(r["overall"]["final"] for r in runs)
+    primary = runs[0].get("pack") in ("challenge-5", "challenge-5-calibration")
+    field = "round1" if primary else "final"
+    best = max(r["overall"][field] for r in runs)
     total = runs[0]["overall"]["projects"]
-    leaders = [i for i, r in enumerate(runs) if r["overall"]["final"] == best]
+    leaders = [i for i, r in enumerate(runs) if r["overall"][field] == best]
     letters = ", ".join(ascii_uppercase[i] for i in leaders)
     if len(leaders) > 1:
         summary = f"{letters} tied at {best}/{total}."
     else:
         summary = f"{letters} solved the most projects at {best}/{total}."
     extra = ""
-    if len(leaders) == 2 and best:
+    if primary:
+        summary = "Round 1 · " + summary
+        extra = "Final scores " + ", ".join(
+            f'{ascii_uppercase[i]} {r["overall"]["final"]}/{total}' for i, r in enumerate(runs))
+    elif len(leaders) == 2 and best:
         a, b = leaders
         times = [runs[i]["active_s"] for i in leaders]
         if all(times) and times[0] != times[1] and not any(runs[i]["interrupted"] for i in leaders):
@@ -190,7 +197,7 @@ def domain_rows(name, summary, rows, style="domain"):
 def domains(runs):
     controls = ('<div class="actions"><div class="legend">' +
                 ''.join(f'<span class="{kind}-key"><i class="{kind}"></i>{label}</span>'
-                        for kind, label in OUTCOMES.items()) + '</div>' + switch('domain') + '</div>')
+                        for kind, label in OUTCOMES.items()) + '</div>' + switch('domain', 'hidden_rejections' in runs[0]) + '</div>')
     by_id = [{t["id"]: t for t in r["trials"]} for r in runs]
     stages = ("direct", "assisted")
     parts = []
@@ -340,7 +347,7 @@ def pairs(data):
             'They describe sensitivity to the projects chosen. Repeatability across generations is unknown.'
             if paired else 'Intervals require matching full ranked runs with protocol metadata.')
     ticks = "".join(f'<span>{signed(n)}</span>' for n in (-100, -50, 0, 50, 100))
-    return f'''<section class="pairset">{heading("pairs","Head to head",switch("pair"))}
+    return f'''<section class="pairset">{heading("pairs","Head to head",switch("pair", "hidden_rejections" in runs[0]))}
     <div class="panel overview"><div class="forest bandhead"><span>Run difference</span><span>Score gap</span>
     <span class="ticks">{ticks}</span><span>95% interval</span><span>Win / Tie / Loss</span></div>
     {"".join(sections)}<div class="finding">{icon("info")}<p>Each gap is the first run shown minus the second,
@@ -366,6 +373,8 @@ def metrics(r):
     yield "Budgeted", c["round1"]
     yield "Recovered", c["recovered"]
     yield "Final", c["final"]
+    if "hidden_rejections" in r:
+        yield "Hidden rejections", r["hidden_rejections"]
     yield "Requests", r["requests"]
     yield "Retries", r["requests"] - c["projects"]
     yield "Completion tokens", r.get("completion_tokens")

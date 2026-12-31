@@ -38,6 +38,8 @@ def write_trials(path, rows, stats, domains, *, mode="w"):
         "active_s", "seed_unreported", "seed_mismatch", "telemetry", "framework_version")}
     if "pack" in stats:
         metadata["pack"] = stats["pack"]
+    if "hidden_rejections" in stats:
+        metadata["hidden_rejections"] = stats["hidden_rejections"]
     metadata["revisions"] = stats.get("revisions", [])
     metadata["projects"] = len(rows)
     metadata["completion_tokens"] = stats.get("completion_tokens")
@@ -152,10 +154,26 @@ def read_trials(path):
               and isinstance(run["revisions"], list)
               and (len(run["revisions"]) == run["sessions"] or ("requests" in trials[0] and not run["revisions"]))
               and all(r is None or isinstance(r, dict) for r in run["revisions"]), "Invalid run metadata")
-        if "pack" in run:
-            check(run["pack"] == "challenge-5-pilot" and not run["ranked"], "Invalid pilot scope")
+        pack = run.get("pack")
+        if pack not in ("challenge-5", "challenge-5-calibration"):
+            check("hidden_rejections" not in run, "Unexpected hidden rejection count")
+        if pack in ("challenge-5", "challenge-5-calibration"):
+            from controller.collection_tasks import Calibration
+            all_ids = {f"{p}-{n:03}" for p in DOMAINS for n in range(53, 61)}
+            selection = all_ids if pack == "challenge-5" else set(Calibration.IDS)
+            if run["smoke"]:
+                selection = {t for t in selection if t.endswith("053")}
+            prefixes = {t[:2] for t in ids}
+            check(len(prefixes) in (1, 4) and ids == {t for t in selection if t[:2] in prefixes}
+                  and run["ranked"] == (ids == all_ids), "Invalid Challenge 5 scope")
+            rejected = run.get("hidden_rejections")
+            check(type(rejected) is int and 0 <= rejected <= sum(1 + r["retries"] for r in trials),
+                  "Invalid hidden rejection count")
+        elif "pack" in run:
+            check(pack == "challenge-5-pilot" and not run["ranked"], "Invalid pilot scope")
         check(type(run["ranked"]) is bool and type(run["smoke"]) is bool and
-              (not run["ranked"] or (not run["smoke"] and len(trials) == 24)), "Invalid run scope")
+              (not run["ranked"] or (not run["smoke"] and len(trials) == (32 if pack == "challenge-5" else 24))),
+              "Invalid run scope")
         for key in ("elapsed_s", "active_s"):
             run[key] = seconds(run[key])
         check(isinstance(run["protocol"], str) and run["protocol"].strip(), "Missing protocol")
@@ -199,15 +217,17 @@ def compare(sources):
     known = [r for r in runs if r["protocol"]]
     for run in known[1:]:
         first = known[0]
-        check(run["protocol"] == first["protocol"], "Benchmark protocols differ")
+        check(run["protocol"] == first["protocol"] and run.get("pack") == first.get("pack"),
+              "Benchmark protocols differ")
         check((run["ranked"], run["smoke"]) == (first["ranked"], first["smoke"]), "Benchmark scopes differ")
         check(run["card"].get("context") == first["card"].get("context"), "Context sizes differ")
 
     data = dict(runs=runs, csv=True)
     if len(known) == len(runs) and runs[0]["ranked"]:
         groups = runs[0]["domains"]
-        check(len(groups) == 4 and all(g["projects"] == 6 for g in groups.values()),
-              "Expected six projects per ranked domain")
+        size = 8 if runs[0].get("pack") == "challenge-5" else 6
+        check(len(groups) == 4 and all(g["projects"] == size for g in groups.values()),
+              f"Expected {size} projects per ranked domain")
         projects = [dict(id=t["id"], domain=t["domain"]) for t in runs[0]["trials"]]
         data["paired"] = comparison.analyze(dict(runs=runs, repeats=1, domains=groups, projects=projects))
     return data

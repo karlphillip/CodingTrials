@@ -97,8 +97,14 @@ def overview(run):
     size = "long" if len(clock) > 8 else "regular"
     formatted = re.sub(r"([hms])", r"<small>\1</small>", clock)
     requests = run["requests"]
-    return f'''<section class="summary panel" aria-label="Benchmark results">
-    <div class="score">{dial(c)}</div>
+    header = ""
+    if "hidden_rejections" in run:
+        active = f'{run["active_s"]/c["final"]:.1f} s' if c["final"] else "—"
+        header = (f'<p class="over">Round 1 is primary · Final {c["final"]}/{c["projects"]} · '
+                  f'{active} active per final solve · Development passes rejected by hidden checks '
+                  f'{run["hidden_rejections"]}</p>')
+    return f'''{header}<section class="summary panel" aria-label="Benchmark results">
+    <div class="score">{dial(c, "hidden_rejections" in run)}</div>
     <div class="stages">{stage("first",c["round1"],c["projects"])}
     {stage("recovery",c["recovered"],c["eligible"])}{misses(run["trials"])}</div>
     <div class="runtime"><div class="runtimehead"><span class="over">{icon("run")}

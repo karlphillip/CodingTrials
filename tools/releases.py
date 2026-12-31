@@ -5,6 +5,10 @@ grading against its predecessor. Never regenerate this table with the manifest.
 """
 
 TWO_ROUND_BY_SOURCE = {
+    # Full Challenge 5 and calibration use distinct raw fingerprints. The
+    # Challenge 4 cases, prompts, schedule, budgets and grader are unchanged.
+    "1e8905531de00b72d7c4fc1fbf4d4f9a3d40a90f12a85ea3f01dd53860ffd081":
+        "272e63e8265882eb8794a33b2f0affb275520fc064ee0f8b18a37c4426195e1c",
     # Supplemental audit and unranked pilot. Only Challenge 4 uses this alias
     # in the two-round runner. The pilot binds the raw source fingerprint.
     "ba02032dea0d41ef7a333db3f5a316be0f6e6a6974f23ae7aa8efdd5c56ca3c0":
@@ -20,6 +24,18 @@ TWO_ROUND_BY_SOURCE = {
 }
 
 EVALUATOR_BY_SOURCE = {
+    # The source glob includes 32 new projects. Verified the previous five
+    # challenge profiles against be34e29a92bf, including both pilot archives.
+    "1a9ae1f9b3ff9209ea31f9dc166ac0a1706954c0b7a4e2d04f0d82f3cc7ff333":
+        "6c7b831d2204e36641caa808b1b5b6bec5077318da1c0a9347fdc2373e575e67",
+    "b359df3b64931ec2d0a0373dfd476770d5d4d758ed716c0caaf3571c56520465":
+        "9572cd424052da075a4f1fb3a1aaff321be3a919ea0aa587eb93da44a53389bc",
+    "1712ce3b1565336095dca1c44256d7c520c4354f1eac00f5b4be86143efb4f70":
+        "3708f9e4dabd74e5eb91ad9141a4705a3ed07bc22a8527a925fd6185cba2fb4f",
+    "bec6fd8b7a96b3f2ad790020f73098aaa26919dd37626de11f6b32386c26661b":
+        "f72e3d137652426c9673b7f9d8ef7f8111f9a137161d948316f20357267a7bef",
+    "6458f762a51c6564e50383a4e378219db3140b37fa0facde5c6f30a67b5b075a":
+        "8cbabb6add00adcaffb85c51e205d9a969d299c0fb56509c1801910e36da041a",
     # The domain source glob now includes separate pilot and diagnostic modules.
     # Existing task descriptors and controls are unchanged (Challenges 1 through 4).
     "4f614acafd8f9d57e60830deb96da6354f2e3705029ae370b96c177c4e7e1cab":
@@ -72,9 +88,30 @@ EVALUATOR_BY_SOURCE = {
 }
 
 
+# Preserve the exact identity of the separate, unranked eight-project pilot.
+PILOT_BY_SOURCE = {
+    "1e8905531de00b72d7c4fc1fbf4d4f9a3d40a90f12a85ea3f01dd53860ffd081":
+        "ba02032dea0d41ef7a333db3f5a316be0f6e6a6974f23ae7aa8efdd5c56ca3c0",
+}
+
+
+def scoring_id(source):
+    """Keep the original scoring identity for reviewed threadcheck-only fixes."""
+    if source in (
+        "46a509db01ed09aa5897022a9ee80909d72f6ae7c1b11afeb5d61e706e3212e6",
+        "2053a6bf554ac42978f6e21c87a57bcddd3f82feaa022c5b459ed750e5f7f508",
+    ):
+        return "1e8905531de00b72d7c4fc1fbf4d4f9a3d40a90f12a85ea3f01dd53860ffd081"
+    return source
+
+
+def pilot_id(source):
+    return PILOT_BY_SOURCE.get(scoring_id(source), source)
+
+
 def two_round_id(source):
     """Only these exact reviewed bundles can match an earlier two-round run."""
-    return TWO_ROUND_BY_SOURCE.get(source, source)
+    return TWO_ROUND_BY_SOURCE.get(scoring_id(source), source)
 
 
 def evaluator_id(source):

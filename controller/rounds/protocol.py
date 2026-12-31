@@ -8,7 +8,7 @@ from bench.tasks import fingerprint
 from engineering import evaluate, run
 from tools import operations as ops
 from tools.operations import need
-from tools.releases import two_round_id
+from tools.releases import two_round_id, pilot_id, scoring_id
 
 from . import config
 from .. import catalog, collection, frontier, pilot, protocol as legacy, scope, seeds
@@ -18,6 +18,7 @@ from ..core.results import read
 VERSION = "5.0.0"
 RUNS = core.ROOT / "runs" / "v5" / frontier.PACK
 PILOT_RUNS = RUNS.parent / pilot.PACK
+COLLECTION_RUNS = RUNS.parent
 TOKENS = 16384
 SECONDS = 360
 CARD = ("model_name", "model_version", "effort", "context", "drafting", "loops",
@@ -55,17 +56,18 @@ def settings(domain, smoke, context, windows, image, python, profile=frontier.PA
     need(profile in catalog.TWO_ROUND, "Unknown two-round pack")
     items = scope.projects(domain, smoke, profile)
     order = legacy.schedule(items, smoke, profile, 1)
-    # Keep the original Challenge 4 identity for reviewed changes outside the evaluator.
+    # Preserve comparable runs when only the separate sanitizer diagnostic changed.
     source = legacy.source_id()
-    code = two_round_id(source) if profile == frontier.PACK else source
+    code = {frontier.PACK: two_round_id(source), pilot.PACK: pilot_id(source)}.get(profile, scoring_id(source))
     tasks = [core.descriptor(t) for t in items]
-    if profile == pilot.PACK:
+    if profile != frontier.PACK:
         records = scope.metadata(profile)
         for task in tasks:
             task["contract"] = records[task["id"]]["contract"]
-    return dict(version=VERSION, python=python, code=code, pack=profile,
+    scoring = {"primary": "round1"} if profile in catalog.COLLECTION else {}
+    return dict(**scoring, version=VERSION, python=python, code=code, pack=profile,
                 pack_code=collection.code_id(profile), image=image,
-                smoke=smoke, ranked=profile == frontier.PACK and not smoke and domain == "all", domain=domain,
+                smoke=smoke, ranked=profile in (frontier.PACK, "challenge-5") and not smoke and domain == "all", domain=domain,
                 tasks=tasks, schedule=order, repeats=1,
                 generation_seeds=seeds.policy(order, "distinct"), retry_seed="repair-index-1-based",
                 temperature=0.2, context=context, windows=windows, gpu_sampling="auto",
@@ -90,7 +92,8 @@ def validate(m):
 
 def match(m, reference):
     p = m["protocol"]
-    full_pilot = p["pack"] == pilot.PACK and p["domain"] == "all" and not p["smoke"]
+    full_pilot = (p["pack"] in (pilot.PACK, "challenge-5-calibration") and
+                  p["domain"] == "all" and not p["smoke"])
     need((p["ranked"] or full_pilot) and m["protocol_id"] == reference["protocol_id"],
          "Match requires the identical full two-round protocol")
 
@@ -117,7 +120,7 @@ def plan(args):
     collection.verify(image, args.profile)
     p = settings(args.domain, args.smoke, args.context, args.windows, image, platform.python_version(), args.profile)
     kind = "smoke" if args.smoke else "projects"
-    root = RUNS if args.profile == frontier.PACK else PILOT_RUNS
+    root = {frontier.PACK: RUNS, pilot.PACK: PILOT_RUNS}.get(args.profile, COLLECTION_RUNS / args.profile)
     folder = root / f"{args.label}-{args.domain}-{kind}"
     archive = Path(str(folder) + ".zip")
     need(not folder.is_symlink() and not archive.exists() and not archive.is_symlink(),

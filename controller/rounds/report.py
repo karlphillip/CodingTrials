@@ -10,7 +10,7 @@ from engineering import reporting
 from tools.operations import need
 from tools import report as csv_report, scorecard
 
-from .. import pilot, telemetry, comparison as paired
+from .. import catalog, pilot, telemetry, comparison as paired
 from ..core import results as evidence
 from . import protocol, records
 from .totals import counts
@@ -50,8 +50,13 @@ def summary(folder, m):
                  draft=dict(coverage=len(drafts), **{k: sum(d[k] for d in drafts) for k in ("offered","accepted")}),
                  interrupted=len(sessions) > 1, telemetry=gpu, expand_next=[k for k,g in groups.items()
                                            if p["ranked"] and g["final"] == g["projects"]])
-    if p["pack"] == pilot.PACK:
+    if p["pack"] == pilot.PACK or p["pack"] in catalog.COLLECTION:
         stats["pack"] = p["pack"]
+    if p["pack"] in catalog.COLLECTION:
+        stats["hidden_rejections"] = sum(
+            "hidden" in attempt and attempt["status"] != "pass"
+            for item in items for attempt in item["attempts"]
+        )
     # Preserve the exact score schema of sealed runs that predate session revisions.
     if any("revision" in s for s in sessions.values()):
         stats.update(framework_version=p["version"], revisions=[s.get("revision") for s in sessions.values()])
@@ -61,11 +66,17 @@ def summary(folder, m):
 def lines(stats):
     c = stats["overall"]
     prefix = "Challenge 5 pilot · " if stats.get("pack") == pilot.PACK else ""
+    detail = ""
+    if stats.get("pack") in catalog.COLLECTION:
+        prefix = ("Challenge 5" if stats["pack"] == "challenge-5" else "Challenge 5 calibration") + " · "
+        cost = f'{stats["active_s"]/c["final"]:.2f} s' if c["final"] else "n/a"
+        detail = (f'Primary score is Round 1 · active time per final solve {cost} · '
+                  f'development passes rejected by hidden checks {stats["hidden_rejections"]}\n')
     return (f"{prefix}{scorecard.build_label(stats)}\n"
             f"{stats['label']} · {'ranked' if stats['ranked'] else 'unranked'}\n"
             f"Round 1 {c['round1']}/{c['projects']} · recovered {c['recovered']}/{c['eligible']} "
             f"· final {c['final']}/{c['projects']}\n"
-            f"Elapsed {stats['elapsed_s']:.2f} s · active {stats['active_s']:.2f} s · "
+            f"{detail}Elapsed {stats['elapsed_s']:.2f} s · active {stats['active_s']:.2f} s · "
             f"model {stats['generation_s']:.2f} s · {stats['requests']} requests\n"
             f"Seeds unreported {stats['seed_unreported']} · mismatches {stats['seed_mismatch']}")
 
