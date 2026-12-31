@@ -24,6 +24,22 @@ TWO_ROUND_BY_SOURCE = {
 }
 
 EVALUATOR_BY_SOURCE = {
+    # The controller now includes the pipeline builder. Prior domains are
+    # unchanged. Preserve existing receipts only for these exact inputs.
+    "ae8279a3a3ab7d650ab8ff4345ce1a0785c13d4d882a82023b20c99971a53194":
+        "6c7b831d2204e36641caa808b1b5b6bec5077318da1c0a9347fdc2373e575e67",
+    "30b4517f1ab7ddd1197a4865b8ffb72c887b6fb32952079e1aa2fb6329f8199c":
+        "9572cd424052da075a4f1fb3a1aaff321be3a919ea0aa587eb93da44a53389bc",
+    "54419bf1d8806c7f2cac0ac6d3f771bb5fa34772daf28ac51d1169eae5c01a68":
+        "3708f9e4dabd74e5eb91ad9141a4705a3ed07bc22a8527a925fd6185cba2fb4f",
+    "32df181745dd5532253f338af3bdc12eb29e04fbd463f2e082c1f1e44cbe2539":
+        "f72e3d137652426c9673b7f9d8ef7f8111f9a137161d948316f20357267a7bef",
+    "65a54e2390fe9efe3af10eca2475b9fc202450875c6b671acbb8f61820fd12c7":
+        "8cbabb6add00adcaffb85c51e205d9a969d299c0fb56509c1801910e36da041a",
+    "a9ff0e38e8016c270ee8d7eca76cff118e6af9bae45fbceb919079d966a5bf2f":
+        "a7c9df08ac7eef4694a7abc7b42ea00b42677f6cd30ce3045e2ae6e6c8232802",
+    "4e583b6d5a94439507a9a22ac54692e09ddda0341d4de8456638737946c5df3c":
+        "ec297bff51d48dc6d047356c8b4129fd653a4be8cdb5a58a1e802d777d7925b1",
     # The source glob includes 32 new projects. Verified the previous five
     # challenge profiles against be34e29a92bf, including both pilot archives.
     "1a9ae1f9b3ff9209ea31f9dc166ac0a1706954c0b7a4e2d04f0d82f3cc7ff333":
@@ -96,8 +112,9 @@ PILOT_BY_SOURCE = {
 
 
 def scoring_id(source):
-    """Keep the original scoring identity for reviewed threadcheck-only fixes."""
+    """Preserve Challenge 5 scoring across reviewed diagnostic and separate-pack additions."""
     if source in (
+        "b81fdffdbabfaaf7e9972683145d997c2bbdd0b0a02ff746d54bc5af699ddf30",  # Challenge 6 added
         "46a509db01ed09aa5897022a9ee80909d72f6ae7c1b11afeb5d61e706e3212e6",
         "2053a6bf554ac42978f6e21c87a57bcddd3f82feaa022c5b459ed750e5f7f508",
     ):

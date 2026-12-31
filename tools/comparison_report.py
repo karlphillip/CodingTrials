@@ -4,6 +4,7 @@ import math
 import re
 from string import ascii_uppercase
 
+from controller.catalog import COLLECTION
 from . import speed_charts as speed, throughput
 from .report_parts import (DOMAINS, OUTCOMES, pack_title, brand, build_label, dial, duration, icon, mesh,
                            model_title, outcome, percent, project_time, stylesheet, text)
@@ -107,7 +108,7 @@ def card(i, r, calls):
 
 
 def takeaway(runs):
-    primary = runs[0].get("pack") in ("challenge-5", "challenge-5-calibration")
+    primary = runs[0].get("pack") in COLLECTION
     field = "round1" if primary else "final"
     best = max(r["overall"][field] for r in runs)
     total = runs[0]["overall"]["projects"]

@@ -78,7 +78,8 @@ class Collection(unittest.TestCase):
         self.assertEqual(
             p["code"], "1e8905531de00b72d7c4fc1fbf4d4f9a3d40a90f12a85ea3f01dd53860ffd081"
         )
-        self.assertEqual(p["pack_code"], controls.source_id(full.PACK))
+        self.assertEqual(p["pack_code"], controls.code_id(full.PACK))
+        self.assertEqual(p["pack_code"], "a7c9df08ac7eef4694a7abc7b42ea00b42677f6cd30ce3045e2ae6e6c8232802")
         self.assertEqual(p["primary"], "round1")
         self.assertTrue(p["ranked"])
         self.assertEqual(len(p["schedule"]), 32)

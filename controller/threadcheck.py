@@ -1,4 +1,4 @@
-"""Extra ThreadSanitizer diagnostics for Challenge 5. Never affect scores."""
+"""Extra ThreadSanitizer diagnostics for Challenges 5 and 6. Never affect scores."""
 
 import argparse
 from pathlib import Path
@@ -11,7 +11,7 @@ from engineering import evaluate
 from tools import tsan_launch
 from tools.operations import need
 from .collection_tasks import THREADED, PACK
-from . import collection
+from . import collection, pipelines
 
 # A separate build is essential. AddressSanitizer cannot be combined with TSan.
 PROJECT = """cmake_minimum_required(VERSION 3.19)
@@ -91,7 +91,12 @@ def verify_detector(result):
     print("ThreadSanitizer detected the known data race", flush=True)
 
 
-def tasks():
+def tasks(profile=PACK):
+    if profile == pipelines.PACK:
+        items = [t for t in pipelines.suite() if t.id in pipelines.THREADED]
+        need(tuple(t.id for t in items) == pipelines.THREADED, "Thread check membership changed")
+        return items
+    need(profile == PACK, "Invalid threadcheck profile")
     from domains.cpp import frames, stealing, spsc, listeners
 
     items = [m.build() for m in (frames, stealing, spsc, listeners)]
@@ -169,13 +174,13 @@ def run_native(folder, data=""):
     )
 
 
-def native(repeats):
+def native(repeats, profile=PACK):
     # No submission paths or sources accepted. Compile the two trusted controls once.
     with tempfile.TemporaryDirectory() as folder:
         (Path(folder) / "main.cpp").write_text(RACE, encoding="utf-8")
         compile_native(folder)
         verify_detector(run_native(folder))
-    for t in tasks():
+    for t in tasks(profile):
         for name, src in (("primary", t.correct), ("alternate", t.controls["alternate"])):
             job = t.packet(src, range(len(t.cases)), "release")
             with tempfile.TemporaryDirectory() as folder:
@@ -187,28 +192,28 @@ def native(repeats):
                 print(f"{t.id} {name} TSan OK, {repeats} x 28 traces", flush=True)
 
 
-def isolated(folder, repeats):
+def isolated(folder, repeats, profile=PACK):
     from .rounds import records, report
 
     image = evaluate.image_id()
-    collection.verify(image, PACK)
+    collection.verify(image, profile)
     saved = {}
     if folder is not None:
         m = report.load(folder)[0]
         p = m["protocol"]
         need(
-            p["pack"] == PACK
+            p["pack"] == profile
             and p["image"] == image
             and p["domain"] in ("cpp", "all")
             and not p["smoke"],
-            "Choose a complete Challenge 5 run including C++ on the original image",
+            f"Choose a complete {profile} run including C++ on the original image",
         )
         saved = {item["id"]: item for item in records.checkpoints(folder, m, complete=True)}
 
     def worker(job):
         return evaluate.docker(job, image)
 
-    selected = tasks()
+    selected = tasks(profile)
     test = packet(selected[0], selected[0].correct)
     test["files"] = {"main.cpp": RACE, "CMakeLists.txt": PROJECT, **launcher_files()}
     verify_detector(worker(test))
@@ -226,6 +231,7 @@ def isolated(folder, repeats):
 
 
 def arguments(parser, path=Path):
+    parser.add_argument("--profile", choices=(PACK, pipelines.PACK), default=PACK)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument(
         "--native",
@@ -240,9 +246,9 @@ def arguments(parser, path=Path):
 
 def command(args):
     if args.native:
-        native(args.repeats)
+        native(args.repeats, args.profile)
     else:
-        isolated(args.replay, args.repeats)
+        isolated(args.replay, args.repeats, args.profile)
 
 
 if __name__ == "__main__":

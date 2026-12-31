@@ -8,6 +8,7 @@ from bench.score import write_json
 from bench.tasks import fingerprint
 from engineering import reporting
 from tools.operations import need
+from tools.report_parts import pack_title
 from tools import report as csv_report, scorecard
 
 from .. import catalog, pilot, telemetry, comparison as paired
@@ -68,10 +69,14 @@ def lines(stats):
     prefix = "Challenge 5 pilot · " if stats.get("pack") == pilot.PACK else ""
     detail = ""
     if stats.get("pack") in catalog.COLLECTION:
-        prefix = ("Challenge 5" if stats["pack"] == "challenge-5" else "Challenge 5 calibration") + " · "
+        prefix = pack_title(stats) + " · "
         cost = f'{stats["active_s"]/c["final"]:.2f} s' if c["final"] else "n/a"
         detail = (f'Primary score is Round 1 · active time per final solve {cost} · '
                   f'development passes rejected by hidden checks {stats["hidden_rejections"]}\n')
+    if stats.get("pack") == "challenge-6" and stats["ranked"]:
+        for key, label in (("round1", "Round 1"), ("final", "Final")):
+            full = [d for d, g in stats["domains"].items() if g[key] == g["projects"]]
+            detail += f"{label} perfect domains · {', '.join(full) or 'none'}\n"
     return (f"{prefix}{scorecard.build_label(stats)}\n"
             f"{stats['label']} · {'ranked' if stats['ranked'] else 'unranked'}\n"
             f"Round 1 {c['round1']}/{c['projects']} · recovered {c['recovered']}/{c['eligible']} "

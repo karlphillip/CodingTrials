@@ -6,7 +6,9 @@ from tools.operations import need
 
 from .core.catalog import ROOT
 
-COLLECTION = ("challenge-5", "challenge-5-calibration")
+CHALLENGE_FIVE = ("challenge-5", "challenge-5-calibration")
+FULL_COLLECTIONS = ("challenge-5", "challenge-6")
+COLLECTION = (*CHALLENGE_FIVE, "challenge-6")
 TWO_ROUND = ("challenge-4", "challenge-5-pilot", *COLLECTION)
 LEVELS = ("intermediate", "advanced", "expert", "challenge")
 
@@ -55,7 +57,7 @@ def read(domains, profiles, root=None):
             current = set(TWO_ROUND).intersection(row["profiles"])
             legacy = "complete" in row["profiles"]
             need((legacy and current <= {"challenge-4"} and len(set(row["profiles"]) - current) >= 2)
-                 or (len(row["profiles"]) == 1 and current) or set(row["profiles"]) == set(COLLECTION),
+                 or (len(row["profiles"]) == 1 and current) or set(row["profiles"]) == set(CHALLENGE_FIVE),
                  f"Missing profile for {key}")
             versions = ["3", "4"] if "preview" in row["profiles"] else ["4"] if legacy else []
             if current:

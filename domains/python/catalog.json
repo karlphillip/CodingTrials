@@ -676,6 +676,232 @@
         "data_format": "json-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "PY-061",
+      "title": "Transactional delta archive",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [
+        "challenge-6"
+      ],
+      "goal": "Replay nested register edits, align changes and encode their prefix costs.",
+      "expected_result": "Reproduce both intermediate grids. Minimize encoded size and count distinct optimal tokenizations.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "transactional-delta-archive",
+        "task_type": "implementation",
+        "skills": [
+          "nested transaction journal",
+          "prefix edit alignment",
+          "overlapping dictionary encoding"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-062",
+      "title": "Savepoint page index",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Restore savepoints, split the resulting pages and choose an exact cut tree.",
+      "expected_result": "Reproduce both intermediate grids. Minimize subdivision cost and count optimal ordered trees.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "savepoint-page-index",
+        "task_type": "repair",
+        "skills": [
+          "nested transaction journal",
+          "canonical adaptive chunking",
+          "optimal rectangular subdivision"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-063",
+      "title": "Out-of-order dispatch",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Resolve late arrivals, arbitrate conflicts and plan a coupled traversal.",
+      "expected_result": "Reproduce both intermediate grids. Return minimum traversal cost and count all optimal pairs of paths.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "out-of-order-dispatch",
+        "task_type": "implementation",
+        "skills": [
+          "late-event correction",
+          "conflict-free dispatch",
+          "paired path optimization"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-064",
+      "title": "Revision-aware differential log",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Correct an event stream, align consecutive windows and minimize packet fees.",
+      "expected_result": "Reproduce both intermediate grids. Return the exact packet cost and count under the predictor switching rules.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "revision-aware-differential-log",
+        "task_type": "implementation",
+        "skills": [
+          "late-event correction",
+          "prefix edit alignment",
+          "stateful predictive packetization"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-065",
+      "title": "Reversible dependency monitor",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Roll back historical links, identify dependency cycles and compress the log.",
+      "expected_result": "Reproduce both intermediate grids. Minimize encoded size and count distinct optimal tokenizations.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "reversible-dependency-monitor",
+        "task_type": "repair",
+        "skills": [
+          "rollback connectivity",
+          "dependency cycle decomposition",
+          "overlapping dictionary encoding"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-066",
+      "title": "Graph snapshot compaction",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Record evolving component sizes, choose chunks and optimize packet boundaries.",
+      "expected_result": "Reproduce both intermediate grids. Return the exact packet cost and count under the predictor switching rules.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "graph-snapshot-compaction",
+        "task_type": "implementation",
+        "skills": [
+          "rollback connectivity",
+          "canonical adaptive chunking",
+          "stateful predictive packetization"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-067",
+      "title": "Cache conflict arbitration",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Replay weighted cache pressure and compress conflict-free residency maps.",
+      "expected_result": "Reproduce both intermediate grids. Minimize subdivision cost and count optimal ordered trees.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "cache-conflict-arbitration",
+        "task_type": "implementation",
+        "skills": [
+          "weighted eviction log",
+          "conflict-free dispatch",
+          "optimal rectangular subdivision"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-068",
+      "title": "Eviction trace routing",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct cache state and route a pair of cursors through eviction cycles.",
+      "expected_result": "Reproduce both intermediate grids. Return minimum traversal cost and count all optimal pairs of paths.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "eviction-trace-routing",
+        "task_type": "implementation",
+        "skills": [
+          "weighted eviction log",
+          "dependency cycle decomposition",
+          "paired path optimization"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }
