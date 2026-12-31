@@ -1,10 +1,10 @@
-"""One script-free scorecard for both sealed Challenge 4 runs and CSV previews."""
+"""One script-free scorecard for both sealed two-round runs and CSV previews."""
 from datetime import date
 import math
 import re
 
 from . import speed_charts as speed, throughput
-from .report_parts import (DOMAINS, OUTCOMES, brand, build_label, dial, duration, icon, mesh,
+from .report_parts import (DOMAINS, OUTCOMES, pack_title, brand, build_label, dial, duration, icon, mesh,
                            model_title, outcome, percent, project_time, stylesheet, text)
 
 
@@ -34,7 +34,7 @@ def masthead(run, mode):
     <a href="#details">Details</a></nav>{calendar}</div></header>
     <main class="wrap">
     <div class="mast">{mesh()}
-    <div class="headline"><div class="kicker"><span>Challenge 4</span><i>/</i>
+    <div class="headline"><div class="kicker"><span>{pack_title(run)}</span><i>/</i>
     <a class="sourcejump" href="#details" title="{text(mode)}">{text(mode.split(" · ")[0])} {icon("info")}</a></div>
     <h1>{title}</h1><div class="tags">{"".join(tags)}</div></div></div>'''
 
@@ -314,7 +314,7 @@ def render_single(run, mode):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-<title>{text(run["label"])} · Challenge 4 · CodingTrials</title>
+<title>{text(run["label"])} · {pack_title(run)} · CodingTrials</title>
 <style>{style}</style></head>
 <body>{masthead(run, mode)}{overview(run)}{speed.overview(calls)}{warning(run)}{domain_table(run)}
 {speed.single(calls, run["domains"])}

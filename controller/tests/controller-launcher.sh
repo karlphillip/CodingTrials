@@ -18,3 +18,14 @@ import json, sys
 data = json.load(sys.stdin)
 assert data["projects"] == data["trials"] == 24 and data["repeats"] == 1
 '
+"$root/controller.sh" list --profile challenge-5-pilot --json | python3 -c '
+import json, sys
+data = json.load(sys.stdin)
+assert data["projects"] == data["trials"] == 8 and data["repeats"] == 1
+assert all(t["contract"]["version"] == 1 for t in data["tasks"])
+'
+"$root/controller.sh" audit | python3 -c '
+import json, sys
+data = json.load(sys.stdin)
+assert not data["ranked"] and data["projects"] == 16 and data["cases"] == 32
+'

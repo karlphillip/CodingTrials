@@ -1,11 +1,11 @@
-"""Offline Challenge 4 comparison views. Model letters always follow input order."""
+"""Offline two-round comparison views. Model letters always follow input order."""
 from itertools import combinations
 import math
 import re
 from string import ascii_uppercase
 
 from . import speed_charts as speed, throughput
-from .report_parts import (DOMAINS, OUTCOMES, brand, build_label, dial, duration, icon, mesh,
+from .report_parts import (DOMAINS, OUTCOMES, pack_title, brand, build_label, dial, duration, icon, mesh,
                            model_title, outcome, percent, project_time, stylesheet, text)
 
 
@@ -58,7 +58,7 @@ def headline(runs, mode):
     <a href="#pairs">Head to head</a><a href="#details">Details</a></nav>
     <a href="#details" class="date">{status}</a></div></header>
     <main class="wrap"><div class="mast">{mesh()}
-    <div class="headline"><div class="kicker"><span>Challenge 4</span><i>/</i>{text(mode)}</div>
+    <div class="headline"><div class="kicker"><span>{pack_title(runs[0])}</span><i>/</i>{text(mode)}</div>
     <h1>Model <span>comparison</span></h1><div class="tags">{tags}</div></div></div>'''
 
 
@@ -427,10 +427,10 @@ def render_comparison(data, mode):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-<title>Model comparison · Challenge 4 · CodingTrials</title>
+<title>Model comparison · {pack_title(runs[0])} · CodingTrials</title>
 <style>{stylesheet("comparison.css")}</style></head>
 <body class="{layout}" style="--runs:{n}">{headline(runs, mode)}{warning}
 <div class="cards leading">{cards}</div>{takeaway(runs)}
 {domains(runs)}{speed_board(runs, calls)}{efficiency(runs)}{pairs(data)}{details(runs, mode)}
-<footer><span>CodingTrials · Challenge 4 · {text(mode)}</span>
+<footer><span>CodingTrials · {pack_title(runs[0])} · {text(mode)}</span>
 <a href="#overview">Back to top {icon("up")}</a></footer></main></body></html>'''

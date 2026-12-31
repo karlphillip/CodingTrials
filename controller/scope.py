@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from tools.operations import need
 
 from .core.catalog import suite
-from . import advanced, catalog, challenge, expanded, frontier
+from . import advanced, catalog, challenge, expanded, frontier, pilot
 
 
 @dataclass(frozen=True)
@@ -51,13 +51,14 @@ CHALLENGES = {"challenge": challenge, "challenge-2": expanded, "challenge-3": ad
 RUNNABLE = ("preview", *CHALLENGES, "complete")
 # Keep the original complete selection and legacy runner frozen.
 CHALLENGES[frontier.PACK] = frontier
-PACKS = (*RUNNABLE, frontier.PACK)
+CHALLENGES[pilot.PACK] = pilot
+PACKS = (*RUNNABLE, *catalog.TWO_ROUND)
 # Challenge 3 includes Challenge 2. Challenge 1 also has four older C++ projects.
 COMPONENTS = ("preview", "challenge", "challenge-3")
 
 
 def metadata(profile=None):
-    return catalog.read(CORE, PACKS if profile == frontier.PACK else RUNNABLE)
+    return catalog.read(CORE, (*RUNNABLE, profile) if profile in catalog.TWO_ROUND else RUNNABLE)
 
 
 def projects(domain, smoke=False, profile="preview", difficulty=None):
@@ -113,7 +114,7 @@ def inventory(domain, profile, smoke=False, confirmation=False, difficulty=None)
         records = metadata(profile)
         rows = [dict(records[t.id], domain=t.domain, difficulty=t.difficulty)
                 for t in projects(domain, smoke, profile, difficulty)]
-        repeats = 1 if smoke or profile == frontier.PACK else 5 if confirmation else 3
+        repeats = 1 if smoke or profile in catalog.TWO_ROUND else 5 if confirmation else 3
     else:
         need(difficulty is None, "Design slots have no difficulty")
         need(not smoke, "--smoke requires the runnable preview pack")

@@ -31,6 +31,8 @@ def source_id(profile):
              ROOT / "controller" / "expanded.py", ROOT / "controller" / "advanced.py"]
     if profile == "challenge-4":
         paths.append(ROOT / "controller" / "frontier.py")
+    if profile == "challenge-5-pilot":
+        paths.append(ROOT / "controller" / "pilot.py")
     return fingerprint([CHALLENGES[profile].PACK, pack.code_id(), {
         f.relative_to(ROOT).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest() for f in paths
     }])

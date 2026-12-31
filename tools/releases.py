@@ -5,6 +5,10 @@ grading against its predecessor. Never regenerate this table with the manifest.
 """
 
 TWO_ROUND_BY_SOURCE = {
+    # Supplemental audit and unranked pilot. Only Challenge 4 uses this alias
+    # in the two-round runner. The pilot binds the raw source fingerprint.
+    "ba02032dea0d41ef7a333db3f5a316be0f6e6a6974f23ae7aa8efdd5c56ca3c0":
+        "272e63e8265882eb8794a33b2f0affb275520fc064ee0f8b18a37c4426195e1c",
     # Reusable model inputs, session provenance and portable reports.
     # Same tasks, score totals, requests, worker checks and deadlines.
     "84025c4c1183dd3a2bfd2d6ee3b7ffac4dd1f43e4a0d13338a33b9e48713bf32":
@@ -16,6 +20,16 @@ TWO_ROUND_BY_SOURCE = {
 }
 
 EVALUATOR_BY_SOURCE = {
+    # The domain source glob now includes separate pilot and diagnostic modules.
+    # Existing task descriptors and controls are unchanged (Challenges 1 through 4).
+    "4f614acafd8f9d57e60830deb96da6354f2e3705029ae370b96c177c4e7e1cab":
+        "6c7b831d2204e36641caa808b1b5b6bec5077318da1c0a9347fdc2373e575e67",
+    "b7a464233f111ef8900b6992fdca7ebe496013a62ed3ba352e96b17b83d3dfdc":
+        "9572cd424052da075a4f1fb3a1aaff321be3a919ea0aa587eb93da44a53389bc",
+    "207e56e6404a4794be0bcf57d5c81e56ee64201b3a4e5fd54f8b102b4ca2293f":
+        "3708f9e4dabd74e5eb91ad9141a4705a3ed07bc22a8527a925fd6185cba2fb4f",
+    "293b1f34539b4c2512290887b62d878e930005dcc74bc8434bca437e9d4638d9":
+        "f72e3d137652426c9673b7f9d8ef7f8111f9a137161d948316f20357267a7bef",
     # v2.1 changes cp11 and cv14 only. The v3 worker, shared project files
     # and domain suites are unchanged.
     "810e3284bc9337bc25d4ff24fe33e35612f199909bf946544d06d753f6e620f5":

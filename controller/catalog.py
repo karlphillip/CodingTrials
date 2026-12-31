@@ -6,7 +6,29 @@ from tools.operations import need
 
 from .core.catalog import ROOT
 
+TWO_ROUND = ("challenge-4", "challenge-5-pilot")
 LEVELS = ("intermediate", "advanced", "expert", "challenge")
+
+
+def check_contract(row, slug, task=None):
+    """Versioned pilot metadata describes the trusted builder. It cannot change worker dispatch."""
+    spec = row.get("contract")
+    runtime = {"python": "python311", "vision": "python311-opencv",
+               "cpp": "cpp20", "graphics": "cpp20"}[slug]
+    need(isinstance(spec, dict) and set(spec) == {
+        "version", "family", "task_type", "skills", "runtime", "data_format", "grader"
+    } and type(spec["version"]) is int and spec["version"] == 1
+        and isinstance(spec["family"], str) and spec["family"].strip()
+        and spec["task_type"] in ("repair", "implementation", "refactor")
+        and isinstance(spec["skills"], list) and spec["skills"]
+        and all(isinstance(s, str) and s.strip() for s in spec["skills"])
+        and len(set(spec["skills"])) == len(spec["skills"])
+        and spec["runtime"] == runtime
+        and spec["data_format"] == ("json-rows" if row["language"] == "py" else "length-prefixed-rows")
+        and spec["grader"] in ("absolute-1e-6", "exact-integer"), "Invalid pilot contract for " + row["id"])
+    if task:
+        need(spec["grader"] == ("absolute-1e-6" if task.floating else "exact-integer")
+             and (runtime == "cpp20") == (task.lang == "cpp"), "Worker contract mismatch for " + task.id)
 
 
 def read(domains, profiles, root=None):
@@ -25,20 +47,22 @@ def read(domains, profiles, root=None):
                      for k in ("title", "goal", "expected_result")), f"Missing description for {key}")
             need(row["difficulty"] in LEVELS and row["language"] in ("py", "cpp"),
                  f"Invalid difficulty or language for {key}")
-            for field, allowed in (("profiles", (*profiles, "challenge-4")), ("smoke_profiles", row["profiles"])):
+            for field, allowed in (("profiles", (*profiles, *TWO_ROUND)), ("smoke_profiles", row["profiles"])):
                 values = row[field]
                 need(isinstance(values, list) and len(values) == len(set(values))
                      and set(values) <= set(allowed), f"Invalid {field} for {key}")
-            current = "challenge-4" in row["profiles"]
+            current = set(TWO_ROUND).intersection(row["profiles"])
             legacy = "complete" in row["profiles"]
-            need((legacy and len(set(row["profiles"]) - {"challenge-4"}) >= 2)
-                 or row["profiles"] == ["challenge-4"],
+            need((legacy and "challenge-5-pilot" not in current and len(set(row["profiles"]) - current) >= 2)
+                 or (len(row["profiles"]) == 1 and current),
                  f"Missing profile for {key}")
             versions = ["3", "4"] if "preview" in row["profiles"] else ["4"] if legacy else []
             if current:
                 versions.append("5")
             need(row["framework_versions"] == versions, f"Invalid framework versions for {key}")
-            if legacy or (current and "challenge-4" in profiles):
+            if "challenge-5-pilot" in current:
+                check_contract(row, slug)
+            if legacy or current.intersection(profiles):
                 records[key] = dict(row, domain=slug)
     return records
 
@@ -51,6 +75,8 @@ def verify(items, records, profile, smoke, domains):
          f"Catalog membership differs for {profile} ({field})")
     for t in items:
         row = records[t.id]
+        if profile == "challenge-5-pilot":
+            check_contract(row, row["domain"], t)
         need((t.title, t.lang, t.domain, t.difficulty.lower()) ==
              (row["title"], row["language"], domains[row["domain"]].title, row["difficulty"]),
              "Catalog differs from implementation for " + t.id)
