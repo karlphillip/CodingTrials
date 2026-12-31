@@ -391,6 +391,64 @@
       "framework_versions": [
         "5"
       ]
+    },
+    {
+      "id": "CV-051",
+      "title": "Track features past an occluder",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "challenge-5-pilot"
+      ],
+      "smoke_profiles": [
+        "challenge-5-pilot"
+      ],
+      "goal": "Repair a sparse optical-flow pipeline on lossless synthetic frames with known motion, invalid border points and a moving occluder.",
+      "expected_result": "Recover every visible integer center, reject occlusions and border points, and reacquire each ID on the first visible frame.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "feature-tracking",
+        "task_type": "implementation",
+        "skills": [
+          "OpenCV",
+          "optical flow",
+          "template matching"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-052",
+      "title": "Rectify and fuse two camera streams",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Join skewed stereo frames by timestamps, transform intrinsics after asymmetric crops and recover valid metric depths with occlusion masks.",
+      "expected_result": "Pair frames without reuse, undo crops and distortion, reject invalid rays and return depths rounded to millimeters.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "stereo-fusion",
+        "task_type": "implementation",
+        "skills": [
+          "OpenCV",
+          "camera calibration",
+          "synchronization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

@@ -396,6 +396,64 @@
       "framework_versions": [
         "5"
       ]
+    },
+    {
+      "id": "CG-051",
+      "title": "Reparent a nested scene without a visual jump",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "challenge-5-pilot"
+      ],
+      "smoke_profiles": [
+        "challenge-5-pilot"
+      ],
+      "goal": "Edit a hierarchy while preserving the child's world affine transform. Handle mirrors, nonuniform scale, shear and unavailable inverses.",
+      "expected_result": "Preserve local-to-world geometry, oriented normals and leaf bounds. Reject cycles and singular destinations atomically.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "scene-hierarchy",
+        "task_type": "repair",
+        "skills": [
+          "affine transforms",
+          "scene graphs",
+          "bounding volumes"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "absolute-1e-6"
+      }
+    },
+    {
+      "id": "CG-052",
+      "title": "Compile a render graph with transient targets",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Build an executable schedule for versioned color and depth resources, resolve passes and readbacks. Reuse compatible memory only after the final reader.",
+      "expected_result": "Produce any legal schedule with minimum compatible storage or report a cycle. Every read must see the required version.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "render-graph",
+        "task_type": "implementation",
+        "skills": [
+          "dependency graphs",
+          "lifetime analysis",
+          "resource allocation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

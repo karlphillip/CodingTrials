@@ -1,4 +1,4 @@
-# Challenge 4 operator guide
+# Two-round operator guide
 
 Run one model at a time through the user's current local API. Keep other worktrees, historical evidence, receipts, output archives and settings intact. Use Windows PowerShell with `.\controller.cmd` or Linux/macOS with `./controller.sh`. On Windows the controller uses WSL. Keep paths relative to the checkout or use Linux paths inside WSL.
 
@@ -12,7 +12,7 @@ The controller automatically plans before execution, verifies the worker receipt
 
 - `--plan` stops after planning, with zero inference requests. Use it to inspect a configuration or diagnose a mismatch.
 - `--smoke` opts into a separate unranked four-project run. Use it when testing a new integration or diagnosing a problem. Skip it on routine runs. Never use smoke scores to decide which scored results to keep.
-- `--domain` limits the run to an unranked subset. `--match` requires a full ranked reference.
+- `--domain` limits the run to an unranked subset. `--match` requires a full ranked reference for Challenge 4.
 
 ### Model settings
 
@@ -66,7 +66,7 @@ python tools/report.py reports/ModelA.csv --out reports/ModelA.html
 python tools/report.py --compare glimmer.csv nemochonk.csv qwen4.csv --out comparison.html
 ```
 
-Supply 2 to 26 distinct Challenge 4 files. Letters A through Z follow input order. Without `--out`, the tool creates `reports/comparison.html`. Existing files and evidence folders are protected.
+Supply 2 to 26 distinct files from a single matching two-round profile. Letters A through Z follow input order. Without `--out`, the tool creates `reports/comparison.html`. Existing files and evidence folders are protected.
 
 - Projects match by ID even if the rows were reordered. Different project sets, conflicting recorded protocols, scopes or context sizes stop the export. An older ten-column CSV lacks protocol metadata, so comparisons that include one are descriptive and carry a warning. Keep older challenges in their original dashboards.
 - The **Budgeted** view shows first attempts. **Final** includes recoveries. Expand a domain for per-project times and retries. The recovery percentage uses every first-round miss, including any project that ran out of time before a retry.
@@ -82,6 +82,55 @@ Use the first **scored** folder as `--match RUN_FOLDER` for each later scored ru
 ```
 
 For an effort experiment, first run High and then change only the effort to X-High in the serving UI if supported. Keep the actual model, version, context, drafting, loop setting, picture input, software, machine, display configuration, power and other sampling settings fixed. For X-High use `--match PATH_TO_HIGH --effort-only`. This checks recorded settings, requires known values and rejects unchanged effort. The same models can be included in the wider dashboard. Inspect per-project wins, losses, truncations, timed recoveries, elapsed and model time. A larger final score may reflect both speed and reasoning. Compare budgeted success separately.
+
+## Challenge 5 pilot
+
+Run the pilot explicitly with `benchmark --profile challenge-5-pilot`. It uses the two-round budget, repair policy and isolated CPU worker. It has a separate receipt, schedule, protocol identity and output directory. All pilot runs are **unranked**. The historical design inventory called `pilot` remains separate.
+
+| Domain | Expert | Challenge |
+| --- | --- | --- |
+| Python | PY-051 · Streaming median with expiry, correction and cancellation | PY-052 · Ordered async prefetch with cancellation, failure and cleanup |
+| C++ | CP-051 · Aliasing smart pointers across frame replacement and retirement | CP-052 · Retry-safe recorder with injected clocks and sinks |
+| Vision | CV-051 · Track features across occlusion with OpenCV | CV-052 · Synchronize cropped, distorted stereo observations and recover depth |
+| Graphics | CG-051 · Preserve an affine scene hierarchy during reparenting | CG-052 · Schedule render passes with minimum compatible transient storage |
+
+Each project has 4 development, 14 additional regression and 10 stress cases. All 28 must pass. C++ must also pass the checked build. CG-051 allows absolute error up to 1e-6. All other outputs are exact integers. Tracking requires every visible point after rounding, every rejection and immediate recovery of a returning ID. Stereo requires every pairing, validity decision and depth rounded to millimeters. The worker generates images locally using NumPy and OpenCV. No camera, codec, network or GPU is needed for grading.
+
+Use a fresh label and a [local settings file](../README.md#run-a-benchmark) matching the actual model loaded in Strata. The following PowerShell sequence assumes the shared worker image already exists. On a fresh machine follow [worker setup](../README.md#prepare-the-worker-once) first.
+
+```powershell
+.\controller.cmd list --profile challenge-5-pilot
+.\controller.cmd setup --profile challenge-5-pilot --jobs 2
+.\controller.cmd doctor --profile challenge-5-pilot --require-ready
+.\controller.cmd inspect --config model.local.json
+.\controller.cmd benchmark Qwen4-Pilot-01 --profile challenge-5-pilot --config model.local.json --plan
+```
+
+Check for 8 verified controls, the intended served ID, `ranked=false`, 8 projects and zero generation requests. Run the same command without `--plan` once ready.
+
+```powershell
+.\controller.cmd benchmark Qwen4-Pilot-01 --profile challenge-5-pilot --config model.local.json
+.\controller.cmd report runs/v5/challenge-5-pilot/Qwen4-Pilot-01-all-projects
+```
+
+For another model add `--match runs/v5/challenge-5-pilot/Qwen4-Pilot-01-all-projects` to a full pilot command with a different label and matching settings. Comparisons are descriptive. Smoke runs and domain subsets cannot be matched. Report the first-attempt count, recovered misses and final count separately. Eight projects give an initial difficulty check. One result changes a domain's solve rate by 50 percentage points.
+
+## Supplemental Challenge 4 audit
+
+The audit adds 16 pairs of separate inputs across 16 projects, four pairs per domain. For each pair, a deliberately faulty input transformation leaves every existing row unchanged and maps case A onto case B. The two expected answers differ under the original grading tolerance. This tests whether the added case detects a specific assumption. It says nothing about a particular model until its answer is replayed.
+
+```powershell
+.\controller.cmd audit
+.\controller.cmd audit runs/v5/challenge-4/ModelA-all-projects --out summary-audit.json
+.\controller.cmd audit --controls
+.\controller.cmd audit runs/v5/challenge-4/ModelA-all-projects --replay --out replay-audit.json
+```
+
+- The first command checks the 32 frozen inputs, repository oracles, original-case invariants and numeric discrimination offline. With a sealed full Challenge 4 folder it also verifies the evidence, summarizes first-attempt outcomes and counts development passes rejected by the withheld tests across all attempts. The optional JSON destination must be new and outside the input folder.
+- `--controls` requires the existing Challenge 4 Docker receipt. It checks both bundled solutions and the faulty adapter in every build mode. Use `setup --profile challenge-4` if a receipt is missing.
+- `--replay` requires the original image ID and repeats the controls before grading the selected passing answers in Docker. Unsolved projects are marked separately. The output lists failed case letters and build status without exporting replies, diagnostics or code. Keep the original run folder and its private archive intact.
+
+No audit mode makes model requests, changes the original score, writes to the input run or feeds supplemental cases back into recovery.
 
 ## Scoring and time
 

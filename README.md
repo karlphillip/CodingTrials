@@ -17,13 +17,15 @@ Run the default CodingTrials benchmark once on the loaded model and show me the 
 
 For a comparison, add the first scored run's folder. The controller checks the plan before generation. A smoke test is optional and costs additional model time.
 
+To test harder problems, ask your agent to run the [eight-project Challenge 5 pilot](docs/TWO-ROUND.md#challenge-5-pilot) with `--profile challenge-5-pilot`. It has its own receipt and reports. The [supplemental audit](docs/TWO-ROUND.md#supplemental-challenge-4-audit) checks 32 additional cases separately from official scores.
+
 ## Choose projects
 
 The [domain catalogs](domains/README.md) describe each project, its goal, expected behavior, difficulty and collection membership. Domain refers to the problem being solved. A vision project can use either Python or C++.
 
-The current challenge builds on 20 earlier projects. List its complete selection with `./controller.sh list --profile challenge-4`. Use `benchmark --domain cpp` for an unranked six-project subset.
+Challenge 4 builds on 20 earlier projects. List its complete selection with `./controller.sh list --profile challenge-4`. Use `benchmark --domain cpp` for an unranked six-project subset.
 
-The table below shows the separate, frozen `complete` collection for historical comparisons. Each domain also has one new Challenge 4 project, giving **92 distinct projects** in the repository.
+The table below shows the separate, frozen `complete` collection for historical comparisons. Each domain adds one Challenge 4 project and two unranked pilot projects, giving **100 distinct projects** in the repository.
 
 | Domain | Intermediate | Advanced | Expert | Challenge | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -33,7 +35,7 @@ The table below shows the separate, frozen `complete` collection for historical 
 | [3D graphics](domains/graphics/catalog.json) | 4 | 6 | 6 | 5 | 21 |
 | **All** | **16** | **24** | **24** | **24** | **88** |
 
-Use the same selection arguments with `list` and `run`. Listing works without a worker or model. Add `--json` for machine-readable descriptions.
+For the historical profiles below, use the same selection arguments with `list` and `run`. Listing works without a worker or model. Add `--json` for machine-readable descriptions.
 
 | Selection | Arguments | Projects | Scored trials |
 | --- | --- | ---: | ---: |

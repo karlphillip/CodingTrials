@@ -457,6 +457,64 @@
       "framework_versions": [
         "5"
       ]
+    },
+    {
+      "id": "CP-051",
+      "title": "Keep image leases valid across pool reuse",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "challenge-5-pilot"
+      ],
+      "smoke_profiles": [
+        "challenge-5-pilot"
+      ],
+      "goal": "Repair a pool that returns shared read-only subviews over move-only buffers. Observers are weak and the deleter may outlive the pool.",
+      "expected_result": "Views alias the original pixels across replacements. Stale generations are rejected and destruction occurs exactly once.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "frame-ownership",
+        "task_type": "implementation",
+        "skills": [
+          "RAII",
+          "smart pointers",
+          "exception safety"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-052",
+      "title": "Add a sink without editing the dispatcher",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Refactor a recorder with a frozen client API. Inject storage and clock interfaces, then support independently supplied sinks and a faulting sink.",
+      "expected_result": "Accept an unrelated sink through the public header. Preserve timestamps and avoid duplicate deliveries when retrying.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "device-dispatch",
+        "task_type": "refactor",
+        "skills": [
+          "dependency inversion",
+          "polymorphism",
+          "retry semantics"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

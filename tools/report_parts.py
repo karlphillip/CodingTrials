@@ -206,3 +206,7 @@ def dial(counts):
     <div class="face" role="group" aria-label="Final score {solved}/{total} ({score})">
     <span class="over">Final score</span><strong>{score[:-1]}<span>%</span></strong>
     <span class="dialcount"><b>{solved}</b> of {total} solved</span></div></div>'''
+
+
+def pack_title(run):
+    return "Challenge 5 pilot" if run.get("pack") == "challenge-5-pilot" else "Challenge 4"

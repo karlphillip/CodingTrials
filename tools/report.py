@@ -1,4 +1,4 @@
-"""Generate a standalone dark HTML scorecard from a Challenge 4 trials.csv or compare several runs."""
+"""Generate a standalone dark HTML scorecard from a two-round trials.csv or compare several runs."""
 import argparse
 import csv
 import json
@@ -36,6 +36,8 @@ def write_trials(path, rows, stats, domains, *, mode="w"):
     metadata = {k: stats[k] for k in (
         "label", "model", "card", "protocol", "ranked", "smoke", "sessions", "elapsed_s",
         "active_s", "seed_unreported", "seed_mismatch", "telemetry", "framework_version")}
+    if "pack" in stats:
+        metadata["pack"] = stats["pack"]
     metadata["revisions"] = stats.get("revisions", [])
     metadata["projects"] = len(rows)
     metadata["completion_tokens"] = stats.get("completion_tokens")
@@ -132,7 +134,7 @@ def read_trials(path):
         reader = csv.DictReader(f, strict=True)
         check(reader.fieldnames is not None and len(set(reader.fieldnames)) == len(reader.fieldnames)
               and set(reader.fieldnames) in (set(COLUMNS), set(PORTABLE), set(MEASURED)),
-              "Expected Challenge 4 trials.csv")
+              "Expected two-round trials.csv")
         portable = "run_json" in reader.fieldnames
         for row in reader:
             check(None not in row and None not in row.values(), "Incomplete CSV row")
@@ -150,6 +152,8 @@ def read_trials(path):
               and isinstance(run["revisions"], list)
               and (len(run["revisions"]) == run["sessions"] or ("requests" in trials[0] and not run["revisions"]))
               and all(r is None or isinstance(r, dict) for r in run["revisions"]), "Invalid run metadata")
+        if "pack" in run:
+            check(run["pack"] == "challenge-5-pilot" and not run["ranked"], "Invalid pilot scope")
         check(type(run["ranked"]) is bool and type(run["smoke"]) is bool and
               (not run["ranked"] or (not run["smoke"] and len(trials) == 24)), "Invalid run scope")
         for key in ("elapsed_s", "active_s"):
@@ -216,7 +220,7 @@ def destination(out, suffix):
 
 
 def export_csv(folder, out):
-    """Verify a sealed Challenge 4 run and write a separate CSV, preserving all evidence."""
+    """Verify a sealed two-round run and write a separate CSV, preserving all evidence."""
     from controller.rounds import report
     destination(out, ".csv")
     m, rows, stats = report.load(folder)
@@ -239,7 +243,7 @@ def main():
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("csv", type=Path, nargs="?", help="single trials.csv")
     inputs.add_argument("--export-csv", type=Path, metavar="RUN_FOLDER",
-                        help="verify a complete Challenge 4 run and export a new throughput CSV")
+                        help="verify a complete two-round run and export a new throughput CSV")
     inputs.add_argument("--compare", metavar="CSV", action="extend", nargs="+", type=Path,
                         help="compare 2 to 26 results in input order, using the same project IDs")
     parser.add_argument("-o", "--out", type=Path, help="fresh .html or .csv file under reports/ by default")

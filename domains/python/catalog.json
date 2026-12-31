@@ -391,6 +391,64 @@
       "framework_versions": [
         "5"
       ]
+    },
+    {
+      "id": "PY-051",
+      "title": "Streaming median with retractions",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "challenge-5-pilot"
+      ],
+      "smoke_profiles": [
+        "challenge-5-pilot"
+      ],
+      "goal": "Maintain the median of a live event window after corrections, cancellations and ID reuse. Return the two middle values to avoid rounding.",
+      "expected_result": "Emit both middle values after each event with exactly one input visit per yield.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "streaming-statistics",
+        "task_type": "implementation",
+        "skills": [
+          "sliding window",
+          "order statistics",
+          "iterators"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-052",
+      "title": "Cancel and resume an asynchronous batch",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Repair a bounded async iterator that prefetches ordered results, propagates a worker error and closes all acquired resources exactly once.",
+      "expected_result": "Deliver ordered results within the prefetch bound, propagate failures and leave no workers pending.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "async-pipeline",
+        "task_type": "repair",
+        "skills": [
+          "asyncio",
+          "backpressure",
+          "cancellation"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

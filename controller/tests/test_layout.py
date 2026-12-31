@@ -18,7 +18,7 @@ class SourceLayout(unittest.TestCase):
         self.assertEqual(operations.RELEASE,
                          "9b792b091c733d3e8906fa9243bde3a44727a927c7d373a363d8fb1c1a581316")
         self.assertEqual(protocol.source_id(),
-                         "84025c4c1183dd3a2bfd2d6ee3b7ffac4dd1f43e4a0d13338a33b9e48713bf32")
+                         "ba02032dea0d41ef7a333db3f5a316be0f6e6a6974f23ae7aa8efdd5c56ca3c0")
         self.assertEqual(releases.two_round_id(protocol.source_id()),
                          "272e63e8265882eb8794a33b2f0affb275520fc064ee0f8b18a37c4426195e1c")
         self.assertEqual(collection.code_id("challenge-4"),

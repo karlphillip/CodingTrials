@@ -1,4 +1,4 @@
-"""Challenge 4. The model card identifies the contestant, never the task schedule."""
+"""Two-round packs. The model card identifies the contestant, never the task schedule."""
 from datetime import date
 import platform
 import re
@@ -11,12 +11,13 @@ from tools.operations import need
 from tools.releases import two_round_id
 
 from . import config
-from .. import collection, frontier, protocol as legacy, scope, seeds
+from .. import catalog, collection, frontier, pilot, protocol as legacy, scope, seeds
 from ..core import protocol as core
 from ..core.results import read
 
 VERSION = "5.0.0"
 RUNS = core.ROOT / "runs" / "v5" / frontier.PACK
+PILOT_RUNS = RUNS.parent / pilot.PACK
 TOKENS = 16384
 SECONDS = 360
 CARD = ("model_name", "model_version", "effort", "context", "drafting", "loops",
@@ -31,7 +32,7 @@ def is_current(folder):
 def arguments(commands, input_path):
     parser = commands.add_parser("benchmark", help="official two-round benchmark")
     parser.add_argument("label")
-    parser.add_argument("--profile", choices=[frontier.PACK], default=frontier.PACK)
+    parser.add_argument("--profile", choices=catalog.TWO_ROUND, default=frontier.PACK)
     parser.add_argument("--domain", default="all", type=scope.canonical)
     parser.add_argument("--smoke", action="store_true", help="opt in to an unranked check instead of scoring")
     parser.add_argument("--plan", action="store_true", help="stop after the automatic preflight, without inference")
@@ -47,17 +48,25 @@ def arguments(commands, input_path):
         parser.add_argument("--"+name, choices=("on", "off", "unknown"))
 
 
-def settings(domain, smoke, context, windows, image, python):
+def settings(domain, smoke, context, windows, image, python, profile=frontier.PACK):
     need(type(context) is int and context > TOKENS, "Leave context space for the task and output")
     need(type(smoke) is bool and type(windows) is bool and re.fullmatch(r"sha256:[a-f0-9]{64}", image),
          "Invalid runtime contract")
-    items = scope.projects(domain, smoke, frontier.PACK)
-    order = legacy.schedule(items, smoke, frontier.PACK, 1)
+    need(profile in catalog.TWO_ROUND, "Unknown two-round pack")
+    items = scope.projects(domain, smoke, profile)
+    order = legacy.schedule(items, smoke, profile, 1)
     # Keep the original Challenge 4 identity for reviewed changes outside the evaluator.
-    return dict(version=VERSION, python=python, code=two_round_id(legacy.source_id()), pack=frontier.PACK,
-                pack_code=collection.code_id(frontier.PACK), image=image,
-                smoke=smoke, ranked=not smoke and domain == "all", domain=domain,
-                tasks=[core.descriptor(t) for t in items], schedule=order, repeats=1,
+    source = legacy.source_id()
+    code = two_round_id(source) if profile == frontier.PACK else source
+    tasks = [core.descriptor(t) for t in items]
+    if profile == pilot.PACK:
+        records = scope.metadata(profile)
+        for task in tasks:
+            task["contract"] = records[task["id"]]["contract"]
+    return dict(version=VERSION, python=python, code=code, pack=profile,
+                pack_code=collection.code_id(profile), image=image,
+                smoke=smoke, ranked=profile == frontier.PACK and not smoke and domain == "all", domain=domain,
+                tasks=tasks, schedule=order, repeats=1,
                 generation_seeds=seeds.policy(order, "distinct"), retry_seed="repair-index-1-based",
                 temperature=0.2, context=context, windows=windows, gpu_sampling="auto",
                 telemetry="device-v1", round1=dict(max_tokens=TOKENS, timeout_s=SECONDS),
@@ -75,13 +84,15 @@ def validate(m):
              "Use short, nonempty model metadata without control characters")
     need(all(card[k] in ("on", "off", "unknown") for k in ("loops", "pictures")),
          "Invalid loops or pictures setting")
-    expected = settings(p["domain"], p["smoke"], p["context"], p["windows"], p["image"], p["python"])
+    expected = settings(p["domain"], p["smoke"], p["context"], p["windows"], p["image"], p["python"], p["pack"])
     need(fingerprint(p) == m["protocol_id"] == fingerprint(expected), "Wrong two-round protocol")
 
 
 def match(m, reference):
-    need(m["protocol"]["ranked"] and m["protocol_id"] == reference["protocol_id"],
-         "Match requires the identical full scored two-round protocol")
+    p = m["protocol"]
+    full_pilot = p["pack"] == pilot.PACK and p["domain"] == "all" and not p["smoke"]
+    need((p["ranked"] or full_pilot) and m["protocol_id"] == reference["protocol_id"],
+         "Match requires the identical full two-round protocol")
 
 
 def effort_pair(m, reference):
@@ -103,10 +114,11 @@ def plan(args):
     ops.local_endpoint(args)
     ops.linux_engine()
     image = evaluate.image_id()
-    collection.verify(image, frontier.PACK)
-    p = settings(args.domain, args.smoke, args.context, args.windows, image, platform.python_version())
+    collection.verify(image, args.profile)
+    p = settings(args.domain, args.smoke, args.context, args.windows, image, platform.python_version(), args.profile)
     kind = "smoke" if args.smoke else "projects"
-    folder = RUNS / f"{args.label}-{args.domain}-{kind}"
+    root = RUNS if args.profile == frontier.PACK else PILOT_RUNS
+    folder = root / f"{args.label}-{args.domain}-{kind}"
     archive = Path(str(folder) + ".zip")
     need(not folder.is_symlink() and not archive.exists() and not archive.is_symlink(),
          "Output already exists")

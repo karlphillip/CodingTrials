@@ -14,7 +14,7 @@ from bench.grader import InfrastructureError
 from bench.score import write_json
 from bench.tasks import fingerprint
 from controller import __main__ as cli
-from controller import advanced, frontier, monitor, scope, telemetry
+from controller import advanced, audit, frontier, monitor, pilot, scope, telemetry
 from controller.challenge import controls
 from controller.core.results import read
 from controller.rounds import attempt, protocol, report, runner
@@ -52,7 +52,7 @@ class Rounds(unittest.TestCase):
         self.enterContext(patch.object(operations, "linux_engine"))
         self.enterContext(patch.object(evaluate, "image_id", return_value=IMAGE))
         self.enterContext(patch.object(controls, "verify", side_effect=lambda image, profile:
-            [controls.validate(t, record(t)) for t in frontier.suite()]))
+            [controls.validate(t, record(t)) for t in scope.CHALLENGES[profile].suite()]))
         self.enterContext(patch.object(telemetry.Device, "begin"))
         self.enterContext(patch.object(operations, "discover", return_value=dict(data=[
             dict(id="fixture", status="ready", context_length=131072)])))
@@ -279,6 +279,64 @@ class Rounds(unittest.TestCase):
         runner.benchmark(self.args("--resume"))
         self.assertEqual(len(self.sent), 1)
         self.assertEqual(report.load(self.folder)[2]["overall"]["round1"], 1)
+
+    def test_pilot_evidence_csv_and_match(self):
+        self.enterContext(patch.object(protocol, "PILOT_RUNS", self.home/pilot.PACK))
+        items = pilot.suite()
+        tasks = {t.id: t for t in items}
+        self.fake = mock_worker(items)
+        folders = []
+        for label in ("one", "two"):
+            match = ["--match", str(folders[0])] if folders else []
+            args = self.args("--profile", pilot.PACK, *match, subset=False, label=label)
+            m, folder, archive = protocol.plan(args)
+            self.assertEqual(folder.parent, self.home/pilot.PACK)
+            self.queue = [answer(tasks[key]) for key, _ in m["protocol"]["schedule"]]
+            runner.benchmark(args)
+            self.assertTrue(archive.exists())
+            self.assertEqual(report.load(folder)[2]["overall"]["final"], 8)
+            stats = csv_report.read_trials(folder/"trials.csv")
+            self.assertFalse(stats["ranked"])
+            self.assertEqual(stats["pack"], pilot.PACK)
+            self.assertIn("Challenge 5 pilot", (folder/"report.html").read_text())
+            folders.append(folder)
+        self.assertEqual(len(self.sent), 16)
+        compare = report.comparison(folders)
+        self.assertNotIn("paired", compare)
+        self.assertIn("Challenge 5 pilot", view.render(compare))
+        with self.assertRaises(ValueError):
+            protocol.plan(self.args("--match", str(folders[0]), subset=False))
+        with self.assertRaises(ValueError):
+            audit.run(folders[0])
+
+    def test_audit_sealed_run_and_immutable_worker(self):
+        items = frontier.suite()
+        self.fake = mock_worker(items)
+        tasks = {t.id: t for t in items}
+        args = self.args(subset=False)
+        m, folder, _ = protocol.plan(args)
+        self.queue = [answer(tasks[key]) for key, _ in m["protocol"]["schedule"]]
+        runner.benchmark(args)
+        before = (folder/"complete.json").read_bytes()
+        self.worker.reset_mock()
+        result = audit.run(folder)
+        self.assertEqual((result["development_passes"], result["withheld_rejections"]), (24, 0))
+        with patch.object(evaluate, "image_id", return_value="sha256:"+"f"*64), self.assertRaises(ValueError):
+            audit.run(folder, replay=True)
+        self.worker.assert_not_called()
+        self.fake = mock_worker(audit.probes().values())
+        with patch.object(audit, "check_controls") as check:
+            replay = audit.run(folder, replay=True)
+            self.assertEqual(check.call_count, 16)
+        self.assertEqual(self.worker.call_count, 24)
+        self.assertEqual(len(replay["replay"]), 16)
+        self.assertTrue(all(r["status"] == "pass" for r in replay["replay"].values()))
+        self.assertEqual(before, (folder/"complete.json").read_bytes())
+        self.assertEqual(report.load(folder)[0], m)
+        (folder/"complete.json").write_text("{}")
+        with self.assertRaises(ValueError):
+            audit.run(folder, replay=True)
+        self.assertEqual(self.worker.call_count, 24)
 
     def test_full_match_and_all_contestants(self):
         items = frontier.suite()

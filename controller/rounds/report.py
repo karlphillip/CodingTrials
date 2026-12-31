@@ -10,7 +10,7 @@ from engineering import reporting
 from tools.operations import need
 from tools import report as csv_report, scorecard
 
-from .. import telemetry, comparison as paired
+from .. import pilot, telemetry, comparison as paired
 from ..core import results as evidence
 from . import protocol, records
 from .totals import counts
@@ -50,6 +50,8 @@ def summary(folder, m):
                  draft=dict(coverage=len(drafts), **{k: sum(d[k] for d in drafts) for k in ("offered","accepted")}),
                  interrupted=len(sessions) > 1, telemetry=gpu, expand_next=[k for k,g in groups.items()
                                            if p["ranked"] and g["final"] == g["projects"]])
+    if p["pack"] == pilot.PACK:
+        stats["pack"] = p["pack"]
     # Preserve the exact score schema of sealed runs that predate session revisions.
     if any("revision" in s for s in sessions.values()):
         stats.update(framework_version=p["version"], revisions=[s.get("revision") for s in sessions.values()])
@@ -58,7 +60,8 @@ def summary(folder, m):
 
 def lines(stats):
     c = stats["overall"]
-    return (f"{scorecard.build_label(stats)}\n"
+    prefix = "Challenge 5 pilot · " if stats.get("pack") == pilot.PACK else ""
+    return (f"{prefix}{scorecard.build_label(stats)}\n"
             f"{stats['label']} · {'ranked' if stats['ranked'] else 'unranked'}\n"
             f"Round 1 {c['round1']}/{c['projects']} · recovered {c['recovered']}/{c['eligible']} "
             f"· final {c['final']}/{c['projects']}\n"
@@ -133,7 +136,8 @@ def comparison(folders):
     if len(runs) > 1:
         data.update(repeats=1, domains=sorted(runs[0]["domains"]),
                     projects=[dict(id=t["id"], domain=t["domain"]) for t in reference["protocol"]["tasks"]])
-        data["paired"] = paired.analyze(data)
+        if runs[0]["ranked"]:
+            data["paired"] = paired.analyze(data)
         data["effort_pairs"] = [[i,j] for i,j in combinations(range(len(runs)),2)
                                 if protocol.effort_pair(runs[i], runs[j])]
     return data

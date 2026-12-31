@@ -11,6 +11,10 @@ Each runnable project has exactly one entry in its domain's `catalog.json`. The 
 | `profiles` | Runnable collections containing the project, including `complete` for historical tasks and `challenge-4` for official tasks |
 | `smoke_profiles` | Default smoke membership. A difficulty-filtered smoke takes the first matching project per domain. |
 
+The eight `challenge-5-pilot` records carry a version 1 `contract` with `family`, `task_type`, `skills`, `runtime`, `data_format` and `grader`. The two-round manifest binds these fields. The trusted builders select the worker language and grading tolerance. A changed or unsupported contract fails validation. Historical records retain the original schema. The pilot includes one Expert and one Challenge project per domain.
+
+Each domain's `supplemental.py` holds four pairs of Challenge 4 audit cases, their host-side answers, oracle functions and input transformations. They are excluded from scored case lists. See the [operator guide](../docs/TWO-ROUND.md#supplemental-challenge-4-audit).
+
 The JSON describes public behavior. The adjacent Python modules construct the model-facing source tree, executable cases, oracles and controls. The loader validates IDs and metadata against bundled implementations. It never imports paths or executes code from JSON. The complete profile preserves catalog order, checks shared definitions and requires agreeing control receipts on a single worker image.
 
 ## Where changes belong

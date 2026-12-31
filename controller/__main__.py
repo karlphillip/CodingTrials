@@ -20,6 +20,11 @@ def parse(argv):
     app = argparse.ArgumentParser(prog="controller", description="CodingTrials benchmark controller")
     cmds = app.add_subparsers(dest="action", required=True)
     rounds.arguments(cmds, input_path)
+    audit = cmds.add_parser("audit", help="check 32 supplemental cases without changing Challenge 4 scores")
+    audit.add_argument("folder", nargs="?", type=input_path, help="sealed full Challenge 4 run")
+    audit.add_argument("--controls", action="store_true", help="check both solutions and faults in Docker")
+    audit.add_argument("--replay", action="store_true", help="also replay passing answers in the original worker")
+    audit.add_argument("--out", type=input_path, help="optional new JSON outside the run folder")
     listing = cmds.add_parser("list", help="preview the selection without a model or worker")
     listing.add_argument("--json", action="store_true")
     listing.add_argument("--profile", default="preview", choices=(*scope.PACKS, *scope.PROFILES),
@@ -118,6 +123,9 @@ def main(argv=None):
         if args.action == "benchmark":
             from .rounds.runner import benchmark
             benchmark(args)
+        elif args.action == "audit":
+            from .audit import command
+            command(args)
         elif args.action == "list":
             data = scope.inventory(args.domain, args.profile, args.smoke, args.confirmation, args.difficulty)
             if args.json:
