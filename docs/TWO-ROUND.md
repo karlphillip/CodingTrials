@@ -131,7 +131,11 @@ The scored worker runs real C++20 threads in these four projects. Barriers, latc
 | CP-056 | Full and empty boundaries, capacity one, non-power-of-two wraparound and ordered concurrent transfers |
 | CP-057 | Snapshot order, reentrant mutation, replacement, throwing callbacks and retired capture lifetime |
 
-`threadcheck` is an additional diagnostic. It first requires ThreadSanitizer to identify a known data race. A separate instrumented build checks both trusted solutions on all 28 traces per project, twice by default. Choose 1 to 10 repetitions. A failed initialization or unsupported host is a diagnostic failure. A clean run cannot establish lock freedom or prove all possible interleavings safe. This command never changes scores or writes a setup receipt.
+`threadcheck` is an additional diagnostic. It first requires ThreadSanitizer to identify a known data race. A separate instrumented build checks both trusted solutions on all 28 traces per project, twice by default. Choose 1 to 10 repetitions. A clean run cannot establish lock freedom or prove all possible interleavings safe. This command never changes scores or writes a setup receipt.
+
+On some Linux and WSL hosts, a randomized mapping can conflict with ThreadSanitizer's reserved address space. The launcher retries only the exact `unexpected memory mapping` startup error before the instrumented code reports readiness. It reuses the same binary and input, reports the retries and retains the original 10-second run deadline across at most 128 starts. A startup retry does not count as a repetition. Race reports, signals, timeouts, output mismatches and other errors remain failures.
+
+If initialization still fails, the thread diagnostic remains unverified. Check `doctor --profile challenge-5 --require-ready` for benchmark readiness independently. There is no need to change host address randomization, relax Docker isolation or rebuild an already verified scoring worker. For the bundled controls only, a separate Linux host with a compatible TSan runtime can run the native command below.
 
 To check the passing answers of a completed full or C++ run, use the original Docker image and receipt. The controller verifies the sealed evidence before replay. Only Docker executes saved answers.
 

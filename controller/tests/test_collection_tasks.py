@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from bench.tasks import fingerprint
 from controller import __main__ as cli
-from controller import collection_tasks as full, protocol as legacy, scope, threadcheck
+from controller import collection_tasks as full, scope, threadcheck
 from controller.challenge import controls
 from controller.rounds import protocol, records, report
 from controller.tests.test_challenge import record
@@ -73,7 +73,7 @@ class Collection(unittest.TestCase):
             return protocol.settings(domain, smoke, 131072, False, IMAGE, "3.11", profile)
 
         p = settings(full.PACK)
-        self.assertEqual(p["code"], legacy.source_id())
+        self.assertEqual(p["code"], "1e8905531de00b72d7c4fc1fbf4d4f9a3d40a90f12a85ea3f01dd53860ffd081")
         self.assertEqual(p["pack_code"], controls.source_id(full.PACK))
         self.assertEqual(p["primary"], "round1")
         self.assertTrue(p["ranked"])
@@ -155,7 +155,7 @@ class ThreadValidation(unittest.TestCase):
             patch.object(
                 evaluate,
                 "docker",
-                return_value=dict(status="run_error", details="ThreadSanitizer: data race"),
+                return_value=dict(status="run_error", details="WARNING: ThreadSanitizer: data race"),
             )
         )
 

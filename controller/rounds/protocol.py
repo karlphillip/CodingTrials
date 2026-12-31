@@ -8,7 +8,7 @@ from bench.tasks import fingerprint
 from engineering import evaluate, run
 from tools import operations as ops
 from tools.operations import need
-from tools.releases import two_round_id, pilot_id
+from tools.releases import two_round_id, pilot_id, scoring_id
 
 from . import config
 from .. import catalog, collection, frontier, pilot, protocol as legacy, scope, seeds
@@ -56,9 +56,9 @@ def settings(domain, smoke, context, windows, image, python, profile=frontier.PA
     need(profile in catalog.TWO_ROUND, "Unknown two-round pack")
     items = scope.projects(domain, smoke, profile)
     order = legacy.schedule(items, smoke, profile, 1)
-    # Keep the original Challenge 4 identity for reviewed changes outside the evaluator.
+    # Preserve comparable runs when only the separate sanitizer diagnostic changed.
     source = legacy.source_id()
-    code = {frontier.PACK: two_round_id(source), pilot.PACK: pilot_id(source)}.get(profile, source)
+    code = {frontier.PACK: two_round_id(source), pilot.PACK: pilot_id(source)}.get(profile, scoring_id(source))
     tasks = [core.descriptor(t) for t in items]
     if profile != frontier.PACK:
         records = scope.metadata(profile)
