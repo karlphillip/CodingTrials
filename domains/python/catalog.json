@@ -911,6 +911,232 @@
         "data_format": "json-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "PY-071",
+      "title": "Undoable network census",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [
+        "challenge-7"
+      ],
+      "goal": "Upgrade event ingestion and replace the old cumulative counter.",
+      "expected_result": "Produce the event stream and exact per-event results for offline dynamic connectivity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "undoable-network-census",
+        "task_type": "implementation",
+        "skills": [
+          "reversible journal",
+          "offline dynamic connectivity",
+          "bounded stream processing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-072",
+      "title": "Asynchronous priority router",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Upgrade event ingestion and replace the old cumulative counter.",
+      "expected_result": "Produce the event stream and exact per-event results for deadline dispatch.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "asynchronous-priority-router",
+        "task_type": "repair",
+        "skills": [
+          "bounded asynchronous coalescing",
+          "deadline dispatch",
+          "bounded stream processing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-073",
+      "title": "Lease book tail latency",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Upgrade event ingestion and replace the old cumulative counter.",
+      "expected_result": "Produce the event stream and exact per-event results for online order statistics.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "lease-book-tail-latency",
+        "task_type": "implementation",
+        "skills": [
+          "versioned lease expiry",
+          "online order statistics",
+          "bounded stream processing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-074",
+      "title": "Coalesced reservation broker",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Upgrade event ingestion and replace the old cumulative counter.",
+      "expected_result": "Produce the event stream and exact per-event results for maximum weight assignment.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "coalesced-reservation-broker",
+        "task_type": "repair",
+        "skills": [
+          "bounded asynchronous coalescing",
+          "maximum weight assignment",
+          "bounded stream processing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-075",
+      "title": "Sliding phrase inventory",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Upgrade event ingestion and replace the old cumulative counter.",
+      "expected_result": "Produce the event stream and exact per-event results for online substring counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "sliding-phrase-inventory",
+        "task_type": "implementation",
+        "skills": [
+          "sliding extrema",
+          "online substring counts",
+          "bounded stream processing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-076",
+      "title": "Revision-aware interval awards",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Upgrade event ingestion and replace the old cumulative counter.",
+      "expected_result": "Produce the event stream and exact per-event results for weighted interval packing.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "revision-aware-interval-awards",
+        "task_type": "implementation",
+        "skills": [
+          "reversible journal",
+          "weighted interval packing",
+          "bounded stream processing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-077",
+      "title": "Burst diversity monitor",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Upgrade event ingestion and replace the old cumulative counter.",
+      "expected_result": "Produce the event stream and exact per-event results for exact suffix diversity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "burst-diversity-monitor",
+        "task_type": "implementation",
+        "skills": [
+          "sliding extrema",
+          "exact suffix diversity",
+          "bounded stream processing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-078",
+      "title": "Live dependency closure",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Upgrade event ingestion and replace the old cumulative counter.",
+      "expected_result": "Produce the event stream and exact per-event results for incremental transitive closure.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "live-dependency-closure",
+        "task_type": "implementation",
+        "skills": [
+          "versioned lease expiry",
+          "incremental transitive closure",
+          "bounded stream processing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

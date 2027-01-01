@@ -212,5 +212,5 @@ def dial(counts, primary=False):
 
 
 def pack_title(run):
-    return {"challenge-6.1": "Challenge 6.1", "challenge-6": "Challenge 6", "challenge-5-pilot": "Challenge 5 pilot", "challenge-5": "Challenge 5",
+    return {"challenge-7": "Challenge 7", "challenge-6.1": "Challenge 6.1", "challenge-6": "Challenge 6", "challenge-5-pilot": "Challenge 5 pilot", "challenge-5": "Challenge 5",
             "challenge-5-calibration": "Challenge 5 calibration"}.get(run.get("pack"), "Challenge 4")

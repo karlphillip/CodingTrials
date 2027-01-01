@@ -913,6 +913,240 @@
         "data_format": "json-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CV-071",
+      "title": "Lens calibration survey",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [
+        "challenge-7"
+      ],
+      "goal": "Process the camera sequence and reconstruct its geometry or track state.",
+      "expected_result": "Report features, intrinsic estimation and a minimum-cost trajectory with its multiplicity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "lens-calibration-survey",
+        "task_type": "implementation",
+        "skills": [
+          "calibration target",
+          "intrinsic estimation",
+          "OpenCV and NumPy",
+          "regularized trajectory optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-072",
+      "title": "Stereo depth stabilization",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Process the camera sequence and reconstruct its geometry or track state.",
+      "expected_result": "Report features, disparity fusion and a minimum-cost trajectory with its multiplicity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "stereo-depth-stabilization",
+        "task_type": "implementation",
+        "skills": [
+          "rectified stereo matching",
+          "disparity fusion",
+          "OpenCV and NumPy",
+          "regularized trajectory optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-073",
+      "title": "Forward-backward stabilization",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Process the camera sequence and reconstruct its geometry or track state.",
+      "expected_result": "Report features, trajectory integration and a minimum-cost trajectory with its multiplicity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "forward-backward-stabilization",
+        "task_type": "implementation",
+        "skills": [
+          "pyramidal optical flow",
+          "trajectory integration",
+          "OpenCV and NumPy",
+          "regularized trajectory optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-074",
+      "title": "Occluded landmark association",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Process the camera sequence and reconstruct its geometry or track state.",
+      "expected_result": "Report features, multi-frame identity and a minimum-cost trajectory with its multiplicity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "occluded-landmark-association",
+        "task_type": "implementation",
+        "skills": [
+          "mutual binary matching",
+          "multi-frame identity",
+          "OpenCV and NumPy",
+          "regularized trajectory optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-075",
+      "title": "Calibrated sensor extrinsics",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Process the camera sequence and reconstruct its geometry or track state.",
+      "expected_result": "Report features, pose inversion and a minimum-cost trajectory with its multiplicity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "calibrated-sensor-extrinsics",
+        "task_type": "implementation",
+        "skills": [
+          "calibration target",
+          "pose inversion",
+          "OpenCV and NumPy",
+          "regularized trajectory optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-076",
+      "title": "Stereo evidence grid",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Process the camera sequence and reconstruct its geometry or track state.",
+      "expected_result": "Report features, decaying occupancy and a minimum-cost trajectory with its multiplicity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "stereo-evidence-grid",
+        "task_type": "implementation",
+        "skills": [
+          "rectified stereo matching",
+          "decaying occupancy",
+          "OpenCV and NumPy",
+          "regularized trajectory optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-077",
+      "title": "Motion innovation ledger",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Process the camera sequence and reconstruct its geometry or track state.",
+      "expected_result": "Report features, temporal filtering and a minimum-cost trajectory with its multiplicity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "motion-innovation-ledger",
+        "task_type": "implementation",
+        "skills": [
+          "pyramidal optical flow",
+          "temporal filtering",
+          "OpenCV and NumPy",
+          "regularized trajectory optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-078",
+      "title": "Panoramic displacement voting",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Process the camera sequence and reconstruct its geometry or track state.",
+      "expected_result": "Report features, robust correspondence voting and a minimum-cost trajectory with its multiplicity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "panoramic-displacement-voting",
+        "task_type": "implementation",
+        "skills": [
+          "mutual binary matching",
+          "robust correspondence voting",
+          "OpenCV and NumPy",
+          "regularized trajectory optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

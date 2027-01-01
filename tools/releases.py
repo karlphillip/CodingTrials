@@ -24,6 +24,25 @@ TWO_ROUND_BY_SOURCE = {
 }
 
 EVALUATOR_BY_SOURCE = {
+    # Unchanged controls for previous profiles after adding Challenge 7.
+    "6c8bd12ffc9d2f3aa7978358349ce38d5446be5c2d9e2d737bd8dc84d7568063":
+        "6c7b831d2204e36641caa808b1b5b6bec5077318da1c0a9347fdc2373e575e67",
+    "2d13e5903094d14e678ce123ca288c126f4599183f399bf4ad9b08fe6389c2ba":
+        "9572cd424052da075a4f1fb3a1aaff321be3a919ea0aa587eb93da44a53389bc",
+    "b53659c14e104145dc1cfd3225c2eced794cd8a0a9aab9e5796adc822df1a1c4":
+        "3708f9e4dabd74e5eb91ad9141a4705a3ed07bc22a8527a925fd6185cba2fb4f",
+    "0e07be66cbe8aa4a407c01a80d68788c2997421b469ec06196a4491038af9161":
+        "f72e3d137652426c9673b7f9d8ef7f8111f9a137161d948316f20357267a7bef",
+    "6b5f3bc9e3b84852fb29396111c1e35220ae252378dacdc6b8ec7a3bbecba70c":
+        "8cbabb6add00adcaffb85c51e205d9a969d299c0fb56509c1801910e36da041a",
+    "d15275e32d98a9146eb440a6a22692d514dd140f31a2c88bcb5324bb020c62bb":
+        "a7c9df08ac7eef4694a7abc7b42ea00b42677f6cd30ce3045e2ae6e6c8232802",
+    "d5aca5ea43d264c53bf5da2bcdb1def6c30893825e363548e7d5d9a3a26b6fbb":
+        "ec297bff51d48dc6d047356c8b4129fd653a4be8cdb5a58a1e802d777d7925b1",
+    "6a79ee605df8ff9da430843375a4906f8afacde5c58a3c1fadd2d6fec837baed":
+        "8656f2c664dbd08e5545db19a0bd9855d8244f869b2a5e0872b58cf548831991",
+    "461e282893051e70b490c299f77d135601bc18ecc4b61e7a1ac16168bf3c8101":
+        "a5cf0caa187336f97eda9c0ed2310e2c8d9a95e3f357937d9175efa2680e31d1",
     # Unchanged controls for previous profiles after adding Challenge 6.1.
     "35e705d3d01b0418c5322aff90dcedea7dc8b639fef6c5c7c91faebd9f59873d":
         "6c7b831d2204e36641caa808b1b5b6bec5077318da1c0a9347fdc2373e575e67",
@@ -131,6 +150,7 @@ PILOT_BY_SOURCE = {
 def scoring_id(source):
     """Preserve Challenge 5 scoring across reviewed diagnostic and separate-pack additions."""
     if source in (
+        "34c719400cb8358c2567205076ef8bf45529abd664d7bebe1413a30afd04172e",  # new pack
         "6c5aa5817ca15ab35cf895f5038e823056124d070d602213f4e947b5eea271f7",  # new pack
         "b81fdffdbabfaaf7e9972683145d997c2bbdd0b0a02ff746d54bc5af699ddf30",  # Challenge 6 added
         "46a509db01ed09aa5897022a9ee80909d72f6ae7c1b11afeb5d61e706e3212e6",
@@ -157,7 +177,15 @@ def evaluator_id(source):
 def pipeline_id(source):
     """Preserve the historical 6.0 protocol only for these exact source trees."""
     if source in (
+        "34c719400cb8358c2567205076ef8bf45529abd664d7bebe1413a30afd04172e",
         "6c5aa5817ca15ab35cf895f5038e823056124d070d602213f4e947b5eea271f7",
     ):
         return "b81fdffdbabfaaf7e9972683145d997c2bbdd0b0a02ff746d54bc5af699ddf30"
+    return source
+
+
+def revised_pipeline_id(source):
+    """Retain the corrected 6.1 identity for this exact Challenge 7 addition."""
+    if source == "34c719400cb8358c2567205076ef8bf45529abd664d7bebe1413a30afd04172e":
+        return "6c5aa5817ca15ab35cf895f5038e823056124d070d602213f4e947b5eea271f7"
     return source

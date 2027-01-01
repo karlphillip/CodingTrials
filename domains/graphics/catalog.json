@@ -918,6 +918,240 @@
         "data_format": "length-prefixed-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CG-071",
+      "title": "Clipped surface reprojection",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [
+        "challenge-7"
+      ],
+      "goal": "Replace the point preview with a full two-frame rendering pipeline.",
+      "expected_result": "Validate both frames, apply motion compensated history and optimize the tile budget.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "clipped-surface-reprojection",
+        "task_type": "implementation",
+        "skills": [
+          "perspective near clipping",
+          "motion compensated history",
+          "intermediate framebuffer validation",
+          "rate constrained tile allocation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-072",
+      "title": "Accelerated box visibility",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Replace the point preview with a full two-frame rendering pipeline.",
+      "expected_result": "Validate both frames, apply hierarchical occlusion queries and optimize the tile budget.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "accelerated-box-visibility",
+        "task_type": "implementation",
+        "skills": [
+          "spatial acceleration and depth ties",
+          "hierarchical occlusion queries",
+          "intermediate framebuffer validation",
+          "rate constrained tile allocation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-073",
+      "title": "Translucent silhouette field",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Replace the point preview with a full two-frame rendering pipeline.",
+      "expected_result": "Validate both frames, apply exact distance transform and optimize the tile budget.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "translucent-silhouette-field",
+        "task_type": "implementation",
+        "skills": [
+          "order-independent translucency",
+          "exact distance transform",
+          "intermediate framebuffer validation",
+          "rate constrained tile allocation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-074",
+      "title": "Deferred contact illumination",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Replace the point preview with a full two-frame rendering pipeline.",
+      "expected_result": "Validate both frames, apply exposure and history rejection and optimize the tile budget.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "deferred-contact-illumination",
+        "task_type": "implementation",
+        "skills": [
+          "deferred shading and contact shadows",
+          "exposure and history rejection",
+          "intermediate framebuffer validation",
+          "rate constrained tile allocation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-075",
+      "title": "Perspective atlas halos",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Replace the point preview with a full two-frame rendering pipeline.",
+      "expected_result": "Validate both frames, apply exact distance transform and optimize the tile budget.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "perspective-atlas-halos",
+        "task_type": "implementation",
+        "skills": [
+          "perspective near clipping",
+          "exact distance transform",
+          "intermediate framebuffer validation",
+          "rate constrained tile allocation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-076",
+      "title": "Temporal box reconstruction",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Replace the point preview with a full two-frame rendering pipeline.",
+      "expected_result": "Validate both frames, apply motion compensated history and optimize the tile budget.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "temporal-box-reconstruction",
+        "task_type": "implementation",
+        "skills": [
+          "spatial acceleration and depth ties",
+          "motion compensated history",
+          "intermediate framebuffer validation",
+          "rate constrained tile allocation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-077",
+      "title": "Depth peel afterglow",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Replace the point preview with a full two-frame rendering pipeline.",
+      "expected_result": "Validate both frames, apply exposure and history rejection and optimize the tile budget.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "depth-peel-afterglow",
+        "task_type": "implementation",
+        "skills": [
+          "order-independent translucency",
+          "exposure and history rejection",
+          "intermediate framebuffer validation",
+          "rate constrained tile allocation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-078",
+      "title": "Deferred occlusion pyramid",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Replace the point preview with a full two-frame rendering pipeline.",
+      "expected_result": "Validate both frames, apply hierarchical occlusion queries and optimize the tile budget.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "deferred-occlusion-pyramid",
+        "task_type": "implementation",
+        "skills": [
+          "deferred shading and contact shadows",
+          "hierarchical occlusion queries",
+          "intermediate framebuffer validation",
+          "rate constrained tile allocation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

@@ -1,4 +1,5 @@
 """Reproduce the two-round scores and timings offline from private checkpoints."""
+from collections import Counter
 from datetime import datetime
 from itertools import combinations
 import json
@@ -58,6 +59,11 @@ def summary(folder, m):
             "hidden" in attempt and attempt["status"] != "pass"
             for item in items for attempt in item["attempts"]
         )
+    if p["pack"] == "challenge-7":
+        stats["attempt_outcomes"] = {
+            label: dict(Counter(item["attempts"][index]["status"] for item in items))
+            for label, index in (("round1", 0), ("last_attempt", -1))
+        }
     # Preserve the exact score schema of sealed runs that predate session revisions.
     if any("revision" in s for s in sessions.values()):
         stats.update(framework_version=p["version"], revisions=[s.get("revision") for s in sessions.values()])
@@ -73,7 +79,11 @@ def lines(stats):
         cost = f'{stats["active_s"]/c["final"]:.2f} s' if c["final"] else "n/a"
         detail = (f'Primary score is Round 1 · active time per final solve {cost} · '
                   f'development passes rejected by hidden checks {stats["hidden_rejections"]}\n')
-    if stats.get("pack") in catalog.PIPELINES and stats["ranked"]:
+    if stats.get("pack") == "challenge-7":
+        for key, label in (("round1", "Round 1"), ("last_attempt", "Last attempt")):
+            outcomes = sorted(stats["attempt_outcomes"][key].items())
+            detail += label + " outcomes · " + " · ".join(f"{k} {n}" for k, n in outcomes) + "\n"
+    if stats.get("pack") in (*catalog.PIPELINES, "challenge-7") and stats["ranked"]:
         for key, label in (("round1", "Round 1"), ("final", "Final")):
             full = [d for d, g in stats["domains"].items() if g[key] == g["projects"]]
             detail += f"{label} perfect domains · {', '.join(full) or 'none'}\n"
