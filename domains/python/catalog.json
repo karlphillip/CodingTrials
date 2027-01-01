@@ -683,10 +683,12 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "goal": "Replay nested register edits, align changes and encode their prefix costs.",
       "expected_result": "Reproduce both intermediate grids. Minimize encoded size and count distinct optimal tokenizations.",
@@ -713,7 +715,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Restore savepoints, split the resulting pages and choose an exact cut tree.",
@@ -741,7 +744,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Resolve late arrivals, arbitrate conflicts and plan a coupled traversal.",
@@ -769,7 +773,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Correct an event stream, align consecutive windows and minimize packet fees.",
@@ -797,7 +802,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Roll back historical links, identify dependency cycles and compress the log.",
@@ -825,7 +831,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Record evolving component sizes, choose chunks and optimize packet boundaries.",
@@ -853,7 +860,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Replay weighted cache pressure and compress conflict-free residency maps.",
@@ -881,7 +889,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Reconstruct cache state and route a pair of cursors through eviction cycles.",

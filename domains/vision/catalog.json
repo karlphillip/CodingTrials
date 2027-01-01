@@ -685,10 +685,12 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "goal": "Recover seeded regions, repair voids and optimize the transport of the mask.",
       "expected_result": "Reproduce both intermediate grids. Return the exact packet cost and count under the predictor switching rules.",
@@ -715,7 +717,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Track reconstructed components and encode their ages under an exact copy policy.",
@@ -743,7 +746,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Equalize local patches and preserve a minimum-curvature seam during subdivision.",
@@ -771,7 +775,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Find persistent high-contrast features and route two paths across them.",
@@ -799,7 +804,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Match scanlines, derive geodesic costs and optimize the encoded motion field.",
@@ -827,7 +833,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Reconstruct motion, trace a smooth seam and predict successive bands.",
@@ -855,7 +862,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Recover missing gradient regions and determine a minimum-cost image partition.",
@@ -883,7 +891,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Propagate distances from gradient seeds and jointly route two contours.",

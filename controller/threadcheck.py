@@ -92,8 +92,9 @@ def verify_detector(result):
 
 
 def tasks(profile=PACK):
-    if profile == pipelines.PACK:
-        items = [t for t in pipelines.suite() if t.id in pipelines.THREADED]
+    if profile in (pipelines.PACK, pipelines.Revised.PACK):
+        group = pipelines if profile == pipelines.PACK else pipelines.Revised
+        items = [t for t in group.suite() if t.id in pipelines.THREADED]
         need(tuple(t.id for t in items) == pipelines.THREADED, "Thread check membership changed")
         return items
     need(profile == PACK, "Invalid threadcheck profile")
@@ -231,7 +232,7 @@ def isolated(folder, repeats, profile=PACK):
 
 
 def arguments(parser, path=Path):
-    parser.add_argument("--profile", choices=(PACK, pipelines.PACK), default=PACK)
+    parser.add_argument("--profile", choices=(PACK, pipelines.PACK, pipelines.Revised.PACK), default=PACK)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument(
         "--native",

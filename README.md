@@ -17,7 +17,7 @@ Run the default CodingTrials benchmark once on the loaded model and show me the 
 
 For a comparison, add the first scored run's folder. The controller checks the plan before generation. A smoke test is optional and costs additional model time.
 
-The [Challenge 6 collection](docs/TWO-ROUND.md#challenge-6) adds **32 multi-file projects** under `--profile challenge-6`. Each combines two transformations and an exact optimization stage. All eight C++ projects exercise concurrent snapshots. The primary metric is first-attempt correctness, with perfect domains reported separately before and after repair.
+The [Challenge 6 collection](docs/TWO-ROUND.md#challenge-6) adds **32 multi-file projects** under `--profile challenge-6.1` (original `challenge-6` preserved for historical runs). Each combines two transformations and an exact optimization stage. All eight C++ projects exercise concurrent snapshots. The primary metric is first-attempt correctness, with perfect domains reported separately before and after repair.
 
 The [Challenge 5 collection](docs/TWO-ROUND.md#challenge-5) adds **32 projects** under `--profile challenge-5`. It ranks full runs by first-attempt solves. Try `--profile challenge-5-calibration` for an unranked eight-project sample. The original [pilot](docs/TWO-ROUND.md#challenge-5-pilot) keeps its own profile, receipt and reports. The [supplemental audit](docs/TWO-ROUND.md#supplemental-challenge-4-audit) checks 32 additional cases separately from official scores.
 

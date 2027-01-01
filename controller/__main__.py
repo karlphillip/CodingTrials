@@ -30,7 +30,7 @@ def parse(argv):
     listing = cmds.add_parser("list", help="preview the selection without a model or worker")
     listing.add_argument("--json", action="store_true")
     listing.add_argument("--profile", default="preview", choices=(*scope.PACKS, *scope.PROFILES),
-                         help="challenge-5 and challenge-6 each select 32 projects. complete keeps the historical 88 projects")
+                         help="Use challenge-6.1 for the corrected 32-project collection. complete keeps the historical 88 projects")
     run = cmds.add_parser("run", help="run a historical profile with its original scoring rules")
     controls = cmds.add_parser("native-controls", help="test trusted bundled controls only, no receipt")
     setup = cmds.add_parser("setup", help="verify this pack on the installed Docker worker")

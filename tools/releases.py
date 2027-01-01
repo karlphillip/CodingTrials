@@ -24,6 +24,23 @@ TWO_ROUND_BY_SOURCE = {
 }
 
 EVALUATOR_BY_SOURCE = {
+    # Unchanged controls for previous profiles after adding Challenge 6.1.
+    "35e705d3d01b0418c5322aff90dcedea7dc8b639fef6c5c7c91faebd9f59873d":
+        "6c7b831d2204e36641caa808b1b5b6bec5077318da1c0a9347fdc2373e575e67",
+    "5fafbb5b194ade6d315203711a0d07b4da17c5df203bef4874c92b7d0fd21352":
+        "9572cd424052da075a4f1fb3a1aaff321be3a919ea0aa587eb93da44a53389bc",
+    "a3f30bd898fdfd02d309671cea04ad4266fdb2eb201a625bc611cbe11179f3dd":
+        "3708f9e4dabd74e5eb91ad9141a4705a3ed07bc22a8527a925fd6185cba2fb4f",
+    "f66ad9813bfced56a6f8c30a502c2774af081e12bf469b11f6f9f89b0dcd38ba":
+        "f72e3d137652426c9673b7f9d8ef7f8111f9a137161d948316f20357267a7bef",
+    "e536168582a68d468b47930ee3f7c5b84059552197fee88d11810554a06b858b":
+        "8cbabb6add00adcaffb85c51e205d9a969d299c0fb56509c1801910e36da041a",
+    "50b812a9c368efaa24aa08150649880e332410a583fb55d00e761403796dec15":
+        "a7c9df08ac7eef4694a7abc7b42ea00b42677f6cd30ce3045e2ae6e6c8232802",
+    "500a1924d9ccec514719e6aa2ebc26100a61b469a1af26de77b33775c241cce6":
+        "ec297bff51d48dc6d047356c8b4129fd653a4be8cdb5a58a1e802d777d7925b1",
+    "04e25c0cdea682e81090371f365d26b55b39a5137c1e236e75a1cc35ee2e9508":
+        "8656f2c664dbd08e5545db19a0bd9855d8244f869b2a5e0872b58cf548831991",
     # The controller now includes the pipeline builder. Prior domains are
     # unchanged. Preserve existing receipts only for these exact inputs.
     "ae8279a3a3ab7d650ab8ff4345ce1a0785c13d4d882a82023b20c99971a53194":
@@ -114,6 +131,7 @@ PILOT_BY_SOURCE = {
 def scoring_id(source):
     """Preserve Challenge 5 scoring across reviewed diagnostic and separate-pack additions."""
     if source in (
+        "6c5aa5817ca15ab35cf895f5038e823056124d070d602213f4e947b5eea271f7",  # new pack
         "b81fdffdbabfaaf7e9972683145d997c2bbdd0b0a02ff746d54bc5af699ddf30",  # Challenge 6 added
         "46a509db01ed09aa5897022a9ee80909d72f6ae7c1b11afeb5d61e706e3212e6",
         "2053a6bf554ac42978f6e21c87a57bcddd3f82feaa022c5b459ed750e5f7f508",
@@ -134,3 +152,12 @@ def two_round_id(source):
 def evaluator_id(source):
     """Unrecognized bundles always receive their own identity."""
     return EVALUATOR_BY_SOURCE.get(two_round_id(source), source)
+
+
+def pipeline_id(source):
+    """Preserve the historical 6.0 protocol only for these exact source trees."""
+    if source in (
+        "6c5aa5817ca15ab35cf895f5038e823056124d070d602213f4e947b5eea271f7",
+    ):
+        return "b81fdffdbabfaaf7e9972683145d997c2bbdd0b0a02ff746d54bc5af699ddf30"
+    return source

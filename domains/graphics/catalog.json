@@ -690,10 +690,12 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "goal": "Resample a wrapped atlas, reject history on camera cuts and encode the result.",
       "expected_result": "Reproduce both intermediate grids. Return the exact packet cost and count under the predictor switching rules.",
@@ -720,7 +722,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Resample and denoise a texture before partitioning it into rectangular pages.",
@@ -748,7 +751,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Composite overlapping splats, reconstruct history and route two coupled rails.",
@@ -776,7 +780,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Build a multisample emission buffer, blur it and compress the composite.",
@@ -804,7 +809,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Rasterize a coverage mask and optimally subdivide its signed distance field.",
@@ -832,7 +838,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Resolve stencil coverage, apply bloom and pack rows with predictor constraints.",
@@ -860,7 +867,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Compute directional occlusion and losslessly encode signed boundary distances.",
@@ -888,7 +896,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-6"
+        "challenge-6",
+        "challenge-6.1"
       ],
       "smoke_profiles": [],
       "goal": "Filter horizon occlusion and optimize coupled seam trajectories.",
