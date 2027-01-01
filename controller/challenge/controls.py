@@ -38,9 +38,9 @@ def source_id(profile):
         builder = "pipelines.py" if profile in (pipelines.PACK, pipelines.Revised.PACK) else "collection_tasks.py"
         if profile == interactions.PACK:
             paths.append(ROOT / "controller" / "interactions.py")
-        if profile == composition.PACK:
+        if profile in (composition.PACK, composition.Revised.PACK):
             paths.append(ROOT / "controller" / "composition.py")
-        if profile in (systems.PACK, interactions.PACK, composition.PACK):
+        if profile in (systems.PACK, interactions.PACK, composition.PACK, composition.Revised.PACK):
             builder = "systems.py"
         paths.append(ROOT / "controller" / builder)
     if profile == "challenge-5-pilot" or profile in COLLECTION:

@@ -1202,10 +1202,12 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "goal": "Reconstruct the state and solve the exact optimization problem.",
       "expected_result": "Check replay state and exact time-dependent paths results.",
@@ -1232,7 +1234,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Reconstruct the state and solve the exact optimization problem.",
@@ -1260,7 +1263,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Reconstruct the state and solve the exact optimization problem.",
@@ -1288,7 +1292,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Reconstruct the state and solve the exact optimization problem.",
@@ -1316,7 +1321,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Reconstruct the state and solve the exact optimization problem.",
@@ -1344,7 +1350,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Reconstruct the state and solve the exact optimization problem.",
@@ -1372,7 +1379,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Reconstruct the state and solve the exact optimization problem.",
@@ -1400,7 +1408,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Reconstruct the state and solve the exact optimization problem.",

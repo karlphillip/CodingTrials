@@ -1217,10 +1217,12 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "goal": "Render the scene, then resolve the sequence.",
       "expected_result": "Check each pixel after splat rasterization and median hole filling.",
@@ -1247,7 +1249,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Render the scene, then resolve the sequence.",
@@ -1275,7 +1278,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Render the scene, then resolve the sequence.",
@@ -1303,7 +1307,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Render the scene, then resolve the sequence.",
@@ -1331,7 +1336,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Render the scene, then resolve the sequence.",
@@ -1359,7 +1365,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Render the scene, then resolve the sequence.",
@@ -1387,7 +1394,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Render the scene, then resolve the sequence.",
@@ -1415,7 +1423,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Render the scene, then resolve the sequence.",

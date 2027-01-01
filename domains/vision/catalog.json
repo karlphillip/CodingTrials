@@ -1212,10 +1212,12 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
       "expected_result": "Check absdiff measurements, camera motion and canonical optimum counts.",
@@ -1242,7 +1244,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
@@ -1270,7 +1273,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
@@ -1298,7 +1302,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
@@ -1326,7 +1331,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
@@ -1354,7 +1360,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
@@ -1382,7 +1389,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
@@ -1410,7 +1418,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",

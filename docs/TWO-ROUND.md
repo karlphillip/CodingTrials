@@ -83,6 +83,12 @@ Use the first **scored** folder as `--match RUN_FOLDER` for each later scored ru
 
 For an effort experiment, first run High and then change only the effort to X-High in the serving UI if supported. Keep the actual model, version, context, drafting, loop setting, picture input, software, machine, display configuration, power and other sampling settings fixed. For X-High use `--match PATH_TO_HIGH --effort-only`. This checks recorded settings, requires known values and rejects unchanged effort. The same models can be included in the wider dashboard. Inspect per-project wins, losses, truncations, timed recoveries, elapsed and model time. A larger final score may reflect both speed and reasoning. Compare budgeted success separately.
 
+## Challenge 8.1
+
+Use `--profile challenge-8.1` throughout the Challenge 8 commands below with a fresh label. The 32 projects retain the original scoring, cases, solutions and budgets. Prompts now use literal masks 1, 2 and 4 with an example of a combined mask. CG-089 specifies the intensity values selected from the cumulative histogram. The two profiles have independent receipts and protocol IDs. Use `challenge-8` when resuming an existing run, replaying its solutions or comparing with an original 8.0 run.
+
+The bounded seven-element Python tasks permit enumeration. The concurrent service tests allow coarse locking where it satisfies the contract. Interpret these scores as functional correctness on those workloads. They do not measure scaling or throughput.
+
 ## Challenge 8
 
 Use `--profile challenge-8` for 32 ranked projects with two editable files apiece. The eight pilot projects keep their own profile and receipts. Only a full run of the new collection is ranked. Each project has four development cases and 24 withheld cases. The primary metric is Round 1 accuracy. The report also shows recovery, final solves, failure types and perfect domains.

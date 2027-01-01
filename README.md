@@ -17,6 +17,8 @@ Run the default CodingTrials benchmark once on the loaded model and show me the 
 
 For a comparison, add the first scored run's folder. The controller checks the plan before generation. A smoke test is optional and costs additional model time.
 
+Use [Challenge 8.1](docs/TWO-ROUND.md#challenge-81) for new runs with explicit flag masks and weighted percentile definitions. The original Challenge 8 profile remains available for replay and matched comparisons.
+
 The [Challenge 8 collection](docs/TWO-ROUND.md#challenge-8) adds **32 ranked projects** under `--profile challenge-8`. Solve exact planning problems in Python, implement eight concurrent C++20 services, infer optimal trajectories from OpenCV measurements and build multi-pass software renderers. Development feedback locates the first differing value, including frame and pixel coordinates for graphics.
 
 The [Challenge 8 pilot](docs/TWO-ROUND.md#challenge-8-pilot) adds **eight unranked projects** under `--profile challenge-8-pilot`. Two projects per domain test cancellation and recovery, concurrent progress and ownership, occlusion and stereo reconstruction, and multi-pass rendering. The pilot uses the Challenge 7 time and token budgets.

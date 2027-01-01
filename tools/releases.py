@@ -24,6 +24,31 @@ TWO_ROUND_BY_SOURCE = {
 }
 
 EVALUATOR_BY_SOURCE = {
+    # Challenge 8.1. Prior tasks and worker controls are unchanged.
+    "e1ab214c17455ef781b4dfc6927b8bd5f7c1f4fabb7d32ad6b62c0f238259329":
+        "6c7b831d2204e36641caa808b1b5b6bec5077318da1c0a9347fdc2373e575e67",
+    "73a4426310650de0d037579018582b95a8032c98fdcc21344a23e7d4fed713bc":
+        "9572cd424052da075a4f1fb3a1aaff321be3a919ea0aa587eb93da44a53389bc",
+    "64ca47b15c12ed3e7fba7a9e294907b7533ccdcee3d737277a7d3576e092f5e5":
+        "3708f9e4dabd74e5eb91ad9141a4705a3ed07bc22a8527a925fd6185cba2fb4f",
+    "e2f31c76007aeaba6fdd425c6ec7762b8b3f608d57874943d24448fc86dee088":
+        "f72e3d137652426c9673b7f9d8ef7f8111f9a137161d948316f20357267a7bef",
+    "3afa1a0c9f7610ca0a0cf87689f28561ac6aa5d01963d2735392911d4554d7ac":
+        "8cbabb6add00adcaffb85c51e205d9a969d299c0fb56509c1801910e36da041a",
+    "d78d470885b3c0d010754b8562545f38413e81852c381860cd8b22c90745cbcf":
+        "a7c9df08ac7eef4694a7abc7b42ea00b42677f6cd30ce3045e2ae6e6c8232802",
+    "61304f577ed3a48a4d66d382471a8db09dd17cb89ceff5e4fdcf337457fa85e8":
+        "ec297bff51d48dc6d047356c8b4129fd653a4be8cdb5a58a1e802d777d7925b1",
+    "37c230a2d6f2cabe53b94037775ddbd26395658126b3cd9659826af9eacb6d2a":
+        "8656f2c664dbd08e5545db19a0bd9855d8244f869b2a5e0872b58cf548831991",
+    "162d6f7e1b5e1658f22a86966d2c6e21392033127a8deed893278438f6648002":
+        "a5cf0caa187336f97eda9c0ed2310e2c8d9a95e3f357937d9175efa2680e31d1",
+    "7e872e1452c87c198c688be30b1699de491f57ef0c1e205837a1f7eb2296b4a1":
+        "46bb36bc60a55668fced6eb84353a7c010f5212eab8d7600ca85c7952bbac962",
+    "85a0416bd1e842ee1bcb4987605c3d6293fc5385514370f6136927d17e47c4fc":
+        "c6046b5f96592a73c75cb1d7c5cb70be4366ce300f9bf5697db0c030f153f301",
+    "061f1372802c64137369e90edfed6b155768a02d21baf12f35df0395ca5b3c00":
+        "0634e351346a54db327a1712da70b1edb096240ca51767cd2f6778ca46a94449",
     # Full Challenge 8. Prior project definitions and worker controls are unchanged.
     "b0b12a3ad61f4ad10c333f2a29bea8f889a0afe65fb249a4356d37caff2ca1bb":
         "6c7b831d2204e36641caa808b1b5b6bec5077318da1c0a9347fdc2373e575e67",
@@ -191,9 +216,16 @@ PILOT_BY_SOURCE = {
 }
 
 
+def composition_id(source):
+    """Preserve prior identities for the exact Challenge 8.1 addition."""
+    if source == "bac2544d4018e449b74c13a27676faf6a485316353b62308258c284cea231be3":
+        return "852b27317390cdb1bcb490af69de66f50573c968ea999a1f48c93c2c6097908e"
+    return source
+
+
 def interaction_id(source):
     """Keep the original Challenge 8 pilot available for exact replay."""
-    if source == "852b27317390cdb1bcb490af69de66f50573c968ea999a1f48c93c2c6097908e":
+    if composition_id(source) == "852b27317390cdb1bcb490af69de66f50573c968ea999a1f48c93c2c6097908e":
         return "ebccdd69cad67ffdc418101c89312f4da9b4c9730f97060b659d1c7220818efb"
     return source
 

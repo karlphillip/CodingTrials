@@ -1,5 +1,6 @@
 """Ranked multi-stage projects. Pilot inputs and solutions remain separate."""
 
+import re
 from copy import deepcopy
 from functools import lru_cache
 
@@ -133,3 +134,31 @@ def _suite():
 
 def suite(smoke=False):
     return deepcopy([t for t in _suite() if not smoke or t.id.endswith("083")])
+
+
+class Revised:
+    """Clarify the contracts in a separate profile without changing historical prompts."""
+
+    PACK = "challenge-8.1"
+    IDS = IDS
+    THREADED = THREADED
+
+    @staticmethod
+    def suite(smoke=False):
+        items = suite(smoke)
+        for t in items:
+            t.statement = re.sub(
+                r"\bbit ([124])\b", r"mask \1", t.statement, flags=re.IGNORECASE
+            ).replace(
+                "The three policies combine independently.",
+                "For mask M in {1, 2, 4}, enable that policy iff (flags & M) != 0.\n"
+                "For example, flags=5 enables masks 1 and 4 and disables mask 2.",
+            )
+            if t.id == "CG-089":
+                t.statement = t.statement.replace(
+                    "L and U be weighted ranks ceil(total/5) and ceil(4*total/5), one-based.",
+                    "total be the sum of weights. L and U are the smallest intensity values\n"
+                    "whose cumulative weight reaches ceil(total/5) and ceil(4*total/5),\n"
+                    "respectively, scanning the histogram from low to high.",
+                )
+        return items

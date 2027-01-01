@@ -164,7 +164,7 @@ def read_trials(path):
                 group = systems
             if pack == interactions.PACK:
                 group = interactions
-            if pack == composition.PACK:
+            if pack in catalog.COMPOSITIONS:
                 group = composition
             all_ids = group.IDS
             selection = set(collection_tasks.Calibration.IDS) if pack == "challenge-5-calibration" else all_ids

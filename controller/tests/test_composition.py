@@ -65,6 +65,19 @@ class Collection(TestCase):
         items[0].expected[0].clear()
         self.assertTrue(pack.suite()[0].expected[0])
 
+    def test_revised_contracts(self):
+        revised = pack.Revised.PACK
+        tasks = scope.projects("all", profile=revised)
+        self.assertEqual(threadcheck.tasks(revised), [t for t in tasks if t.id in pack.THREADED])
+        for old, new in zip(pack.suite(), tasks, strict=True):
+            self.assertNotEqual(old.prompt(), new.prompt())
+            self.assertIn("(flags & M) != 0", new.prompt())
+            self.assertNotRegex(new.statement, r"(?i)\bbit [124]\b")
+            if new.id == "CG-089":
+                self.assertIn("smallest intensity values", new.prompt())
+            new.statement = old.statement
+            self.assertEqual(old, new)
+
     def test_threadcheck(self):
         tasks = threadcheck.tasks(pack.PACK)
         self.assertEqual(tasks, scope.projects("cpp", profile=pack.PACK))
@@ -87,6 +100,14 @@ class Collection(TestCase):
             "df4669706e9935300c64fe92f8d896b281e6386b8c61774faa2b5b3e67ae4154",
         )
         full = plan(pack.PACK)
+        self.assertEqual(
+            full["protocol_id"],
+            "59814260fe1dbba24e8f04071b93b0ffa1072fa3af86db69431d37cb86fe6b32",
+        )
+        revised = plan(pack.Revised.PACK)
+        self.assertTrue(revised["protocol"]["ranked"])
+        with self.assertRaisesRegex(ValueError, "identical"):
+            protocol.match(revised, full)
         spec = full["protocol"]
         self.assertTrue(spec["ranked"])
         self.assertEqual(spec["primary"], "round1")

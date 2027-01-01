@@ -1281,10 +1281,12 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "goal": "Implement the concurrent service and analyze its committed trace.",
       "expected_result": "Verify optimistic edits and segmented regression on the resulting trace.",
@@ -1311,7 +1313,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Implement the concurrent service and analyze its committed trace.",
@@ -1339,7 +1342,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Implement the concurrent service and analyze its committed trace.",
@@ -1367,7 +1371,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Implement the concurrent service and analyze its committed trace.",
@@ -1395,7 +1400,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Implement the concurrent service and analyze its committed trace.",
@@ -1423,7 +1429,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Implement the concurrent service and analyze its committed trace.",
@@ -1451,7 +1458,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Implement the concurrent service and analyze its committed trace.",
@@ -1479,7 +1487,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-8"
+        "challenge-8",
+        "challenge-8.1"
       ],
       "smoke_profiles": [],
       "goal": "Implement the concurrent service and analyze its committed trace.",
