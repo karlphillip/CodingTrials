@@ -1,4 +1,5 @@
 """Reproduce the two-round scores and timings offline from private checkpoints."""
+from collections import Counter
 from datetime import datetime
 from itertools import combinations
 import json
@@ -8,9 +9,10 @@ from bench.score import write_json
 from bench.tasks import fingerprint
 from engineering import reporting
 from tools.operations import need
+from tools.report_parts import pack_title
 from tools import report as csv_report, scorecard
 
-from .. import pilot, telemetry, comparison as paired
+from .. import catalog, pilot, telemetry, comparison as paired
 from ..core import results as evidence
 from . import protocol, records
 from .totals import counts
@@ -50,8 +52,18 @@ def summary(folder, m):
                  draft=dict(coverage=len(drafts), **{k: sum(d[k] for d in drafts) for k in ("offered","accepted")}),
                  interrupted=len(sessions) > 1, telemetry=gpu, expand_next=[k for k,g in groups.items()
                                            if p["ranked"] and g["final"] == g["projects"]])
-    if p["pack"] == pilot.PACK:
+    if p["pack"] == pilot.PACK or p["pack"] in catalog.COLLECTION:
         stats["pack"] = p["pack"]
+    if p["pack"] in catalog.COLLECTION:
+        stats["hidden_rejections"] = sum(
+            "hidden" in attempt and attempt["status"] != "pass"
+            for item in items for attempt in item["attempts"]
+        )
+    if p["pack"] in ("challenge-7", "challenge-8-pilot", *catalog.COMPOSITIONS):
+        stats["attempt_outcomes"] = {
+            label: dict(Counter(item["attempts"][index]["status"] for item in items))
+            for label, index in (("round1", 0), ("last_attempt", -1))
+        }
     # Preserve the exact score schema of sealed runs that predate session revisions.
     if any("revision" in s for s in sessions.values()):
         stats.update(framework_version=p["version"], revisions=[s.get("revision") for s in sessions.values()])
@@ -61,11 +73,26 @@ def summary(folder, m):
 def lines(stats):
     c = stats["overall"]
     prefix = "Challenge 5 pilot · " if stats.get("pack") == pilot.PACK else ""
+    detail = ""
+    if stats.get("pack") in catalog.COLLECTION:
+        prefix = pack_title(stats) + " · "
+        cost = f'{stats["active_s"]/c["final"]:.2f} s' if c["final"] else "n/a"
+        detail = (f'Primary score is Round 1 · active time per final solve {cost} · '
+                  f'development passes rejected by hidden checks {stats["hidden_rejections"]}\n')
+    if stats.get("pack") in ("challenge-7", "challenge-8-pilot", *catalog.COMPOSITIONS):
+        for key, label in (("round1", "Round 1"), ("last_attempt", "Last attempt")):
+            outcomes = sorted(stats["attempt_outcomes"][key].items())
+            detail += label + " outcomes · " + " · ".join(f"{k} {n}" for k, n in outcomes) + "\n"
+    if ((stats.get("pack") in (*catalog.PIPELINES, "challenge-7", *catalog.COMPOSITIONS) and stats["ranked"])
+            or (stats.get("pack") == "challenge-8-pilot" and c["projects"] == 8)):
+        for key, label in (("round1", "Round 1"), ("final", "Final")):
+            full = [d for d, g in stats["domains"].items() if g[key] == g["projects"]]
+            detail += f"{label} perfect domains · {', '.join(full) or 'none'}\n"
     return (f"{prefix}{scorecard.build_label(stats)}\n"
             f"{stats['label']} · {'ranked' if stats['ranked'] else 'unranked'}\n"
             f"Round 1 {c['round1']}/{c['projects']} · recovered {c['recovered']}/{c['eligible']} "
             f"· final {c['final']}/{c['projects']}\n"
-            f"Elapsed {stats['elapsed_s']:.2f} s · active {stats['active_s']:.2f} s · "
+            f"{detail}Elapsed {stats['elapsed_s']:.2f} s · active {stats['active_s']:.2f} s · "
             f"model {stats['generation_s']:.2f} s · {stats['requests']} requests\n"
             f"Seeds unreported {stats['seed_unreported']} · mismatches {stats['seed_mismatch']}")
 

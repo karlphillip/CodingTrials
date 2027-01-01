@@ -17,7 +17,17 @@ Run the default CodingTrials benchmark once on the loaded model and show me the 
 
 For a comparison, add the first scored run's folder. The controller checks the plan before generation. A smoke test is optional and costs additional model time.
 
-To test harder problems, ask your agent to run the [eight-project Challenge 5 pilot](docs/TWO-ROUND.md#challenge-5-pilot) with `--profile challenge-5-pilot`. It has its own receipt and reports. The [supplemental audit](docs/TWO-ROUND.md#supplemental-challenge-4-audit) checks 32 additional cases separately from official scores.
+Use [Challenge 8.1](docs/TWO-ROUND.md#challenge-81) for new runs with explicit flag masks and weighted percentile definitions. The original Challenge 8 profile remains available for replay and matched comparisons.
+
+The [Challenge 8 collection](docs/TWO-ROUND.md#challenge-8) adds **32 ranked projects** under `--profile challenge-8`. Solve exact planning problems in Python, implement eight concurrent C++20 services, infer optimal trajectories from OpenCV measurements and build multi-pass software renderers. Development feedback locates the first differing value, including frame and pixel coordinates for graphics.
+
+The [Challenge 8 pilot](docs/TWO-ROUND.md#challenge-8-pilot) adds **eight unranked projects** under `--profile challenge-8-pilot`. Two projects per domain test cancellation and recovery, concurrent progress and ownership, occlusion and stereo reconstruction, and multi-pass rendering. The pilot uses the Challenge 7 time and token budgets.
+
+The [Challenge 7 collection](docs/TWO-ROUND.md#challenge-7) adds **32 multi-file projects** under `--profile challenge-7`. It covers streaming and asynchronous Python, concurrent C++20 services, OpenCV camera sequences and two-frame software rendering. The report separates first and last attempt outcomes and flags domains with a perfect score.
+
+The [Challenge 6 collection](docs/TWO-ROUND.md#challenge-6) adds **32 multi-file projects** under `--profile challenge-6.1` (original `challenge-6` preserved for historical runs). Each combines two transformations and an exact optimization stage. All eight C++ projects exercise concurrent snapshots. The primary metric is first-attempt correctness, with perfect domains reported separately before and after repair.
+
+The [Challenge 5 collection](docs/TWO-ROUND.md#challenge-5) adds **32 projects** under `--profile challenge-5`. It ranks full runs by first-attempt solves. Try `--profile challenge-5-calibration` for an unranked eight-project sample. The original [pilot](docs/TWO-ROUND.md#challenge-5-pilot) keeps its own profile, receipt and reports. The [supplemental audit](docs/TWO-ROUND.md#supplemental-challenge-4-audit) checks 32 additional cases separately from official scores.
 
 ## Choose projects
 
@@ -25,7 +35,7 @@ The [domain catalogs](domains/README.md) describe each project, its goal, expect
 
 Challenge 4 builds on 20 earlier projects. List its complete selection with `./controller.sh list --profile challenge-4`. Use `benchmark --domain cpp` for an unranked six-project subset.
 
-The table below shows the separate, frozen `complete` collection for historical comparisons. Each domain adds one Challenge 4 project and two unranked pilot projects, giving **100 distinct projects** in the repository.
+The table below shows the separate, frozen `complete` collection for historical comparisons. Each domain adds one Challenge 4 project, two Challenge 5 pilot projects, eight projects each in Challenges 5, 6 and 7, and two Challenge 8 pilot projects, giving **204 distinct projects** in the repository.
 
 | Domain | Intermediate | Advanced | Expert | Challenge | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -146,7 +156,7 @@ Open `report.html` in the run folder. Use `dashboard.json` for analysis and `tri
 
 ### Generate an HTML report from a CSV
 
-From the checkout, use Python 3.11+ with a copy of the Challenge 4 CSV. No model, worker or additional packages are needed.
+From the checkout, use Python 3.11+ with a copy of a two-round CSV. No model, worker or additional packages are needed.
 
 ```sh
 python tools/report.py trials.csv --out reports/results.html
@@ -154,7 +164,7 @@ python tools/report.py trials.csv --out reports/results.html
 
 The standalone dark report runs offline. Select a project tile or timing bar to jump to its row. Filter by outcome to see which projects needed recovery. **Throughput** shows completion tokens per request-second for Round 1 and recovery separately. Select a dot to inspect a project or expand **Request details** to see individual attempts.
 
-Compare 2 to 26 Challenge 4 CSVs in the order you want them displayed. Switch between **Budgeted** and **Final** scores, then expand a domain to compare project timings and retries. The throughput chart uses one scale across all runs. Check how many calls contributed to each rate.
+Compare 2 to 26 matching two-round CSVs in the order you want them displayed. Switch between **Budgeted** and **Final** scores, then expand a domain to compare project timings and retries. The throughput chart uses one scale across all runs. Check how many calls contributed to each rate.
 
 ```sh
 python tools/report.py --compare glimmer.csv nemochonk.csv qwen4.csv --out comparison.html

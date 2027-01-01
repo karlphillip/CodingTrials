@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from tools.operations import need
 
 from .core.catalog import suite
-from . import advanced, catalog, challenge, expanded, frontier, pilot
+from . import advanced, catalog, challenge, composition, collection_tasks, expanded, frontier, interactions, pilot, pipelines, systems
 
 
 @dataclass(frozen=True)
@@ -52,6 +52,14 @@ RUNNABLE = ("preview", *CHALLENGES, "complete")
 # Keep the original complete selection and legacy runner frozen.
 CHALLENGES[frontier.PACK] = frontier
 CHALLENGES[pilot.PACK] = pilot
+CHALLENGES[collection_tasks.PACK] = collection_tasks
+CHALLENGES[collection_tasks.Calibration.PACK] = collection_tasks.Calibration
+CHALLENGES[pipelines.PACK] = pipelines
+CHALLENGES[pipelines.Revised.PACK] = pipelines.Revised
+CHALLENGES[systems.PACK] = systems
+CHALLENGES[interactions.PACK] = interactions
+CHALLENGES[composition.PACK] = composition
+CHALLENGES[composition.Revised.PACK] = composition.Revised
 PACKS = (*RUNNABLE, *catalog.TWO_ROUND)
 # Challenge 3 includes Challenge 2. Challenge 1 also has four older C++ projects.
 COMPONENTS = ("preview", "challenge", "challenge-3")

@@ -25,7 +25,7 @@ from controller.core import protocol as pack
 def record(t):
     return {name: {m: list(bad) for m in t.modes}
             for name, bad in [("reference", []), ("starter", [1, 5, 23]),
-                              *((key, [] if key == "alternate" else [25]) for key in t.controls)]}
+                              *((key, [] if key == "alternate" else [23+i]) for i,key in enumerate(t.controls))]}
 
 
 class Catalog(unittest.TestCase):

@@ -449,6 +449,997 @@
         "data_format": "json-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CV-053",
+      "title": "Feature tracks through crossings",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "smoke_profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "goal": "Identify moving markers despite contrast reversal and simultaneous disappearance.",
+      "expected_result": "Return quarter-pixel centers in identity order with explicit absence flags.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "feature-crossings",
+        "task_type": "implementation",
+        "skills": [
+          "OpenCV",
+          "moments",
+          "tracking"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-054",
+      "title": "Tiled instance segmentation",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Combine overlapping padded masks without mixing classes.",
+      "expected_result": "Recover canonical component IDs, area, moments and perimeter including holes.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "tiled-instances",
+        "task_type": "repair",
+        "skills": [
+          "OpenCV",
+          "segmentation",
+          "connected components"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-055",
+      "title": "Planar stabilization with parallax",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Compose planar transforms from masked correspondences.",
+      "expected_result": "Project held-out landmarks or reject missing and rank-deficient links.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "planar-motion",
+        "task_type": "implementation",
+        "skills": [
+          "homography",
+          "linear algebra",
+          "parallax"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "absolute-1e-6"
+      }
+    },
+    {
+      "id": "CV-056",
+      "title": "Rolling-shutter correction",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reproject a known plane using the camera center at each row time.",
+      "expected_result": "Produce the exact nearest-neighbor pixels and coverage mask in both readout directions.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "rolling-shutter",
+        "task_type": "implementation",
+        "skills": [
+          "camera calibration",
+          "interpolation",
+          "image warping"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-057",
+      "title": "Asynchronous stereo reconstruction",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "smoke_profiles": [],
+      "goal": "Match asynchronous frames and recover original sensor coordinates.",
+      "expected_result": "Return optimal frame pairs and triangulated depths, rejecting points behind the cameras.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "stereo-join",
+        "task_type": "repair",
+        "skills": [
+          "triangulation",
+          "calibration",
+          "sequence alignment"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "absolute-1e-6"
+      }
+    },
+    {
+      "id": "CV-058",
+      "title": "Pose selection for a planar target",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Filter candidate poses against observations across multiple frames.",
+      "expected_result": "Return the unique valid rigid transform or distinguish ambiguity from rejection.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "planar-pose",
+        "task_type": "implementation",
+        "skills": [
+          "pose estimation",
+          "reprojection",
+          "cheirality"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "absolute-1e-6"
+      }
+    },
+    {
+      "id": "CV-059",
+      "title": "Occlusion-aware panorama seam",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Optimize exposure-corrected seams across cyclic frames with scene cuts.",
+      "expected_result": "Minimize total energy subject to masks, bend costs and temporal penalties.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "panorama-seam",
+        "task_type": "repair",
+        "skills": [
+          "image stitching",
+          "dynamic programming",
+          "temporal coherence"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-060",
+      "title": "Multi-camera trajectory stitching",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Associate tracklets across cameras with corrected travel windows.",
+      "expected_result": "Minimize transition and missing-link cost with canonical successor IDs.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "trajectory-links",
+        "task_type": "implementation",
+        "skills": [
+          "data association",
+          "matching",
+          "clock synchronization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-061",
+      "title": "Seeded silhouette repair",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "goal": "Recover seeded regions, repair voids and optimize the transport of the mask.",
+      "expected_result": "Reproduce both intermediate grids. Return the exact packet cost and count under the predictor switching rules.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "seeded-silhouette-repair",
+        "task_type": "implementation",
+        "skills": [
+          "seeded component reconstruction",
+          "component boundary inpainting",
+          "stateful predictive packetization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-062",
+      "title": "Component lifetime mosaic",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Track reconstructed components and encode their ages under an exact copy policy.",
+      "expected_result": "Reproduce both intermediate grids. Minimize encoded size and count distinct optimal tokenizations.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "component-lifetime-mosaic",
+        "task_type": "repair",
+        "skills": [
+          "seeded component reconstruction",
+          "run-length track association",
+          "overlapping dictionary encoding"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-063",
+      "title": "Contrast-aware cut line",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Equalize local patches and preserve a minimum-curvature seam during subdivision.",
+      "expected_result": "Reproduce both intermediate grids. Minimize subdivision cost and count optimal ordered trees.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "contrast-aware-cut-line",
+        "task_type": "implementation",
+        "skills": [
+          "clipped local equalization",
+          "curvature-aware seam tracing",
+          "optimal rectangular subdivision"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-064",
+      "title": "Clipped feature persistence",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Find persistent high-contrast features and route two paths across them.",
+      "expected_result": "Reproduce both intermediate grids. Return minimum traversal cost and count all optimal pairs of paths.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "clipped-feature-persistence",
+        "task_type": "implementation",
+        "skills": [
+          "clipped local equalization",
+          "run-length track association",
+          "paired path optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-065",
+      "title": "Motion discontinuity field",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Match scanlines, derive geodesic costs and optimize the encoded motion field.",
+      "expected_result": "Reproduce both intermediate grids. Minimize encoded size and count distinct optimal tokenizations.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "motion-discontinuity-field",
+        "task_type": "repair",
+        "skills": [
+          "bidirectional block correspondence",
+          "geodesic propagation",
+          "overlapping dictionary encoding"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-066",
+      "title": "Scanline registration seam",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct motion, trace a smooth seam and predict successive bands.",
+      "expected_result": "Reproduce both intermediate grids. Return the exact packet cost and count under the predictor switching rules.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "scanline-registration-seam",
+        "task_type": "implementation",
+        "skills": [
+          "bidirectional block correspondence",
+          "curvature-aware seam tracing",
+          "stateful predictive packetization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-067",
+      "title": "Gradient void reconstruction",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Recover missing gradient regions and determine a minimum-cost image partition.",
+      "expected_result": "Reproduce both intermediate grids. Minimize subdivision cost and count optimal ordered trees.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "gradient-void-reconstruction",
+        "task_type": "implementation",
+        "skills": [
+          "signed gradient projection",
+          "component boundary inpainting",
+          "optimal rectangular subdivision"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-068",
+      "title": "Edge-aware propagation",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Propagate distances from gradient seeds and jointly route two contours.",
+      "expected_result": "Reproduce both intermediate grids. Return minimum traversal cost and count all optimal pairs of paths.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "edge-aware-propagation",
+        "task_type": "implementation",
+        "skills": [
+          "signed gradient projection",
+          "geodesic propagation",
+          "paired path optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-071",
+      "title": "Lens calibration survey",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [
+        "challenge-7"
+      ],
+      "goal": "Process the camera sequence and reconstruct its geometry or track state.",
+      "expected_result": "Report features, intrinsic estimation and a minimum-cost trajectory with its multiplicity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "lens-calibration-survey",
+        "task_type": "implementation",
+        "skills": [
+          "calibration target",
+          "intrinsic estimation",
+          "OpenCV and NumPy",
+          "regularized trajectory optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-072",
+      "title": "Stereo depth stabilization",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Process the camera sequence and reconstruct its geometry or track state.",
+      "expected_result": "Report features, disparity fusion and a minimum-cost trajectory with its multiplicity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "stereo-depth-stabilization",
+        "task_type": "implementation",
+        "skills": [
+          "rectified stereo matching",
+          "disparity fusion",
+          "OpenCV and NumPy",
+          "regularized trajectory optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-073",
+      "title": "Forward-backward stabilization",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Process the camera sequence and reconstruct its geometry or track state.",
+      "expected_result": "Report features, trajectory integration and a minimum-cost trajectory with its multiplicity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "forward-backward-stabilization",
+        "task_type": "implementation",
+        "skills": [
+          "pyramidal optical flow",
+          "trajectory integration",
+          "OpenCV and NumPy",
+          "regularized trajectory optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-074",
+      "title": "Occluded landmark association",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Process the camera sequence and reconstruct its geometry or track state.",
+      "expected_result": "Report features, multi-frame identity and a minimum-cost trajectory with its multiplicity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "occluded-landmark-association",
+        "task_type": "implementation",
+        "skills": [
+          "mutual binary matching",
+          "multi-frame identity",
+          "OpenCV and NumPy",
+          "regularized trajectory optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-075",
+      "title": "Calibrated sensor extrinsics",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Process the camera sequence and reconstruct its geometry or track state.",
+      "expected_result": "Report features, pose inversion and a minimum-cost trajectory with its multiplicity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "calibrated-sensor-extrinsics",
+        "task_type": "implementation",
+        "skills": [
+          "calibration target",
+          "pose inversion",
+          "OpenCV and NumPy",
+          "regularized trajectory optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-076",
+      "title": "Stereo evidence grid",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Process the camera sequence and reconstruct its geometry or track state.",
+      "expected_result": "Report features, decaying occupancy and a minimum-cost trajectory with its multiplicity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "stereo-evidence-grid",
+        "task_type": "implementation",
+        "skills": [
+          "rectified stereo matching",
+          "decaying occupancy",
+          "OpenCV and NumPy",
+          "regularized trajectory optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-077",
+      "title": "Motion innovation ledger",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Process the camera sequence and reconstruct its geometry or track state.",
+      "expected_result": "Report features, temporal filtering and a minimum-cost trajectory with its multiplicity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "motion-innovation-ledger",
+        "task_type": "implementation",
+        "skills": [
+          "pyramidal optical flow",
+          "temporal filtering",
+          "OpenCV and NumPy",
+          "regularized trajectory optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-078",
+      "title": "Panoramic displacement voting",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Process the camera sequence and reconstruct its geometry or track state.",
+      "expected_result": "Report features, robust correspondence voting and a minimum-cost trajectory with its multiplicity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "panoramic-displacement-voting",
+        "task_type": "implementation",
+        "skills": [
+          "mutual binary matching",
+          "robust correspondence voting",
+          "OpenCV and NumPy",
+          "regularized trajectory optimization"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-081",
+      "title": "Identity through occlusion",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8-pilot"
+      ],
+      "smoke_profiles": [
+        "challenge-8-pilot"
+      ],
+      "goal": "Recover consistent observations from the camera sequence.",
+      "expected_result": "Check component measurements and the optimal assignment across gaps, including ties.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "identity-through-occlusion",
+        "task_type": "implementation",
+        "skills": [
+          "connected components",
+          "global assignment",
+          "track curvature"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-082",
+      "title": "Stereo gaps and reacquisition",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Recover consistent observations from the camera sequence.",
+      "expected_result": "Check disparity costs, occlusion runs and consistent temporal depth reconstruction.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "stereo-gaps-and-reacquisition",
+        "task_type": "implementation",
+        "skills": [
+          "stereo correspondence",
+          "affine gaps",
+          "temporal depth"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-083",
+      "title": "Stabilization with accumulated drift",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
+      "expected_result": "Check absdiff measurements, camera motion and canonical optimum counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "stabilization-with-accumulated-drift",
+        "task_type": "implementation",
+        "skills": [
+          "absdiff",
+          "camera motion",
+          "exact optimal path counts"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-084",
+      "title": "Component mass and paired tracking",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
+      "expected_result": "Check connectedComponentsWithStats measurements, ordered trajectories and canonical optimum counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "component-mass-and-paired-tracking",
+        "task_type": "implementation",
+        "skills": [
+          "connectedComponentsWithStats",
+          "ordered trajectories",
+          "exact optimal path counts"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-085",
+      "title": "Panoramic ridge reversals",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
+      "expected_result": "Check Sobel measurements, circular dynamics and canonical optimum counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "panoramic-ridge-reversals",
+        "task_type": "implementation",
+        "skills": [
+          "Sobel",
+          "circular dynamics",
+          "exact optimal path counts"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-086",
+      "title": "Distance-map focus switching",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
+      "expected_result": "Check distanceTransform measurements, semi-Markov segmentation and canonical optimum counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "distance-map-focus-switching",
+        "task_type": "implementation",
+        "skills": [
+          "distanceTransform",
+          "semi-Markov segmentation",
+          "exact optimal path counts"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-087",
+      "title": "Silhouette spans with hysteresis",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
+      "expected_result": "Check morphologyEx measurements, shape temporal constraints and canonical optimum counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "silhouette-spans-with-hysteresis",
+        "task_type": "implementation",
+        "skills": [
+          "morphologyEx",
+          "shape temporal constraints",
+          "exact optimal path counts"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-088",
+      "title": "Closed-loop orientation recovery",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
+      "expected_result": "Check flip measurements, dihedral composition and canonical optimum counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "closed-loop-orientation-recovery",
+        "task_type": "implementation",
+        "skills": [
+          "flip",
+          "dihedral composition",
+          "exact optimal path counts"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-089",
+      "title": "Palette eviction and reacquisition",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
+      "expected_result": "Check calcHist measurements, palette quantization and canonical optimum counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "palette-eviction-and-reacquisition",
+        "task_type": "implementation",
+        "skills": [
+          "calcHist",
+          "palette quantization",
+          "exact optimal path counts"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-090",
+      "title": "Coherent low-energy seams",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
+      "expected_result": "Check integral measurements, spatiotemporal seams and canonical optimum counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "coherent-low-energy-seams",
+        "task_type": "implementation",
+        "skills": [
+          "integral",
+          "spatiotemporal seams",
+          "exact optimal path counts"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

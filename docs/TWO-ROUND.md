@@ -83,6 +83,240 @@ Use the first **scored** folder as `--match RUN_FOLDER` for each later scored ru
 
 For an effort experiment, first run High and then change only the effort to X-High in the serving UI if supported. Keep the actual model, version, context, drafting, loop setting, picture input, software, machine, display configuration, power and other sampling settings fixed. For X-High use `--match PATH_TO_HIGH --effort-only`. This checks recorded settings, requires known values and rejects unchanged effort. The same models can be included in the wider dashboard. Inspect per-project wins, losses, truncations, timed recoveries, elapsed and model time. A larger final score may reflect both speed and reasoning. Compare budgeted success separately.
 
+## Challenge 8.1
+
+Use `--profile challenge-8.1` throughout the Challenge 8 commands below with a fresh label. The 32 projects retain the original scoring, cases, solutions and budgets. Prompts now use literal masks 1, 2 and 4 with an example of a combined mask. CG-089 specifies the intensity values selected from the cumulative histogram. The two profiles have independent receipts and protocol IDs. Use `challenge-8` when resuming an existing run, replaying its solutions or comparing with an original 8.0 run.
+
+The bounded seven-element Python tasks permit enumeration. The concurrent service tests allow coarse locking where it satisfies the contract. Interpret these scores as functional correctness on those workloads. They do not measure scaling or throughput.
+
+## Challenge 8
+
+Use `--profile challenge-8` for 32 ranked projects with two editable files apiece. The eight pilot projects keep their own profile and receipts. Only a full run of the new collection is ranked. Each project has four development cases and 24 withheld cases. The primary metric is Round 1 accuracy. The report also shows recovery, final solves, failure types and perfect domains.
+
+| Suffix | Python | C++20 | Vision with OpenCV | Graphics with C++20 |
+| --- | --- | --- | --- | --- |
+| 083 | Timetables and express passes | Optimistic edits and median partitions | Stabilization with drift | Depth-gated splats |
+| 084 | Rotating multicover | Ordered futures and nested matches | Paired component tracking | Relief mapping and reprojection |
+| 085 | Antiparallel cuts | Recursive listeners and parity components | Panoramic ridge tracking | Winding stencil distance fields |
+| 086 | Shift register parsing | Pinned LRU and order statistics | Distance-map focus changes | Layered fog and persistent glow |
+| 087 | Expiring preferences | Dependency cancellation and oscillations | Silhouette spans | Cubemap error diffusion |
+| 088 | Dual crane trajectories | Range leases and circular placement | Closed-loop orientation | Stroke coverage and falloff |
+| 089 | Wrapping rectangles | Branching undo and mirrored motifs | Palette eviction | Mip sampling and local exposure |
+| 090 | Backbone auctions | Parallel exceptions and dispatch | Coherent seams | Ambient occlusion and seams |
+
+The driver checks both processing stages. Public development cases report raw observations, so a failed pixel comparison can identify the frame, coordinates, expected value and actual value. Large examples in the prompt are abbreviated. Withheld cases check both stages with compact integer summaries. A development pass followed by a withheld failure prompts a general review and reveals no withheld values. Earlier profiles keep their original diagnostics.
+
+Round 1 allows 16,384 completion tokens and 360 seconds. A strict failure opens a separate 360-second repair window without a controller token cap. A generation timeout means there was no timely answer to grade. Interpret it separately from a completed answer with wrong output. Difficulty goals are calibration targets. The grader awards every strict pass.
+
+Load the intended model, check the configuration file and choose a fresh label. Stop if a command fails.
+
+```powershell
+.\controller.cmd list --profile challenge-8
+.\controller.cmd setup --profile challenge-8 --jobs 2
+.\controller.cmd doctor --profile challenge-8 --require-ready
+.\controller.cmd benchmark ModelA --profile challenge-8 --config model.local.json --plan
+.\controller.cmd benchmark ModelA --profile challenge-8 --config model.local.json
+.\controller.cmd threadcheck --profile challenge-8 --repeats 3 --replay runs/v5/challenge-8/ModelA-all-projects
+```
+
+Check for 32 verified controls. The plan should show 32 projects, one repeat, `ranked: true`, `smoke: false` and zero requests. The benchmark writes `report.html` in the replay directory and a private ZIP beside it. To compare a second contestant use a new label and add `--match runs/v5/challenge-8/ModelA-all-projects` to both benchmark commands. The pilot has a different protocol and cannot serve as a matched reference.
+
+ThreadSanitizer checks the known race first, then both controls and any passing submitted solutions for CP-083 through CP-090. It makes no model requests and leaves scores unchanged. Observed passes apply to the schedules exercised. Missing passing submissions are explicitly skipped. Developers can run the bundled examples alone with `./controller.sh native-controls --profile challenge-8` and `./controller.sh threadcheck --profile challenge-8 --native --repeats 3`. These native commands create no Docker receipt.
+
+## Challenge 8 pilot
+
+Use `--profile challenge-8-pilot` for **eight unranked projects**, two per domain. The default profile and earlier runs stay unchanged. Each project has two editable files. The locked driver checks intermediate results as well as final outputs. Round 1 remains the primary measure. It allows 16,384 completion tokens and 360 seconds. A strict failure opens a separate 360-second repair window with development feedback only.
+
+| ID | Project | What the driver checks |
+| --- | --- | --- |
+| PY-081 | Cancellation during rollback | Concurrent preparation, retries, ordered cleanup under repeated cancellation and interval selection |
+| PY-082 | Revision window statistics | Lockstep input, retained records, stacked revisions, expirations, weighted medians and inversion counts |
+| CP-081 | Reserved settlement windows | Atomic batches, conflict rejection, independent progress, rollback, snapshot lifetime and optimal partitions |
+| CP-082 | Retiring asset flights | Leader election, future completion, invalidation races, weak ownership and weighted subsequences |
+| CV-081 | Identity through occlusion | OpenCV segmentation and global assignment through missing frames with exact tie counts |
+| CV-082 | Stereo gaps and reacquisition | Patch costs, ordered correspondences, occlusion runs and temporal depth priors |
+| CG-081 | Clipped multisample history | Edge ownership, clipping, transparent depth ties, reprojection and history rejection |
+| CG-082 | Voxel shadow transport | Exact face crossings, shadow attenuation and shortest paths from distinct sources |
+
+### Pilot run from PowerShell
+
+Load the intended model in the local server and check the settings in your configuration file. Use a fresh label. Stop if a command fails.
+
+```powershell
+.\controller.cmd list --profile challenge-8-pilot
+.\controller.cmd setup --profile challenge-8-pilot --jobs 2
+.\controller.cmd doctor --profile challenge-8-pilot --require-ready
+.\controller.cmd benchmark ModelA --profile challenge-8-pilot --config model.local.json --plan
+.\controller.cmd benchmark ModelA --profile challenge-8-pilot --config model.local.json
+.\controller.cmd threadcheck --profile challenge-8-pilot --repeats 3 --replay runs/v5/challenge-8-pilot/ModelA-all-projects
+```
+
+Check for eight verified controls and a plan showing eight projects, one repeat, `ranked: false` and zero generation requests. The run writes `report.html` in the replay directory and a private ZIP beside it. To compare a second contestant, use a fresh label with the same profile and `--match runs/v5/challenge-8-pilot/ModelA-all-projects`. Only full pilots qualify for matching. A smoke run selects 081 in each domain.
+
+### Interpreting the pilot
+
+Use the first and last attempt outcomes to distinguish algorithm errors from build, formatting and generation failures. Each solve changes the aggregate by 12.5 percentage points. For a rough calibration against 40–60% direct and 65–85% final, the nearest in-range outcomes are 4/8 and 6/8. A single run is a small sample. Above four solves at least one two-project domain must be perfect. Track those domains separately when choosing what to expand. The pilot has no score cap.
+
+CP-081 pauses a validated transaction while the driver requests a conflicting operation, a disjoint commit and a snapshot. A watchdog releases a stalled callback. CP-082 accepts both legal orders of completion and invalidation. The separate ThreadSanitizer replay checks the known race, both controls and any passing submissions on the original worker. It cannot prove correctness on every schedule and leaves scores unchanged.
+
+For local checks of the bundled code on Linux, run `./controller.sh native-controls --profile challenge-8-pilot` and `./controller.sh threadcheck --profile challenge-8-pilot --native --repeats 3`. Both use only trusted fixtures. Docker setup creates the worker receipt. Each reference must pass all 28 cases. Each of the three faulty variants must pass development and fail a distinct set of withheld cases. The starter must fail in all three partitions and retain a withheld success.
+
+## Challenge 7
+
+Use `--profile challenge-7` for 32 multi-file projects, eight per domain. The full run is ranked. A single domain or a four-project smoke run is unranked. Challenge 4 remains the default. Use a fresh label for every new run and keep the original model and worker settings for a resume.
+
+| IDs | Workload | What the driver observes |
+| --- | --- | --- |
+| PY-071 through PY-078 | Event streams up to 46,000 records, rollback, leases, bounded async reads and online queries | Per-event admission or async concurrency, retries, stable order, ingestion and query results |
+| CP-071 through CP-078 | C++20 concurrent services and their audit algorithms | Move ownership, stop and drain, transaction rollback, immutable snapshots, weak interning, reentrant callbacks and ordered output |
+| CV-071 through CV-078 | Synthetic camera sequences with calibration targets, stereo, optical flow or binary correspondence | Required OpenCV calls, measurements, reconstruction and a regularized trajectory with optimal path counts |
+| CG-071 through CG-078 | Two-frame CPU rendering with perspective clipping, visibility, translucency or deferred lighting | Frame and composite checks, exact tile loss, allocation and multiplicity |
+
+### Run from PowerShell
+
+```powershell
+.\controller.cmd list --profile challenge-7
+.\controller.cmd setup --profile challenge-7 --jobs 2
+.\controller.cmd doctor --profile challenge-7 --require-ready
+.\controller.cmd benchmark ModelA --profile challenge-7 --config model.local.json --plan
+.\controller.cmd benchmark ModelA --profile challenge-7 --config model.local.json
+.\controller.cmd threadcheck --profile challenge-7 --repeats 3 --replay runs/v5/challenge-7/ModelA-all-projects
+```
+
+Check the plan for 32 projects, ranked mode and zero requests. The final command runs the race detector control, both trusted implementations and each passing C++ submission in the original Docker image. This diagnostic is separate from the score. A clean replay only covers the schedules exercised.
+
+For a matched second contestant, use `--match runs/v5/challenge-7/ModelA-all-projects` with the same profile and a new label. Profiles have separate controls, schedules and run directories. Keep earlier reports in their original profiles. A score of 32/32 remains possible.
+
+### Interpretation and controls
+
+Round 1 is the primary score. The terminal and Markdown reports break down the first and last recorded attempts by status, including build, format, runtime and correctness failures. The last attempt can fail before the overall repair window closes with a deadline. See the ranked summary for domains solved perfectly before and after repair. Domains reuse some service and stage contracts. Treat a single result as a measurement on this collection, with no claim that its eight tasks per domain are independent samples.
+
+Each project has four development cases and 24 withheld cases. The prompt specifies all three policy bits. Development exercises the base behavior. Withheld cases combine the policies and include empty and full workloads. A driver expands each deterministic seed into a workload and records intermediate checks, including sampled values and integer checksums, to keep result files compact. The fixtures are public in the repository and withheld from the model during evaluation.
+
+The four `*_answers.py` modules store the expected integer rows. Each row is checked against two bundled implementations. The starter must fail in all partitions and pass at least one withheld case. Each of three policy faults must pass development and fail a distinct set of withheld cases. C++ and graphics controls must agree in optimized and address/undefined-behavior sanitizer builds. The Linux commands `./controller.sh native-controls --profile challenge-7` and `./controller.sh threadcheck --profile challenge-7 --native --repeats 3` are for trusted bundled sources only. Docker setup creates the receipt required for inference.
+
+## Challenge 6
+
+Use **challenge-6.1** for new measurements. Its locked C++ driver includes `<thread>` directly. The original `challenge-6` driver relied on an editable header. Existing archives and control receipts stay bound to the original driver. For a historical replay select the original profile. Do not mix the profiles in a matched comparison or overwrite the original scores. The project cases, budgets and schedule are unchanged.
+
+`--profile challenge-6.1` selects 32 new projects, eight per domain (061 through 068). It has a separate receipt, schedule and protocol under the v5 framework. Challenge 4 stays the default. Use a fresh label and the same inference settings for every model under comparison.
+
+Each project connects three editable stages. The driver checks the output of the first two stages as well as an optimal cost and the number of ways to attain it. Each C++ project also ingests out-of-order revisions from concurrent writers and publishes immutable snapshots. Projects 062 and 065 in each domain include legacy code to repair. Other projects supply interfaces and a starter. A single reply must contain every editable file. The 16,384-token first answer and the shared 360-second repair window are unchanged.
+
+| Domain | Example work |
+| --- | --- |
+| Python | Restore nested transactions, reconstruct connectivity after rollbacks, resolve late arrivals and optimize a stream |
+| C++ | Preserve smart pointer lifetimes under concurrent updates, handle memory fragmentation and find a canonical allocation |
+| Vision | Associate image regions, reconstruct scanline motion and optimize a seam using Python, NumPy and OpenCV |
+| Graphics | Rasterize multisample coverage, composite splats in depth order and reconstruct history across scene cuts |
+
+### Run from PowerShell
+
+Use the existing v2 Docker worker. On a new installation first follow the [setup instructions](../README.md). Load the target model and check the local settings file, including the port, model ID, context, reasoning effort and runtime versions.
+
+```powershell
+.\controller.cmd list --profile challenge-6.1
+.\controller.cmd setup --profile challenge-6.1 --jobs 2
+.\controller.cmd doctor --profile challenge-6.1 --require-ready
+.\controller.cmd threadcheck --profile challenge-6.1 --repeats 3
+.\controller.cmd benchmark ModelA --profile challenge-6.1 --config model.local.json --plan
+.\controller.cmd benchmark ModelA --profile challenge-6.1 --config model.local.json
+.\controller.cmd report runs/v5/challenge-6.1/ModelA-all-projects
+```
+
+Setup verifies the two solutions, starter and three faults on each project without inference. Plan should show 32 projects, `ranked: true`, `smoke: false` and zero requests. The separate thread diagnostic verifies a known race before running both trusted implementations on all eight concurrent projects. It does not contribute to the score. To run it on passing model submissions too, use the same image and an isolated Docker worker.
+
+```powershell
+.\controller.cmd threadcheck --profile challenge-6.1 --repeats 3 `
+    --replay runs/v5/challenge-6.1/ModelA-all-projects
+```
+
+If interrupted, restore the same endpoint, model and settings. Repeat the benchmark command with the **same label** and `--resume`. Downtime counts against an already-started repair window. Keep the original evidence intact.
+
+To compare a second loaded model, use a new label and the first completed folder.
+
+```powershell
+.\controller.cmd benchmark ModelB --profile challenge-6.1 --config other.local.json `
+    --match runs/v5/challenge-6.1/ModelA-all-projects
+```
+
+### Interpret the results
+
+The primary result is Round 1 strict passes out of 32. The terminal summary lists any domains with 8/8 at Round 1 and after recovery. Treat a full domain as a signal to add harder projects in a future collection. Every correct answer earns credit, including a perfect run. Only the complete 32-project selection is ranked. Smoke checks use 061 and single-domain studies use eight projects. Both are unranked.
+
+The projects combine reusable stages in different ways. Task scores can therefore be correlated. Use matched runs and report first-attempt solves, final solves and time separately. One run cannot establish a model's failure probability. Compare the same pack and protocol, and disclose changes in model settings or prior exposure.
+
+On a trusted Linux developer host, `./controller.sh native-controls --profile challenge-6.1` and `./controller.sh threadcheck --profile challenge-6.1 --native --repeats 3` exercise only bundled sources. Neither creates a Docker receipt.
+
+## Challenge 5
+
+The full `challenge-5` collection schedules 32 new projects. Each domain contributes IDs 053 through 060. The original pilot and Challenge 4 remain available with their existing receipts and protocol IDs. Challenge 4 stays the default while the difficulty of the new collection is measured.
+
+| Domain | Projects in ID order |
+| --- | --- |
+| Python | Ordered async fan-out, schema changes, versioned quantiles, crew rotation, event-time joins, shared async cache, formula engine, optimal byte patches |
+| C++ | Concurrent image pool, stable iterators, work stealing, SPSC queue, callback dispatcher, allocator-aware storage, lazy ranges, constrained routing |
+| Vision | Feature crossings, tiled segmentation, planar stabilization, rolling shutter, stereo matching, pose disambiguation, panorama seams, trajectory stitching |
+| Graphics | Scene graph edits, skinning, clipped multisampling, hierarchical depth, render graph scheduling, temporal reconstruction, sparse media, cross-queue barriers |
+
+### Prepare and compare runs
+
+Use the usual worker image. Each profile needs its own setup receipt. These checks and the plan send no model requests.
+
+```powershell
+.\controller.cmd list --profile challenge-5
+.\controller.cmd setup --profile challenge-5 --jobs 2
+.\controller.cmd doctor --profile challenge-5 --require-ready
+.\controller.cmd threadcheck --repeats 3
+.\controller.cmd benchmark ModelA --profile challenge-5 --config model.local.json --plan
+```
+
+For a smaller calibration run, use `challenge-5-calibration` in setup, doctor, benchmark and paths. It takes PY-053/058, CP-053/055, CV-053/057 and CG-053/057 from the new collection. These eight overlap the full collection, so disclose prior exposure when interpreting results. A complete calibration run supports descriptive matching under its own protocol. Smoke runs take project 053 in each selected domain and cannot be matched.
+
+When ready for inference, choose a fresh label per run and check that each settings file describes the model actually loaded.
+
+```powershell
+.\controller.cmd benchmark ModelA --profile challenge-5 --config model.local.json
+.\controller.cmd benchmark ModelB --profile challenge-5 --config other.local.json `
+    --match runs/v5/challenge-5/ModelA-all-projects
+```
+
+Only the full 32-project selection is ranked for Challenge 5. **Round 1 is the primary score**. Report recovered projects over eligible first-round misses and the final total separately. The shared recovery window, first strict pass, token budgets, generation seeds and development-only feedback follow the same rules as Challenge 4. A hidden rejection counts one response that passed development and failed withheld grading, including repair responses. Active time per final solve divides the sum of active session durations by final solves. It is unavailable when no project passes.
+
+Setup checks 896 cases across the collection. Each project has two correct implementations, a starter and three intentionally faulty implementations. Every faulty implementation must pass all four development cases and fail at least one of the 24 withheld cases. Each of the three defects must fail a different set of withheld cases. The starter must both pass and fail withheld cases. C++ and graphics require agreement between optimized and ASan/UBSan builds. Controls establish that specific defects are detected. Model difficulty requires separate measurements.
+
+### Multithreading checks
+
+The scored worker runs real C++20 threads in these four projects. Barriers, latches, stop tokens and explicit handoffs control progress. The probes check observed behavior without scoring wall-clock speed. The worker deadline bounds deadlocks.
+
+| ID | Behavior checked |
+| --- | --- |
+| CP-053 | Concurrent publication, alias ownership, stale generations and last-reader release |
+| CP-055 | Persistent worker identity, local LIFO and remote FIFO order, cyclic stealing, cooperative stop, rejection and joins |
+| CP-056 | Full and empty boundaries, capacity one, non-power-of-two wraparound and ordered concurrent transfers |
+| CP-057 | Snapshot order, reentrant mutation, replacement, throwing callbacks and retired capture lifetime |
+
+`threadcheck` is an additional diagnostic. It first requires ThreadSanitizer to identify a known data race. A separate instrumented build checks both trusted solutions on all 28 traces per project, twice by default. Choose 1 to 10 repetitions. A clean run cannot establish lock freedom or prove all possible interleavings safe. This command never changes scores or writes a setup receipt.
+
+On some Linux and WSL hosts, a randomized mapping can conflict with ThreadSanitizer's reserved address space. [Older runtimes can fault before printing the mapping error](https://github.com/google/sanitizers/issues/1716). The diagnostic marks entry to and return from GCC's first `__tsan_init` call, before project constructors. It retries only the exact `unexpected memory mapping` fatal or a silent `SIGSEGV` between those markers. Any stdout, additional diagnostic, missing entry marker or completed initialization rules out a retry. Project crashes, race reports, timeouts and trace mismatches fail the check.
+
+The launcher reuses the same binary and input and retains the original 10-second run deadline across at most 128 starts. Retry counts distinguish mapping errors from initialization signals. They describe prior starts and do not count as repetitions. On failure, check the final status, exit code and diagnostic excerpt immediately below the counts.
+
+If initialization still fails, the thread diagnostic remains unverified. Check `doctor --profile challenge-5 --require-ready` for benchmark readiness independently. There is no need to change host address randomization, relax Docker isolation or rebuild an already verified scoring worker. For the bundled controls only, a separate Linux host with a compatible TSan runtime can run the native command below.
+
+To check the passing answers of a completed full or C++ run, use the original Docker image and receipt. The controller verifies the sealed evidence before replay. Only Docker executes saved answers.
+
+```powershell
+.\controller.cmd threadcheck --replay runs/v5/challenge-5/ModelA-all-projects --repeats 3
+```
+
+For development on a trusted Linux host, these commands exercise bundled sources only. They require a C++20 compiler with sanitizer runtimes, Python, NumPy and OpenCV. Native checks leave Docker readiness unchanged.
+
+```bash
+./controller.sh native-controls --profile challenge-5
+./controller.sh threadcheck --native --repeats 3
+```
+
 ## Challenge 5 pilot
 
 Run the pilot explicitly with `benchmark --profile challenge-5-pilot`. It uses the two-round budget, repair policy and isolated CPU worker. It has a separate receipt, schedule, protocol identity and output directory. All pilot runs are **unranked**. The historical design inventory called `pilot` remains separate.

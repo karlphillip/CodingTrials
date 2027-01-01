@@ -454,6 +454,997 @@
         "data_format": "length-prefixed-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CG-053",
+      "title": "Atomic scene graph edits",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "smoke_profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "goal": "Validate simultaneous edits to a transform hierarchy.",
+      "expected_result": "Reject cyclic changes atomically and compute updated world transforms and bounds.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "scene-hierarchy",
+        "task_type": "implementation",
+        "skills": [
+          "scene graphs",
+          "affine transforms",
+          "transactions"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-054",
+      "title": "Skinned mesh frames",
+      "language": "cpp",
+      "difficulty": "expert",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Rebuild the surface frame after morphing and skinning a triangle.",
+      "expected_result": "Preserve tangent handedness at mirrored seams and handle degeneracy consistently.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "skin-frames",
+        "task_type": "implementation",
+        "skills": [
+          "skinning",
+          "tangent frames",
+          "UV seams"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "absolute-1e-6"
+      }
+    },
+    {
+      "id": "CG-055",
+      "title": "Clipped multisample rasterization",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Resolve projected triangles at four subpixel locations.",
+      "expected_result": "Apply clip rules, shared-edge ownership, depth ties and perspective attributes consistently.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "multisampling",
+        "task_type": "repair",
+        "skills": [
+          "rasterization",
+          "clipping",
+          "perspective interpolation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "absolute-1e-6"
+      }
+    },
+    {
+      "id": "CG-056",
+      "title": "Conservative hierarchical depth",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Classify suffix rectangles of an irregular depth buffer.",
+      "expected_result": "Return conservative visibility for uncovered pixels and both depth conventions.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "depth-pyramid",
+        "task_type": "implementation",
+        "skills": [
+          "visibility",
+          "reversed depth",
+          "range queries"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-057",
+      "title": "Weighted render graph scheduling",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "smoke_profiles": [],
+      "goal": "Choose an executable pass order minimizing transient memory.",
+      "expected_result": "Meet all dependencies and achieve the optimal allocation cost or reject a cycle.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "transient-resources",
+        "task_type": "implementation",
+        "skills": [
+          "render graphs",
+          "scheduling",
+          "resource aliasing"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-058",
+      "title": "Temporal reconstruction",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct a scanline across jitter and resolution changes.",
+      "expected_result": "Reject invalid or occluded history and blend accepted samples after neighborhood clamping.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "temporal-history",
+        "task_type": "implementation",
+        "skills": [
+          "motion compensation",
+          "reprojection",
+          "clamping"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "absolute-1e-6"
+      }
+    },
+    {
+      "id": "CG-059",
+      "title": "Sparse volume integration",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Integrate overlapping density runs in world distance.",
+      "expected_result": "Return radiance and transmission with correct run priority and partially clipped cells.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "sparse-media",
+        "task_type": "implementation",
+        "skills": [
+          "volume rendering",
+          "transmittance",
+          "intervals"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "absolute-1e-6"
+      }
+    },
+    {
+      "id": "CG-060",
+      "title": "Cross-queue resource barriers",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Compile cross-queue timeline waits for overlapping subresources.",
+      "expected_result": "Retain every conflicting order with a minimum set of transitive waits.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "queue-barriers",
+        "task_type": "implementation",
+        "skills": [
+          "render graphs",
+          "synchronization",
+          "hazard analysis"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-061",
+      "title": "Temporal atlas streaming",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "goal": "Resample a wrapped atlas, reject history on camera cuts and encode the result.",
+      "expected_result": "Reproduce both intermediate grids. Return the exact packet cost and count under the predictor switching rules.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "temporal-atlas-streaming",
+        "task_type": "implementation",
+        "skills": [
+          "bilinear atlas sampling",
+          "temporal feedback with scene cuts",
+          "stateful predictive packetization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-062",
+      "title": "Filtered texture residency",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Resample and denoise a texture before partitioning it into rectangular pages.",
+      "expected_result": "Reproduce both intermediate grids. Minimize subdivision cost and count optimal ordered trees.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "filtered-texture-residency",
+        "task_type": "repair",
+        "skills": [
+          "bilinear atlas sampling",
+          "edge-aware reconstruction",
+          "optimal rectangular subdivision"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-063",
+      "title": "Transparent layer history",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Composite overlapping splats, reconstruct history and route two coupled rails.",
+      "expected_result": "Reproduce both intermediate grids. Return minimum traversal cost and count all optimal pairs of paths.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "transparent-layer-history",
+        "task_type": "implementation",
+        "skills": [
+          "depth-sorted splat compositing",
+          "temporal feedback with scene cuts",
+          "paired path optimization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-064",
+      "title": "Emissive sprite compression",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Build a multisample emission buffer, blur it and compress the composite.",
+      "expected_result": "Reproduce both intermediate grids. Minimize encoded size and count distinct optimal tokenizations.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "emissive-sprite-compression",
+        "task_type": "implementation",
+        "skills": [
+          "depth-sorted splat compositing",
+          "separable HDR bloom",
+          "overlapping dictionary encoding"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-065",
+      "title": "Vector glyph atlas",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Rasterize a coverage mask and optimally subdivide its signed distance field.",
+      "expected_result": "Reproduce both intermediate grids. Minimize subdivision cost and count optimal ordered trees.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "vector-glyph-atlas",
+        "task_type": "repair",
+        "skills": [
+          "multisample stencil rasterization",
+          "signed mask distance",
+          "optimal rectangular subdivision"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-066",
+      "title": "Stencil highlight transport",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Resolve stencil coverage, apply bloom and pack rows with predictor constraints.",
+      "expected_result": "Reproduce both intermediate grids. Return the exact packet cost and count under the predictor switching rules.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "stencil-highlight-transport",
+        "task_type": "implementation",
+        "skills": [
+          "multisample stencil rasterization",
+          "separable HDR bloom",
+          "stateful predictive packetization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-067",
+      "title": "Horizon shadow boundaries",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Compute directional occlusion and losslessly encode signed boundary distances.",
+      "expected_result": "Reproduce both intermediate grids. Minimize encoded size and count distinct optimal tokenizations.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "horizon-shadow-boundaries",
+        "task_type": "implementation",
+        "skills": [
+          "horizon occlusion",
+          "signed mask distance",
+          "overlapping dictionary encoding"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-068",
+      "title": "Adaptive occlusion seams",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Filter horizon occlusion and optimize coupled seam trajectories.",
+      "expected_result": "Reproduce both intermediate grids. Return minimum traversal cost and count all optimal pairs of paths.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "adaptive-occlusion-seams",
+        "task_type": "implementation",
+        "skills": [
+          "horizon occlusion",
+          "edge-aware reconstruction",
+          "paired path optimization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-071",
+      "title": "Clipped surface reprojection",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [
+        "challenge-7"
+      ],
+      "goal": "Replace the point preview with a full two-frame rendering pipeline.",
+      "expected_result": "Validate both frames, apply motion compensated history and optimize the tile budget.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "clipped-surface-reprojection",
+        "task_type": "implementation",
+        "skills": [
+          "perspective near clipping",
+          "motion compensated history",
+          "intermediate framebuffer validation",
+          "rate constrained tile allocation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-072",
+      "title": "Accelerated box visibility",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Replace the point preview with a full two-frame rendering pipeline.",
+      "expected_result": "Validate both frames, apply hierarchical occlusion queries and optimize the tile budget.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "accelerated-box-visibility",
+        "task_type": "implementation",
+        "skills": [
+          "spatial acceleration and depth ties",
+          "hierarchical occlusion queries",
+          "intermediate framebuffer validation",
+          "rate constrained tile allocation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-073",
+      "title": "Translucent silhouette field",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Replace the point preview with a full two-frame rendering pipeline.",
+      "expected_result": "Validate both frames, apply exact distance transform and optimize the tile budget.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "translucent-silhouette-field",
+        "task_type": "implementation",
+        "skills": [
+          "order-independent translucency",
+          "exact distance transform",
+          "intermediate framebuffer validation",
+          "rate constrained tile allocation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-074",
+      "title": "Deferred contact illumination",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Replace the point preview with a full two-frame rendering pipeline.",
+      "expected_result": "Validate both frames, apply exposure and history rejection and optimize the tile budget.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "deferred-contact-illumination",
+        "task_type": "implementation",
+        "skills": [
+          "deferred shading and contact shadows",
+          "exposure and history rejection",
+          "intermediate framebuffer validation",
+          "rate constrained tile allocation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-075",
+      "title": "Perspective atlas halos",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Replace the point preview with a full two-frame rendering pipeline.",
+      "expected_result": "Validate both frames, apply exact distance transform and optimize the tile budget.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "perspective-atlas-halos",
+        "task_type": "implementation",
+        "skills": [
+          "perspective near clipping",
+          "exact distance transform",
+          "intermediate framebuffer validation",
+          "rate constrained tile allocation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-076",
+      "title": "Temporal box reconstruction",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Replace the point preview with a full two-frame rendering pipeline.",
+      "expected_result": "Validate both frames, apply motion compensated history and optimize the tile budget.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "temporal-box-reconstruction",
+        "task_type": "implementation",
+        "skills": [
+          "spatial acceleration and depth ties",
+          "motion compensated history",
+          "intermediate framebuffer validation",
+          "rate constrained tile allocation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-077",
+      "title": "Depth peel afterglow",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Replace the point preview with a full two-frame rendering pipeline.",
+      "expected_result": "Validate both frames, apply exposure and history rejection and optimize the tile budget.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "depth-peel-afterglow",
+        "task_type": "implementation",
+        "skills": [
+          "order-independent translucency",
+          "exposure and history rejection",
+          "intermediate framebuffer validation",
+          "rate constrained tile allocation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-078",
+      "title": "Deferred occlusion pyramid",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Replace the point preview with a full two-frame rendering pipeline.",
+      "expected_result": "Validate both frames, apply hierarchical occlusion queries and optimize the tile budget.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "deferred-occlusion-pyramid",
+        "task_type": "implementation",
+        "skills": [
+          "deferred shading and contact shadows",
+          "hierarchical occlusion queries",
+          "intermediate framebuffer validation",
+          "rate constrained tile allocation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-081",
+      "title": "Clipped multisample history",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8-pilot"
+      ],
+      "smoke_profiles": [
+        "challenge-8-pilot"
+      ],
+      "goal": "Implement both passes of the deterministic software renderer.",
+      "expected_result": "Check clipped sample coverage, layer order, reprojection and clamping.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "clipped-multisample-history",
+        "task_type": "implementation",
+        "skills": [
+          "edge rules",
+          "translucent depth ties",
+          "temporal clamping"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-082",
+      "title": "Voxel shadow transport",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement both passes of the deterministic software renderer.",
+      "expected_result": "Check exact grid crossings, shadow attenuation and two-source indirect glow.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "voxel-shadow-transport",
+        "task_type": "implementation",
+        "skills": [
+          "3D grid traversal",
+          "shadow transmittance",
+          "geodesic light"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-083",
+      "title": "Depth-gated splat reconstruction",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "goal": "Render the scene, then resolve the sequence.",
+      "expected_result": "Check each pixel after splat rasterization and median hole filling.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "depth-gated-splat-reconstruction",
+        "task_type": "implementation",
+        "skills": [
+          "splat rasterization",
+          "median hole filling",
+          "integer geometry"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-084",
+      "title": "Relief mapping with temporal rejection",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Render the scene, then resolve the sequence.",
+      "expected_result": "Check each pixel after height field rays and history clamping.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "relief-mapping-with-temporal-rejection",
+        "task_type": "implementation",
+        "skills": [
+          "height field rays",
+          "history clamping",
+          "integer geometry"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-085",
+      "title": "Winding stencil distance field",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Render the scene, then resolve the sequence.",
+      "expected_result": "Check each pixel after path winding and signed distance transform.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "winding-stencil-distance-field",
+        "task_type": "implementation",
+        "skills": [
+          "path winding",
+          "signed distance transform",
+          "integer geometry"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-086",
+      "title": "Layered fog and persistent glow",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Render the scene, then resolve the sequence.",
+      "expected_result": "Check each pixel after volume attenuation and space-time propagation.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "layered-fog-and-persistent-glow",
+        "task_type": "implementation",
+        "skills": [
+          "volume attenuation",
+          "space-time propagation",
+          "integer geometry"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-087",
+      "title": "Cube lookup and panel quantization",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Render the scene, then resolve the sequence.",
+      "expected_result": "Check each pixel after cubemap coordinates and error diffusion.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "cube-lookup-and-panel-quantization",
+        "task_type": "implementation",
+        "skills": [
+          "cubemap coordinates",
+          "error diffusion",
+          "integer geometry"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-088",
+      "title": "Stroke islands and geodesic falloff",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Render the scene, then resolve the sequence.",
+      "expected_result": "Check each pixel after capsule coverage and multi-source traversal.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "stroke-islands-and-geodesic-falloff",
+        "task_type": "implementation",
+        "skills": [
+          "capsule coverage",
+          "multi-source traversal",
+          "integer geometry"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-089",
+      "title": "Fractional mip samples and local exposure",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Render the scene, then resolve the sequence.",
+      "expected_result": "Check each pixel after trilinear sampling and weighted histograms.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "fractional-mip-samples-and-local-exposure",
+        "task_type": "implementation",
+        "skills": [
+          "trilinear sampling",
+          "weighted histograms",
+          "integer geometry"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-090",
+      "title": "Horizon occlusion and panorama seams",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Render the scene, then resolve the sequence.",
+      "expected_result": "Check each pixel after screen-space occlusion and path min-marginals.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "horizon-occlusion-and-panorama-seams",
+        "task_type": "implementation",
+        "skills": [
+          "screen-space occlusion",
+          "path min-marginals",
+          "integer geometry"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

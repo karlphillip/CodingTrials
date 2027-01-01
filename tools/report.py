@@ -10,10 +10,10 @@ import sys
 if not __package__:  # Also support python tools/report.py from any working directory.
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from controller import comparison
+from controller import catalog, comparison
 from controller.rounds.totals import counts
 from tools import scorecard, throughput
-from tools.report_parts import DOMAINS
+from tools.report_parts import DOMAINS, pack_title
 
 
 COLUMNS = ["task", "round1", "round1_s", "round2_attempts", "round2_s", "final",
@@ -38,6 +38,8 @@ def write_trials(path, rows, stats, domains, *, mode="w"):
         "active_s", "seed_unreported", "seed_mismatch", "telemetry", "framework_version")}
     if "pack" in stats:
         metadata["pack"] = stats["pack"]
+    if "hidden_rejections" in stats:
+        metadata["hidden_rejections"] = stats["hidden_rejections"]
     metadata["revisions"] = stats.get("revisions", [])
     metadata["projects"] = len(rows)
     metadata["completion_tokens"] = stats.get("completion_tokens")
@@ -152,10 +154,34 @@ def read_trials(path):
               and isinstance(run["revisions"], list)
               and (len(run["revisions"]) == run["sessions"] or ("requests" in trials[0] and not run["revisions"]))
               and all(r is None or isinstance(r, dict) for r in run["revisions"]), "Invalid run metadata")
-        if "pack" in run:
-            check(run["pack"] == "challenge-5-pilot" and not run["ranked"], "Invalid pilot scope")
+        pack = run.get("pack")
+        if pack not in catalog.COLLECTION:
+            check("hidden_rejections" not in run, "Unexpected hidden rejection count")
+        if pack in catalog.COLLECTION:
+            from controller import collection_tasks, composition, interactions, pipelines, systems
+            group = pipelines if pack in catalog.PIPELINES else collection_tasks
+            if pack == systems.PACK:
+                group = systems
+            if pack == interactions.PACK:
+                group = interactions
+            if pack in catalog.COMPOSITIONS:
+                group = composition
+            all_ids = group.IDS
+            selection = set(collection_tasks.Calibration.IDS) if pack == "challenge-5-calibration" else all_ids
+            if run["smoke"]:
+                selection = {min(t for t in selection if t.startswith(p)) for p in DOMAINS}
+            prefixes = {t[:2] for t in ids}
+            check(len(prefixes) in (1, 4) and ids == {t for t in selection if t[:2] in prefixes}
+                  and run["ranked"] == (pack in catalog.FULL_COLLECTIONS and ids == all_ids),
+                  f"Invalid {pack_title(run)} scope")
+            rejected = run.get("hidden_rejections")
+            check(type(rejected) is int and 0 <= rejected <= sum(1 + r["retries"] for r in trials),
+                  "Invalid hidden rejection count")
+        elif "pack" in run:
+            check(pack == "challenge-5-pilot" and not run["ranked"], "Invalid pilot scope")
         check(type(run["ranked"]) is bool and type(run["smoke"]) is bool and
-              (not run["ranked"] or (not run["smoke"] and len(trials) == 24)), "Invalid run scope")
+              (not run["ranked"] or (not run["smoke"] and len(trials) == (32 if pack in catalog.FULL_COLLECTIONS else 24))),
+              "Invalid run scope")
         for key in ("elapsed_s", "active_s"):
             run[key] = seconds(run[key])
         check(isinstance(run["protocol"], str) and run["protocol"].strip(), "Missing protocol")
@@ -199,15 +225,17 @@ def compare(sources):
     known = [r for r in runs if r["protocol"]]
     for run in known[1:]:
         first = known[0]
-        check(run["protocol"] == first["protocol"], "Benchmark protocols differ")
+        check(run["protocol"] == first["protocol"] and run.get("pack") == first.get("pack"),
+              "Benchmark protocols differ")
         check((run["ranked"], run["smoke"]) == (first["ranked"], first["smoke"]), "Benchmark scopes differ")
         check(run["card"].get("context") == first["card"].get("context"), "Context sizes differ")
 
     data = dict(runs=runs, csv=True)
     if len(known) == len(runs) and runs[0]["ranked"]:
         groups = runs[0]["domains"]
-        check(len(groups) == 4 and all(g["projects"] == 6 for g in groups.values()),
-              "Expected six projects per ranked domain")
+        size = 8 if runs[0].get("pack") in catalog.FULL_COLLECTIONS else 6
+        check(len(groups) == 4 and all(g["projects"] == size for g in groups.values()),
+              f"Expected {size} projects per ranked domain")
         projects = [dict(id=t["id"], domain=t["domain"]) for t in runs[0]["trials"]]
         data["paired"] = comparison.analyze(dict(runs=runs, repeats=1, domains=groups, projects=projects))
     return data

@@ -449,6 +449,987 @@
         "data_format": "json-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "PY-053",
+      "title": "Ordered async fan-out",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "smoke_profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "goal": "Schedule independent keys under a shared worker limit.",
+      "expected_result": "Preserve input order and exception identity, then cancel and join outstanding work.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "bounded-fanout",
+        "task_type": "implementation",
+        "skills": [
+          "asyncio",
+          "backpressure",
+          "cancellation"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-054",
+      "title": "Streaming schema changes",
+      "language": "py",
+      "difficulty": "expert",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Decode fragmented records with mutable dictionaries and rollback.",
+      "expected_result": "Restore decoder state at checkpoints across arbitrary record boundaries.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "stream-decoder",
+        "task_type": "implementation",
+        "skills": [
+          "binary protocols",
+          "incremental parsing",
+          "checkpointing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-055",
+      "title": "Versioned range statistics",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Apply range assignments to branching histories.",
+      "expected_result": "Report exact weighted sums and nearest-rank quartiles without expanding large weights.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "versioned-quantiles",
+        "task_type": "implementation",
+        "skills": [
+          "persistence",
+          "weighted statistics"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-056",
+      "title": "Minimum-cost crew rotation",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Assign qualified workers subject to rest, quotas and absences.",
+      "expected_result": "Minimize total cost, peak load and assignment sequence or reject infeasibility.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "crew-rotation",
+        "task_type": "implementation",
+        "skills": [
+          "dynamic programming",
+          "lexicographic optimization"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-057",
+      "title": "Event-time join with corrections",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Maintain an optimal one-to-one pairing as late events arrive.",
+      "expected_result": "Emit exact retractions, new links and retained sizes after each watermark or arrival.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "event-time-join",
+        "task_type": "implementation",
+        "skills": [
+          "streaming",
+          "sequence alignment",
+          "watermarks"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-058",
+      "title": "Shared computation cache",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5",
+        "challenge-5-calibration"
+      ],
+      "smoke_profiles": [],
+      "goal": "Deduplicate requests across independent subscribers and refreshes.",
+      "expected_result": "Handle stale completions, cancellation and distinct expiry times for hits and failures.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "shared-cache",
+        "task_type": "implementation",
+        "skills": [
+          "asyncio",
+          "cancellation",
+          "cache invalidation"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-059",
+      "title": "Incremental formula engine",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Track active spreadsheet dependencies across edits and reversals.",
+      "expected_result": "Return affected masks and recomputed values including conditional cycles.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "formula-engine",
+        "task_type": "implementation",
+        "skills": [
+          "dependency graphs",
+          "cycle detection",
+          "undo"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-060",
+      "title": "Optimal patch reconstruction",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-5"
+      ],
+      "smoke_profiles": [],
+      "goal": "Generate a minimum-cost patch with stateful distance discounts.",
+      "expected_result": "Reconstruct the exact target in the independent decoder at the optimal cost.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "byte-patch",
+        "task_type": "implementation",
+        "skills": [
+          "shortest paths",
+          "compression",
+          "overlapping copies"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-061",
+      "title": "Transactional delta archive",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "goal": "Replay nested register edits, align changes and encode their prefix costs.",
+      "expected_result": "Reproduce both intermediate grids. Minimize encoded size and count distinct optimal tokenizations.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "transactional-delta-archive",
+        "task_type": "implementation",
+        "skills": [
+          "nested transaction journal",
+          "prefix edit alignment",
+          "overlapping dictionary encoding"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-062",
+      "title": "Savepoint page index",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Restore savepoints, split the resulting pages and choose an exact cut tree.",
+      "expected_result": "Reproduce both intermediate grids. Minimize subdivision cost and count optimal ordered trees.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "savepoint-page-index",
+        "task_type": "repair",
+        "skills": [
+          "nested transaction journal",
+          "canonical adaptive chunking",
+          "optimal rectangular subdivision"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-063",
+      "title": "Out-of-order dispatch",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Resolve late arrivals, arbitrate conflicts and plan a coupled traversal.",
+      "expected_result": "Reproduce both intermediate grids. Return minimum traversal cost and count all optimal pairs of paths.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "out-of-order-dispatch",
+        "task_type": "implementation",
+        "skills": [
+          "late-event correction",
+          "conflict-free dispatch",
+          "paired path optimization"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-064",
+      "title": "Revision-aware differential log",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Correct an event stream, align consecutive windows and minimize packet fees.",
+      "expected_result": "Reproduce both intermediate grids. Return the exact packet cost and count under the predictor switching rules.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "revision-aware-differential-log",
+        "task_type": "implementation",
+        "skills": [
+          "late-event correction",
+          "prefix edit alignment",
+          "stateful predictive packetization"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-065",
+      "title": "Reversible dependency monitor",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Roll back historical links, identify dependency cycles and compress the log.",
+      "expected_result": "Reproduce both intermediate grids. Minimize encoded size and count distinct optimal tokenizations.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "reversible-dependency-monitor",
+        "task_type": "repair",
+        "skills": [
+          "rollback connectivity",
+          "dependency cycle decomposition",
+          "overlapping dictionary encoding"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-066",
+      "title": "Graph snapshot compaction",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Record evolving component sizes, choose chunks and optimize packet boundaries.",
+      "expected_result": "Reproduce both intermediate grids. Return the exact packet cost and count under the predictor switching rules.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "graph-snapshot-compaction",
+        "task_type": "implementation",
+        "skills": [
+          "rollback connectivity",
+          "canonical adaptive chunking",
+          "stateful predictive packetization"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-067",
+      "title": "Cache conflict arbitration",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Replay weighted cache pressure and compress conflict-free residency maps.",
+      "expected_result": "Reproduce both intermediate grids. Minimize subdivision cost and count optimal ordered trees.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "cache-conflict-arbitration",
+        "task_type": "implementation",
+        "skills": [
+          "weighted eviction log",
+          "conflict-free dispatch",
+          "optimal rectangular subdivision"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-068",
+      "title": "Eviction trace routing",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-6",
+        "challenge-6.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct cache state and route a pair of cursors through eviction cycles.",
+      "expected_result": "Reproduce both intermediate grids. Return minimum traversal cost and count all optimal pairs of paths.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "eviction-trace-routing",
+        "task_type": "implementation",
+        "skills": [
+          "weighted eviction log",
+          "dependency cycle decomposition",
+          "paired path optimization"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-071",
+      "title": "Undoable network census",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [
+        "challenge-7"
+      ],
+      "goal": "Upgrade event ingestion and replace the old cumulative counter.",
+      "expected_result": "Produce the event stream and exact per-event results for offline dynamic connectivity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "undoable-network-census",
+        "task_type": "implementation",
+        "skills": [
+          "reversible journal",
+          "offline dynamic connectivity",
+          "bounded stream processing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-072",
+      "title": "Asynchronous priority router",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Upgrade event ingestion and replace the old cumulative counter.",
+      "expected_result": "Produce the event stream and exact per-event results for deadline dispatch.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "asynchronous-priority-router",
+        "task_type": "repair",
+        "skills": [
+          "bounded asynchronous coalescing",
+          "deadline dispatch",
+          "bounded stream processing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-073",
+      "title": "Lease book tail latency",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Upgrade event ingestion and replace the old cumulative counter.",
+      "expected_result": "Produce the event stream and exact per-event results for online order statistics.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "lease-book-tail-latency",
+        "task_type": "implementation",
+        "skills": [
+          "versioned lease expiry",
+          "online order statistics",
+          "bounded stream processing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-074",
+      "title": "Coalesced reservation broker",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Upgrade event ingestion and replace the old cumulative counter.",
+      "expected_result": "Produce the event stream and exact per-event results for maximum weight assignment.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "coalesced-reservation-broker",
+        "task_type": "repair",
+        "skills": [
+          "bounded asynchronous coalescing",
+          "maximum weight assignment",
+          "bounded stream processing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-075",
+      "title": "Sliding phrase inventory",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Upgrade event ingestion and replace the old cumulative counter.",
+      "expected_result": "Produce the event stream and exact per-event results for online substring counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "sliding-phrase-inventory",
+        "task_type": "implementation",
+        "skills": [
+          "sliding extrema",
+          "online substring counts",
+          "bounded stream processing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-076",
+      "title": "Revision-aware interval awards",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Upgrade event ingestion and replace the old cumulative counter.",
+      "expected_result": "Produce the event stream and exact per-event results for weighted interval packing.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "revision-aware-interval-awards",
+        "task_type": "implementation",
+        "skills": [
+          "reversible journal",
+          "weighted interval packing",
+          "bounded stream processing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-077",
+      "title": "Burst diversity monitor",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Upgrade event ingestion and replace the old cumulative counter.",
+      "expected_result": "Produce the event stream and exact per-event results for exact suffix diversity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "burst-diversity-monitor",
+        "task_type": "implementation",
+        "skills": [
+          "sliding extrema",
+          "exact suffix diversity",
+          "bounded stream processing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-078",
+      "title": "Live dependency closure",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Upgrade event ingestion and replace the old cumulative counter.",
+      "expected_result": "Produce the event stream and exact per-event results for incremental transitive closure.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "live-dependency-closure",
+        "task_type": "implementation",
+        "skills": [
+          "versioned lease expiry",
+          "incremental transitive closure",
+          "bounded stream processing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-081",
+      "title": "Cancellation during rollback",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8-pilot"
+      ],
+      "smoke_profiles": [
+        "challenge-8-pilot"
+      ],
+      "goal": "Implement both stages while preserving the stream contract.",
+      "expected_result": "Check retry, ordered cleanup and optimal interval selection with counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "cancellation-during-rollback",
+        "task_type": "implementation",
+        "skills": [
+          "asyncio",
+          "compensating transactions",
+          "interval scheduling"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-082",
+      "title": "Revision window statistics",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement both stages while preserving the stream contract.",
+      "expected_result": "Check live revisions, weighted medians, deviations and inversion counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "revision-window-statistics",
+        "task_type": "implementation",
+        "skills": [
+          "bounded streams",
+          "revision expiry",
+          "weighted statistics"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-083",
+      "title": "Timetables with an express pass",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "goal": "Reconstruct the state and solve the exact optimization problem.",
+      "expected_result": "Check replay state and exact time-dependent paths results.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "timetables-with-an-express-pass",
+        "task_type": "implementation",
+        "skills": [
+          "event replay",
+          "time-dependent paths",
+          "tie handling"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-084",
+      "title": "Rotating coverage bids",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the state and solve the exact optimization problem.",
+      "expected_result": "Check replay state and exact multicover results.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "rotating-coverage-bids",
+        "task_type": "implementation",
+        "skills": [
+          "event replay",
+          "multicover",
+          "tie handling"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-085",
+      "title": "Antiparallel cut certificates",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the state and solve the exact optimization problem.",
+      "expected_result": "Check replay state and exact constrained cuts results.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "antiparallel-cut-certificates",
+        "task_type": "implementation",
+        "skills": [
+          "event replay",
+          "constrained cuts",
+          "tie handling"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-086",
+      "title": "Shift register expressions",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the state and solve the exact optimization problem.",
+      "expected_result": "Check replay state and exact interval parsing results.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "shift-register-expressions",
+        "task_type": "implementation",
+        "skills": [
+          "event replay",
+          "interval parsing",
+          "tie handling"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-087",
+      "title": "Expiring preferences",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the state and solve the exact optimization problem.",
+      "expected_result": "Check replay state and exact rank aggregation results.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "expiring-preferences",
+        "task_type": "implementation",
+        "skills": [
+          "event replay",
+          "rank aggregation",
+          "tie handling"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-088",
+      "title": "Dual crane trajectories",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the state and solve the exact optimization problem.",
+      "expected_result": "Check replay state and exact joint motion planning results.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "dual-crane-trajectories",
+        "task_type": "implementation",
+        "skills": [
+          "event replay",
+          "joint motion planning",
+          "tie handling"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-089",
+      "title": "Wrapping anomaly rectangles",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the state and solve the exact optimization problem.",
+      "expected_result": "Check replay state and exact summed area tables results.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "wrapping-anomaly-rectangles",
+        "task_type": "implementation",
+        "skills": [
+          "event replay",
+          "summed area tables",
+          "tie handling"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-090",
+      "title": "Redundant backbone auctions",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the state and solve the exact optimization problem.",
+      "expected_result": "Check replay state and exact spanning tree multiplicity results.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "redundant-backbone-auctions",
+        "task_type": "implementation",
+        "skills": [
+          "event replay",
+          "spanning tree multiplicity",
+          "tie handling"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }
