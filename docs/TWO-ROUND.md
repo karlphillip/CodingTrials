@@ -83,6 +83,40 @@ Use the first **scored** folder as `--match RUN_FOLDER` for each later scored ru
 
 For an effort experiment, first run High and then change only the effort to X-High in the serving UI if supported. Keep the actual model, version, context, drafting, loop setting, picture input, software, machine, display configuration, power and other sampling settings fixed. For X-High use `--match PATH_TO_HIGH --effort-only`. This checks recorded settings, requires known values and rejects unchanged effort. The same models can be included in the wider dashboard. Inspect per-project wins, losses, truncations, timed recoveries, elapsed and model time. A larger final score may reflect both speed and reasoning. Compare budgeted success separately.
 
+## Challenge 7
+
+Use `--profile challenge-7` for 32 multi-file projects, eight per domain. The full run is ranked. A single domain or a four-project smoke run is unranked. Challenge 4 remains the default. Use a fresh label for every new run and keep the original model and worker settings for a resume.
+
+| IDs | Workload | What the driver observes |
+| --- | --- | --- |
+| PY-071 through PY-078 | Event streams up to 46,000 records, rollback, leases, bounded async reads and online queries | Per-event admission or async concurrency, retries, stable order, ingestion and query results |
+| CP-071 through CP-078 | C++20 concurrent services and their audit algorithms | Move ownership, stop and drain, transaction rollback, immutable snapshots, weak interning, reentrant callbacks and ordered output |
+| CV-071 through CV-078 | Synthetic camera sequences with calibration targets, stereo, optical flow or binary correspondence | Required OpenCV calls, measurements, reconstruction and a regularized trajectory with optimal path counts |
+| CG-071 through CG-078 | Two-frame CPU rendering with perspective clipping, visibility, translucency or deferred lighting | Frame and composite checks, exact tile loss, allocation and multiplicity |
+
+### Run from PowerShell
+
+```powershell
+.\controller.cmd list --profile challenge-7
+.\controller.cmd setup --profile challenge-7 --jobs 2
+.\controller.cmd doctor --profile challenge-7 --require-ready
+.\controller.cmd benchmark ModelA --profile challenge-7 --config model.local.json --plan
+.\controller.cmd benchmark ModelA --profile challenge-7 --config model.local.json
+.\controller.cmd threadcheck --profile challenge-7 --repeats 3 --replay runs/v5/challenge-7/ModelA-all-projects
+```
+
+Check the plan for 32 projects, ranked mode and zero requests. The final command runs the race detector control, both trusted implementations and each passing C++ submission in the original Docker image. This diagnostic is separate from the score. A clean replay only covers the schedules exercised.
+
+For a matched second contestant, use `--match runs/v5/challenge-7/ModelA-all-projects` with the same profile and a new label. Profiles have separate controls, schedules and run directories. Keep earlier reports in their original profiles. A score of 32/32 remains possible.
+
+### Interpretation and controls
+
+Round 1 is the primary score. The terminal and Markdown reports break down the first and last recorded attempts by status, including build, format, runtime and correctness failures. The last attempt can fail before the overall repair window closes with a deadline. See the ranked summary for domains solved perfectly before and after repair. Domains reuse some service and stage contracts. Treat a single result as a measurement on this collection, with no claim that its eight tasks per domain are independent samples.
+
+Each project has four development cases and 24 withheld cases. The prompt specifies all three policy bits. Development exercises the base behavior. Withheld cases combine the policies and include empty and full workloads. A driver expands each deterministic seed into a workload and records intermediate checks, including sampled values and integer checksums, to keep result files compact. The fixtures are public in the repository and withheld from the model during evaluation.
+
+The four `*_answers.py` modules store the expected integer rows. Each row is checked against two bundled implementations. The starter must fail in all partitions and pass at least one withheld case. Each of three policy faults must pass development and fail a distinct set of withheld cases. C++ and graphics controls must agree in optimized and address/undefined-behavior sanitizer builds. The Linux commands `./controller.sh native-controls --profile challenge-7` and `./controller.sh threadcheck --profile challenge-7 --native --repeats 3` are for trusted bundled sources only. Docker setup creates the receipt required for inference.
+
 ## Challenge 6
 
 Use **challenge-6.1** for new measurements. Its locked C++ driver includes `<thread>` directly. The original `challenge-6` driver relied on an editable header. Existing archives and control receipts stay bound to the original driver. For a historical replay select the original profile. Do not mix the profiles in a matched comparison or overwrite the original scores. The project cases, budgets and schedule are unchanged.

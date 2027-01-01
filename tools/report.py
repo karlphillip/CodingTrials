@@ -158,8 +158,10 @@ def read_trials(path):
         if pack not in catalog.COLLECTION:
             check("hidden_rejections" not in run, "Unexpected hidden rejection count")
         if pack in catalog.COLLECTION:
-            from controller import collection_tasks, pipelines
+            from controller import collection_tasks, pipelines, systems
             group = pipelines if pack in catalog.PIPELINES else collection_tasks
+            if pack == systems.PACK:
+                group = systems
             all_ids = group.IDS
             selection = all_ids if pack in catalog.FULL_COLLECTIONS else set(collection_tasks.Calibration.IDS)
             if run["smoke"]:

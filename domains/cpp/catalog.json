@@ -990,6 +990,232 @@
         "data_format": "length-prefixed-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CP-071",
+      "title": "Cancellable telemetry quantiles",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [
+        "challenge-7"
+      ],
+      "goal": "Repair the service and implement its ordered audit stream.",
+      "expected_result": "Reproduce the concurrent service trace and its audit sequence for rolling trimmed sum.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "cancellable-telemetry-quantiles",
+        "task_type": "repair",
+        "skills": [
+          "bounded cancellation",
+          "rolling trimmed sum",
+          "C++20 lifetime and synchronization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-072",
+      "title": "Atomic settlement chains",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Repair the service and implement its ordered audit stream.",
+      "expected_result": "Reproduce the concurrent service trace and its audit sequence for weighted chain counting.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "atomic-settlement-chains",
+        "task_type": "repair",
+        "skills": [
+          "transactional transfers",
+          "weighted chain counting",
+          "C++20 lifetime and synchronization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-073",
+      "title": "Weak pool packet budget",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Repair the service and implement its ordered audit stream.",
+      "expected_result": "Reproduce the concurrent service trace and its audit sequence for constrained packet partition.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "weak-pool-packet-budget",
+        "task_type": "repair",
+        "skills": [
+          "single flight ownership",
+          "constrained packet partition",
+          "C++20 lifetime and synchronization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-074",
+      "title": "Reentrant alarm horizons",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Repair the service and implement its ordered audit stream.",
+      "expected_result": "Reproduce the concurrent service trace and its audit sequence for prefix dominance pairs.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "reentrant-alarm-horizons",
+        "task_type": "repair",
+        "skills": [
+          "reentrant subscriptions",
+          "prefix dominance pairs",
+          "C++20 lifetime and synchronization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-075",
+      "title": "Backpressure burst detector",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Repair the service and implement its ordered audit stream.",
+      "expected_result": "Reproduce the concurrent service trace and its audit sequence for bounded subarray optimum.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "backpressure-burst-detector",
+        "task_type": "implementation",
+        "skills": [
+          "bounded cancellation",
+          "bounded subarray optimum",
+          "C++20 lifetime and synchronization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-076",
+      "title": "Rollback balance census",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Repair the service and implement its ordered audit stream.",
+      "expected_result": "Reproduce the concurrent service trace and its audit sequence for modular range counting.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "rollback-balance-census",
+        "task_type": "implementation",
+        "skills": [
+          "transactional transfers",
+          "modular range counting",
+          "C++20 lifetime and synchronization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-077",
+      "title": "Interned object reuse distance",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Repair the service and implement its ordered audit stream.",
+      "expected_result": "Reproduce the concurrent service trace and its audit sequence for stack distance and eviction.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "interned-object-reuse-distance",
+        "task_type": "implementation",
+        "skills": [
+          "single flight ownership",
+          "stack distance and eviction",
+          "C++20 lifetime and synchronization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-078",
+      "title": "Subscriber replay index",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-7"
+      ],
+      "smoke_profiles": [],
+      "goal": "Repair the service and implement its ordered audit stream.",
+      "expected_result": "Reproduce the concurrent service trace and its audit sequence for online string borders.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "subscriber-replay-index",
+        "task_type": "implementation",
+        "skills": [
+          "reentrant subscriptions",
+          "online string borders",
+          "C++20 lifetime and synchronization"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }
