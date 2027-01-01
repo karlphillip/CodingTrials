@@ -1554,6 +1554,120 @@
         "data_format": "json-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CV-095",
+      "title": "Robust rectification",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "smoke_profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "goal": "Recover measurements from immutable 16x16 grayscale frames.",
+      "expected_result": "Check exact results for affine consensus, exact residuals and inverse warping.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "robust-rectification",
+        "task_type": "implementation",
+        "skills": [
+          "affine consensus",
+          "exact residuals",
+          "inverse warping"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-096",
+      "title": "Bidirectional patch motion",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "smoke_profiles": [],
+      "goal": "Recover measurements from immutable 16x16 grayscale frames.",
+      "expected_result": "Check exact results for pyramidal flow, consistency checks and patch matching.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "bidirectional-patch-motion",
+        "task_type": "implementation",
+        "skills": [
+          "pyramidal flow",
+          "consistency checks",
+          "patch matching"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-097",
+      "title": "Directional stereo aggregation",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "smoke_profiles": [],
+      "goal": "Recover measurements from immutable 16x16 grayscale frames.",
+      "expected_result": "Check exact results for stereo matching, occlusion handling and edge penalties.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "directional-stereo-aggregation",
+        "task_type": "implementation",
+        "skills": [
+          "stereo matching",
+          "occlusion handling",
+          "edge penalties"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-098",
+      "title": "Association through occlusions",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "smoke_profiles": [],
+      "goal": "Recover measurements from immutable 16x16 grayscale frames.",
+      "expected_result": "Check exact results for connected components, global assignment and track lifetimes.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "association-through-occlusions",
+        "task_type": "implementation",
+        "skills": [
+          "connected components",
+          "global assignment",
+          "track lifetimes"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

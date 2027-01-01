@@ -1623,6 +1623,120 @@
         "data_format": "length-prefixed-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CP-095",
+      "title": "Retiring snapshots",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "smoke_profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "goal": "Implement a concurrent service under overlapping calls.",
+      "expected_result": "Check exact results for shared ownership, optimistic commit and reentrant writes.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "retiring-snapshots",
+        "task_type": "implementation",
+        "skills": [
+          "shared ownership",
+          "optimistic commit",
+          "reentrant writes"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-096",
+      "title": "Generation-safe arena",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement a concurrent service under overlapping calls.",
+      "expected_result": "Check exact results for aligned allocation, coalescing and concurrent resize.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "generation-safe-arena",
+        "task_type": "implementation",
+        "skills": [
+          "aligned allocation",
+          "coalescing",
+          "concurrent resize"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-097",
+      "title": "Cancelable dependency graph",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement a concurrent service under overlapping calls.",
+      "expected_result": "Check exact results for DAG scheduling, retry tokens and transitive cancellation.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "cancelable-dependency-graph",
+        "task_type": "implementation",
+        "skills": [
+          "DAG scheduling",
+          "retry tokens",
+          "transitive cancellation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-098",
+      "title": "Idempotent clearing",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement a concurrent service under overlapping calls.",
+      "expected_result": "Check exact results for atomic settlement, conflict detection and exception safety.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "idempotent-clearing",
+        "task_type": "implementation",
+        "skills": [
+          "atomic settlement",
+          "conflict detection",
+          "exception safety"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

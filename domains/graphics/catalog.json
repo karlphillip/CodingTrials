@@ -1559,6 +1559,120 @@
         "data_format": "length-prefixed-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CG-095",
+      "title": "Bounded translucent traversal",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "smoke_profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "goal": "Compute all exact rendering outputs in the specified order.",
+      "expected_result": "Check exact results for BVH traversal, transmission and read budget.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "bounded-translucent-traversal",
+        "task_type": "implementation",
+        "skills": [
+          "BVH traversal",
+          "transmission",
+          "read budget"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-096",
+      "title": "Perspective coverage resolve",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "smoke_profiles": [],
+      "goal": "Compute all exact rendering outputs in the specified order.",
+      "expected_result": "Check exact results for multisampling, edge ownership and depth ties.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "perspective-coverage-resolve",
+        "task_type": "implementation",
+        "skills": [
+          "multisampling",
+          "edge ownership",
+          "depth ties"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-097",
+      "title": "Cascade transition filtering",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "smoke_profiles": [],
+      "goal": "Compute all exact rendering outputs in the specified order.",
+      "expected_result": "Check exact results for shadow filtering, blocker search and cascade blending.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "cascade-transition-filtering",
+        "task_type": "implementation",
+        "skills": [
+          "shadow filtering",
+          "blocker search",
+          "cascade blending"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-098",
+      "title": "Subpixel history and bloom",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "smoke_profiles": [],
+      "goal": "Compute all exact rendering outputs in the specified order.",
+      "expected_result": "Check exact results for bilinear reprojection, history rejection and separable filtering.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "subpixel-history-and-bloom",
+        "task_type": "implementation",
+        "skills": [
+          "bilinear reprojection",
+          "history rejection",
+          "separable filtering"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

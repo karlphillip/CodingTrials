@@ -352,8 +352,11 @@ class Rounds(unittest.TestCase):
     def test_stress_pilot_roundtrip(self):
         self.collection_roundtrip("challenge-9-pilot", "Challenge 9 pilot", "CP-094", ranked=False)
 
+    def test_revision_roundtrip(self):
+        self.collection_roundtrip("challenge-9-pilot-r2", "Challenge 9 pilot revision 2", "CP-098", ranked=False)
+
     def collection_roundtrip(self, pack, title, example, *, ranked=True):
-        total = 16 if pack == "challenge-9-pilot" else 32 if ranked else 8
+        total = 16 if pack in ("challenge-9-pilot","challenge-9-pilot-r2") else 32 if ranked else 8
         self.enterContext(patch.object(protocol, "COLLECTION_RUNS", self.home))
         items = scope.projects("all", profile=pack)
         tasks = {t.id: t for t in items}
@@ -370,11 +373,11 @@ class Rounds(unittest.TestCase):
         self.assertTrue(self.sent[1][1]["messages"][-1]["content"].startswith("Review your solution"))
         _, _, stats = report.load(folder)
         portable = csv_report.read_trials(folder/"trials.csv")
-        if pack in ("challenge-7", "challenge-8-pilot", "challenge-8", "challenge-8.1", "challenge-9-pilot"):
+        if pack in ("challenge-7", "challenge-8-pilot", "challenge-8", "challenge-8.1", "challenge-9-pilot", "challenge-9-pilot-r2"):
             self.assertEqual(stats["attempt_outcomes"]["round1"], {"pass": total - 1, "wrong_answer": 1})
             self.assertEqual(stats["attempt_outcomes"]["last_attempt"], {"pass": total})
             self.assertIn(f"Last attempt outcomes · pass {total}", report.lines(stats))
-        if pack in ("challenge-6", "challenge-6.1", "challenge-7", "challenge-8-pilot", "challenge-8", "challenge-8.1", "challenge-9-pilot"):
+        if pack in ("challenge-6", "challenge-6.1", "challenge-7", "challenge-8-pilot", "challenge-8", "challenge-8.1", "challenge-9-pilot", "challenge-9-pilot-r2"):
             text = report.lines(stats)
             self.assertIn("Round 1 perfect domains", text)
             self.assertIn("Final perfect domains · C++, Graphics, Python, Vision", text)
@@ -385,7 +388,7 @@ class Rounds(unittest.TestCase):
             totals = run["overall"]
             self.assertEqual((totals["round1"],totals["recovered"],totals["final"]), (total - 1, 1, total))
         page = (folder/"report.html").read_text()
-        limit = 300 if pack == "challenge-9-pilot" else 360
+        limit = 300 if pack in ("challenge-9-pilot","challenge-9-pilot-r2") else 360
         self.assertEqual(self.sent[0][0], 360)
         self.assertLessEqual(self.sent[1][0], limit)
         for html in (page, view.render(dict(runs=[portable],csv=True))):

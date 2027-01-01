@@ -1544,6 +1544,120 @@
         "data_format": "json-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "PY-095",
+      "title": "Contradictory link lifetimes",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "smoke_profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "goal": "Compute all exact results for the supplied data.",
+      "expected_result": "Check exact results for dynamic connectivity, parity constraints and offline queries.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "contradictory-link-lifetimes",
+        "task_type": "implementation",
+        "skills": [
+          "dynamic connectivity",
+          "parity constraints",
+          "offline queries"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-096",
+      "title": "Restricted depot tours",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "smoke_profiles": [],
+      "goal": "Compute all exact results for the supplied data.",
+      "expected_result": "Check exact results for combinatorial optimization, lexicographic ties and directed routing.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "restricted-depot-tours",
+        "task_type": "implementation",
+        "skills": [
+          "combinatorial optimization",
+          "lexicographic ties",
+          "directed routing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-097",
+      "title": "Versioned rank deviations",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "smoke_profiles": [],
+      "goal": "Compute all exact results for the supplied data.",
+      "expected_result": "Check exact results for persistent multisets, order statistics and branching histories.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "versioned-rank-deviations",
+        "task_type": "implementation",
+        "skills": [
+          "persistent multisets",
+          "order statistics",
+          "branching histories"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-098",
+      "title": "Prefix fleet assignment",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2"
+      ],
+      "smoke_profiles": [],
+      "goal": "Compute all exact results for the supplied data.",
+      "expected_result": "Check exact results for minimum cost matching, reallocation and infeasibility.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "prefix-fleet-assignment",
+        "task_type": "implementation",
+        "skills": [
+          "minimum cost matching",
+          "reallocation",
+          "infeasibility"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

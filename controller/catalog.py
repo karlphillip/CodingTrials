@@ -11,12 +11,14 @@ PIPELINES = ("challenge-6", "challenge-6.1")
 COMPOSITIONS = ("challenge-8", "challenge-8.1")
 FULL_COLLECTIONS = ("challenge-5", *PIPELINES, "challenge-7", *COMPOSITIONS)
 STRESS = "challenge-9-pilot"
-COLLECTION = (*CHALLENGE_FIVE, *PIPELINES, "challenge-7", "challenge-8-pilot", *COMPOSITIONS, STRESS)
-PILOT_SIZES = {"challenge-5-pilot": 8, "challenge-8-pilot": 8, STRESS: 16}
+REVISION = "challenge-9-pilot-r2"
+STRESS_PILOTS = (STRESS, REVISION)
+COLLECTION = (*CHALLENGE_FIVE, *PIPELINES, "challenge-7", "challenge-8-pilot", *COMPOSITIONS, *STRESS_PILOTS)
+PILOT_SIZES = {"challenge-5-pilot": 8, "challenge-8-pilot": 8, STRESS: 16, REVISION: 16}
 
 
 def recovery_seconds(profile):
-    return 300 if profile == STRESS else 360
+    return 300 if profile in STRESS_PILOTS else 360
 
 
 TWO_ROUND = ("challenge-4", "challenge-5-pilot", *COLLECTION)

@@ -11,7 +11,7 @@ from engineering import evaluate
 from tools import tsan_launch
 from tools.operations import need
 from .collection_tasks import THREADED, PACK
-from . import collection, composition, interactions, pipelines, stress, systems
+from . import collection, composition, interactions, pipelines, revision, stress, systems
 
 # A separate build is essential. AddressSanitizer cannot be combined with TSan.
 PROJECT = """cmake_minimum_required(VERSION 3.19)
@@ -80,19 +80,19 @@ int main() {
 """
 
 
-def verify_detector(result):
+def verify_detector(result, label="known data race"):
     details = diagnostics(result)
     need(
         result["status"] == "run_error"
         and result.get("exit_code") == 66
         and "WARNING: ThreadSanitizer: data race" in details,
-        failure("ThreadSanitizer failed its known-race control", result, result["status"], details),
+        failure(f"ThreadSanitizer failed its known-race control ({label})", result, result["status"], details),
     )
-    print("ThreadSanitizer detected the known data race", flush=True)
+    print(f"ThreadSanitizer detected the {label}", flush=True)
 
 
 def tasks(profile=PACK):
-    groups = {g.PACK: g for g in (pipelines, pipelines.Revised, systems, interactions, composition, composition.Revised, stress)}
+    groups = {g.PACK: g for g in (pipelines, pipelines.Revised, systems, interactions, composition, composition.Revised, stress, revision)}
     if profile in groups:
         group = groups[profile]
         items = [t for t in group.suite() if t.id in group.THREADED]
@@ -108,9 +108,30 @@ def tasks(profile=PACK):
 
 def packet(t, src):
     job = t.packet(src, range(len(t.cases)), "release")
+    if t.id in stress.THREADED:
+        from domains.cpp.race_checks import instrument
+
+        job["files"]["main.cpp"] = instrument(t.id, job["files"]["main.cpp"])
     job["files"].update(launcher_files())
     job["files"]["CMakeLists.txt"] = PROJECT
     return job
+
+
+def negative_packet(t):
+    # The intentionally unsafe implementation must fail with a real report.
+    # Stop at the first access conflict before damaged containers can crash.
+    from domains.cpp.race_checks import unlocked
+
+    job = packet(t, unlocked(t))
+    job["files"]["main.cpp"] += (
+        '\nextern "C" const char* __tsan_default_options(){return "halt_on_error=1";}\n'
+    )
+    return job
+
+
+def check_contention(t, runner):
+    if t.id in (*stress.THREADED, *revision.THREADED):
+        verify_detector(runner(negative_packet(t)), f"{t.id} race after removing locks")
 
 
 def validate(t, label, result):
@@ -176,6 +197,14 @@ def run_native(folder, data=""):
     )
 
 
+def native_probe(job):
+    with tempfile.TemporaryDirectory() as folder:
+        for name, content in job["files"].items():
+            (Path(folder) / name).write_text(content, encoding="utf-8")
+        compile_native(folder)
+        return run_native(folder, job["stdin"])
+
+
 def native(repeats, profile=PACK):
     # No submission paths or sources accepted. Compile the two trusted controls once.
     with tempfile.TemporaryDirectory() as folder:
@@ -183,8 +212,9 @@ def native(repeats, profile=PACK):
         compile_native(folder)
         verify_detector(run_native(folder))
     for t in tasks(profile):
+        check_contention(t, native_probe)
         for name, src in (("primary", t.correct), ("alternate", t.controls["alternate"])):
-            job = t.packet(src, range(len(t.cases)), "release")
+            job = packet(t, src)
             with tempfile.TemporaryDirectory() as folder:
                 for k, v in job["files"].items():
                     (Path(folder) / k).write_text(v, encoding="utf-8")
@@ -220,6 +250,7 @@ def isolated(folder, repeats, profile=PACK):
     test["files"] = {"main.cpp": RACE, "CMakeLists.txt": PROJECT, **launcher_files()}
     verify_detector(worker(test))
     for t in selected:
+        check_contention(t, worker)
         for _ in range(repeats):
             check(t, t.correct, worker, "primary")
             check(t, t.controls["alternate"], worker, "alternate")
@@ -233,7 +264,7 @@ def isolated(folder, repeats, profile=PACK):
 
 
 def arguments(parser, path=Path):
-    parser.add_argument("--profile", choices=(PACK, pipelines.PACK, pipelines.Revised.PACK, systems.PACK, interactions.PACK, composition.PACK, composition.Revised.PACK, stress.PACK), default=PACK)
+    parser.add_argument("--profile", choices=(PACK, pipelines.PACK, pipelines.Revised.PACK, systems.PACK, interactions.PACK, composition.PACK, composition.Revised.PACK, stress.PACK, revision.PACK), default=PACK)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument(
         "--native",
