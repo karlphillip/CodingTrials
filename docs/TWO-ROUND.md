@@ -83,6 +83,44 @@ Use the first **scored** folder as `--match RUN_FOLDER` for each later scored ru
 
 For an effort experiment, first run High and then change only the effort to X-High in the serving UI if supported. Keep the actual model, version, context, drafting, loop setting, picture input, software, machine, display configuration, power and other sampling settings fixed. For X-High use `--match PATH_TO_HIGH --effort-only`. This checks recorded settings, requires known values and rejects unchanged effort. The same models can be included in the wider dashboard. Inspect per-project wins, losses, truncations, timed recoveries, elapsed and model time. A larger final score may reflect both speed and reasoning. Compare budgeted success separately.
 
+## Challenge 8 pilot
+
+Use `--profile challenge-8-pilot` for **eight unranked projects**, two per domain. The default profile and earlier runs stay unchanged. Each project has two editable files. The locked driver checks intermediate results as well as final outputs. Round 1 remains the primary measure. It allows 16,384 completion tokens and 360 seconds. A strict failure opens a separate 360-second repair window with development feedback only.
+
+| ID | Project | What the driver checks |
+| --- | --- | --- |
+| PY-081 | Cancellation during rollback | Concurrent preparation, retries, ordered cleanup under repeated cancellation and interval selection |
+| PY-082 | Revision window statistics | Lockstep input, retained records, stacked revisions, expirations, weighted medians and inversion counts |
+| CP-081 | Reserved settlement windows | Atomic batches, conflict rejection, independent progress, rollback, snapshot lifetime and optimal partitions |
+| CP-082 | Retiring asset flights | Leader election, future completion, invalidation races, weak ownership and weighted subsequences |
+| CV-081 | Identity through occlusion | OpenCV segmentation and global assignment through missing frames with exact tie counts |
+| CV-082 | Stereo gaps and reacquisition | Patch costs, ordered correspondences, occlusion runs and temporal depth priors |
+| CG-081 | Clipped multisample history | Edge ownership, clipping, transparent depth ties, reprojection and history rejection |
+| CG-082 | Voxel shadow transport | Exact face crossings, shadow attenuation and shortest paths from distinct sources |
+
+### Pilot run from PowerShell
+
+Load the intended model in the local server and check the settings in your configuration file. Use a fresh label. Stop if a command fails.
+
+```powershell
+.\controller.cmd list --profile challenge-8-pilot
+.\controller.cmd setup --profile challenge-8-pilot --jobs 2
+.\controller.cmd doctor --profile challenge-8-pilot --require-ready
+.\controller.cmd benchmark ModelA --profile challenge-8-pilot --config model.local.json --plan
+.\controller.cmd benchmark ModelA --profile challenge-8-pilot --config model.local.json
+.\controller.cmd threadcheck --profile challenge-8-pilot --repeats 3 --replay runs/v5/challenge-8-pilot/ModelA-all-projects
+```
+
+Check for eight verified controls and a plan showing eight projects, one repeat, `ranked: false` and zero generation requests. The run writes `report.html` in the replay directory and a private ZIP beside it. To compare a second contestant, use a fresh label with the same profile and `--match runs/v5/challenge-8-pilot/ModelA-all-projects`. Only full pilots qualify for matching. A smoke run selects 081 in each domain.
+
+### Interpreting the pilot
+
+Use the first and last attempt outcomes to distinguish algorithm errors from build, formatting and generation failures. Each solve changes the aggregate by 12.5 percentage points. For a rough calibration against 40–60% direct and 65–85% final, the nearest in-range outcomes are 4/8 and 6/8. A single run is a small sample. Above four solves at least one two-project domain must be perfect. Track those domains separately when choosing what to expand. The pilot has no score cap.
+
+CP-081 pauses a validated transaction while the driver requests a conflicting operation, a disjoint commit and a snapshot. A watchdog releases a stalled callback. CP-082 accepts both legal orders of completion and invalidation. The separate ThreadSanitizer replay checks the known race, both controls and any passing submissions on the original worker. It cannot prove correctness on every schedule and leaves scores unchanged.
+
+For local checks of the bundled code on Linux, run `./controller.sh native-controls --profile challenge-8-pilot` and `./controller.sh threadcheck --profile challenge-8-pilot --native --repeats 3`. Both use only trusted fixtures. Docker setup creates the worker receipt. Each reference must pass all 28 cases. Each of the three faulty variants must pass development and fail a distinct set of withheld cases. The starter must fail in all three partitions and retain a withheld success.
+
 ## Challenge 7
 
 Use `--profile challenge-7` for 32 multi-file projects, eight per domain. The full run is ranked. A single domain or a four-project smoke run is unranked. Challenge 4 remains the default. Use a fresh label for every new run and keep the original model and worker settings for a resume.

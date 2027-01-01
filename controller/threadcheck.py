@@ -1,4 +1,4 @@
-"""Extra ThreadSanitizer diagnostics for Challenges 5, 6 and 7. Never affect scores."""
+"""Extra ThreadSanitizer diagnostics for concurrent projects. Never affect scores."""
 
 import argparse
 from pathlib import Path
@@ -11,7 +11,7 @@ from engineering import evaluate
 from tools import tsan_launch
 from tools.operations import need
 from .collection_tasks import THREADED, PACK
-from . import collection, pipelines, systems
+from . import collection, interactions, pipelines, systems
 
 # A separate build is essential. AddressSanitizer cannot be combined with TSan.
 PROJECT = """cmake_minimum_required(VERSION 3.19)
@@ -92,7 +92,7 @@ def verify_detector(result):
 
 
 def tasks(profile=PACK):
-    groups = {g.PACK: g for g in (pipelines, pipelines.Revised, systems)}
+    groups = {g.PACK: g for g in (pipelines, pipelines.Revised, systems, interactions)}
     if profile in groups:
         group = groups[profile]
         items = [t for t in group.suite() if t.id in group.THREADED]
@@ -233,7 +233,7 @@ def isolated(folder, repeats, profile=PACK):
 
 
 def arguments(parser, path=Path):
-    parser.add_argument("--profile", choices=(PACK, pipelines.PACK, pipelines.Revised.PACK, systems.PACK), default=PACK)
+    parser.add_argument("--profile", choices=(PACK, pipelines.PACK, pipelines.Revised.PACK, systems.PACK, interactions.PACK), default=PACK)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument(
         "--native",

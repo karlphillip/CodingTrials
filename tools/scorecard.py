@@ -9,7 +9,7 @@ def render(data):
     runs = data["runs"]
     first = runs[0]
     mode = "Official" if first["ranked"] else "Unranked smoke" if first["smoke"] else "Unranked subset"
-    if first.get("pack") == "challenge-5-pilot" and not first["smoke"]:
+    if first.get("pack") in ("challenge-5-pilot", "challenge-8-pilot") and not first["smoke"]:
         mode = "Unranked pilot" if first["overall"]["projects"] == 8 else "Unranked subset"
     if first.get("pack") == "challenge-5-calibration" and not first["smoke"]:
         mode = "Unranked calibration"

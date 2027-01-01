@@ -1137,6 +1137,64 @@
         "data_format": "json-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "PY-081",
+      "title": "Cancellation during rollback",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8-pilot"
+      ],
+      "smoke_profiles": [
+        "challenge-8-pilot"
+      ],
+      "goal": "Implement both stages while preserving the stream contract.",
+      "expected_result": "Check retry, ordered cleanup and optimal interval selection with counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "cancellation-during-rollback",
+        "task_type": "implementation",
+        "skills": [
+          "asyncio",
+          "compensating transactions",
+          "interval scheduling"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-082",
+      "title": "Revision window statistics",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement both stages while preserving the stream contract.",
+      "expected_result": "Check live revisions, weighted medians, deviations and inversion counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "revision-window-statistics",
+        "task_type": "implementation",
+        "skills": [
+          "bounded streams",
+          "revision expiry",
+          "weighted statistics"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

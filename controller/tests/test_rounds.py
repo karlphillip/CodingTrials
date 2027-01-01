@@ -292,7 +292,11 @@ class Rounds(unittest.TestCase):
     def test_systems_roundtrip(self):
         self.collection_roundtrip("challenge-7", "Challenge 7", "CP-078")
 
-    def collection_roundtrip(self, pack, title, example):
+    def test_interaction_pilot_roundtrip(self):
+        self.collection_roundtrip("challenge-8-pilot", "Challenge 8 pilot", "CP-082", ranked=False)
+
+    def collection_roundtrip(self, pack, title, example, *, ranked=True):
+        total = 32 if ranked else 8
         self.enterContext(patch.object(protocol, "COLLECTION_RUNS", self.home))
         items = scope.projects("all", profile=pack)
         tasks = {t.id: t for t in items}
@@ -305,33 +309,38 @@ class Rounds(unittest.TestCase):
         self.fake = lambda job: (first if len(self.sent) == 1 else normal)(job)
         runner.benchmark(args)
         self.assertTrue(archive.exists())
-        self.assertEqual(len(self.sent), 33)
+        self.assertEqual(len(self.sent), total + 1)
         self.assertTrue(self.sent[1][1]["messages"][-1]["content"].startswith("Review your solution"))
         _, _, stats = report.load(folder)
         portable = csv_report.read_trials(folder/"trials.csv")
-        if pack == "challenge-7":
-            self.assertEqual(stats["attempt_outcomes"]["round1"], {"pass": 31, "wrong_answer": 1})
-            self.assertEqual(stats["attempt_outcomes"]["last_attempt"], {"pass": 32})
-            self.assertIn("Last attempt outcomes · pass 32", report.lines(stats))
-        if pack in ("challenge-6", "challenge-6.1", "challenge-7"):
+        if pack in ("challenge-7", "challenge-8-pilot"):
+            self.assertEqual(stats["attempt_outcomes"]["round1"], {"pass": total - 1, "wrong_answer": 1})
+            self.assertEqual(stats["attempt_outcomes"]["last_attempt"], {"pass": total})
+            self.assertIn(f"Last attempt outcomes · pass {total}", report.lines(stats))
+        if pack in ("challenge-6", "challenge-6.1", "challenge-7", "challenge-8-pilot"):
             text = report.lines(stats)
             self.assertIn("Round 1 perfect domains", text)
             self.assertIn("Final perfect domains · C++, Graphics, Python, Vision", text)
         for run in (stats, portable):
-            self.assertTrue(run["ranked"])
+            self.assertEqual(run["ranked"], ranked)
             self.assertEqual(run["pack"], pack)
             self.assertEqual(run["hidden_rejections"], 1)
             totals = run["overall"]
-            self.assertEqual((totals["round1"],totals["recovered"],totals["final"]), (31,1,32))
+            self.assertEqual((totals["round1"],totals["recovered"],totals["final"]), (total - 1, 1, total))
         page = (folder/"report.html").read_text()
-        self.assertIn("Round 1 31/32", page)
-        self.assertIn("Final 32/32", page)
+        self.assertIn(f"Round 1 {total-1}/{total}", page)
+        self.assertIn(f"Final {total}/{total}", page)
         self.assertIn("Development passes rejected by hidden checks 1", page)
         self.assertIn(title, view.render(dict(runs=[portable],csv=True)))
         copy = self.home/"other.csv"
         copy.write_bytes((folder/"trials.csv").read_bytes())
         paired = csv_report.compare([folder/"trials.csv", copy])
-        self.assertEqual(list(paired["paired"]["domain_sizes"].values()), [8]*4)
+        if ranked:
+            self.assertEqual(list(paired["paired"]["domain_sizes"].values()), [8]*4)
+        else:
+            self.assertNotIn("paired", paired)
+            self.assertIn("Unranked pilot", page)
+            self.assertIn(title, view.render(paired))
         self.assertIn('value="direct" checked', view.render(paired))
         copy.write_text(copy.read_text().replace(example, "CP-052"))
         with self.assertRaisesRegex(ValueError, title+" scope"):

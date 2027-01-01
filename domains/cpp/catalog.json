@@ -1216,6 +1216,64 @@
         "data_format": "length-prefixed-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CP-081",
+      "title": "Reserved settlement windows",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8-pilot"
+      ],
+      "smoke_profiles": [
+        "challenge-8-pilot"
+      ],
+      "goal": "Implement the concurrent service and its ordered audit.",
+      "expected_result": "Check conflict handling, disjoint progress, balance snapshots and optimal voucher partitions.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "reserved-settlement-windows",
+        "task_type": "implementation",
+        "skills": [
+          "atomic reservation",
+          "snapshot isolation",
+          "partition DP"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-082",
+      "title": "Retiring asset flights",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement the concurrent service and its ordered audit.",
+      "expected_result": "Check leader election, invalidation, weak retention and weighted subsequence multiplicity.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "retiring-asset-flights",
+        "task_type": "implementation",
+        "skills": [
+          "shared futures",
+          "weak ownership",
+          "weighted subsequences"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }
