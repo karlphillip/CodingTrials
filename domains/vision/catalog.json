@@ -1147,6 +1147,64 @@
         "data_format": "json-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CV-081",
+      "title": "Identity through occlusion",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8-pilot"
+      ],
+      "smoke_profiles": [
+        "challenge-8-pilot"
+      ],
+      "goal": "Recover consistent observations from the camera sequence.",
+      "expected_result": "Check component measurements and the optimal assignment across gaps, including ties.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "identity-through-occlusion",
+        "task_type": "implementation",
+        "skills": [
+          "connected components",
+          "global assignment",
+          "track curvature"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-082",
+      "title": "Stereo gaps and reacquisition",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Recover consistent observations from the camera sequence.",
+      "expected_result": "Check disparity costs, occlusion runs and consistent temporal depth reconstruction.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "stereo-gaps-and-reacquisition",
+        "task_type": "implementation",
+        "skills": [
+          "stereo correspondence",
+          "affine gaps",
+          "temporal depth"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

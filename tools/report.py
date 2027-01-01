@@ -13,7 +13,7 @@ if not __package__:  # Also support python tools/report.py from any working dire
 from controller import catalog, comparison
 from controller.rounds.totals import counts
 from tools import scorecard, throughput
-from tools.report_parts import DOMAINS
+from tools.report_parts import DOMAINS, pack_title
 
 
 COLUMNS = ["task", "round1", "round1_s", "round2_attempts", "round2_s", "final",
@@ -158,17 +158,20 @@ def read_trials(path):
         if pack not in catalog.COLLECTION:
             check("hidden_rejections" not in run, "Unexpected hidden rejection count")
         if pack in catalog.COLLECTION:
-            from controller import collection_tasks, pipelines, systems
+            from controller import collection_tasks, interactions, pipelines, systems
             group = pipelines if pack in catalog.PIPELINES else collection_tasks
             if pack == systems.PACK:
                 group = systems
+            if pack == interactions.PACK:
+                group = interactions
             all_ids = group.IDS
-            selection = all_ids if pack in catalog.FULL_COLLECTIONS else set(collection_tasks.Calibration.IDS)
+            selection = set(collection_tasks.Calibration.IDS) if pack == "challenge-5-calibration" else all_ids
             if run["smoke"]:
                 selection = {min(t for t in selection if t.startswith(p)) for p in DOMAINS}
             prefixes = {t[:2] for t in ids}
             check(len(prefixes) in (1, 4) and ids == {t for t in selection if t[:2] in prefixes}
-                  and run["ranked"] == (ids == all_ids), f"Invalid Challenge {pack.split('-')[1]} scope")
+                  and run["ranked"] == (pack in catalog.FULL_COLLECTIONS and ids == all_ids),
+                  f"Invalid {pack_title(run)} scope")
             rejected = run.get("hidden_rejections")
             check(type(rejected) is int and 0 <= rejected <= sum(1 + r["retries"] for r in trials),
                   "Invalid hidden rejection count")

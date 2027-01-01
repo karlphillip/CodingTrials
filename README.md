@@ -17,6 +17,8 @@ Run the default CodingTrials benchmark once on the loaded model and show me the 
 
 For a comparison, add the first scored run's folder. The controller checks the plan before generation. A smoke test is optional and costs additional model time.
 
+The [Challenge 8 pilot](docs/TWO-ROUND.md#challenge-8-pilot) adds **eight unranked projects** under `--profile challenge-8-pilot`. Two projects per domain test cancellation and recovery, concurrent progress and ownership, occlusion and stereo reconstruction, and multi-pass rendering. The pilot uses the Challenge 7 time and token budgets.
+
 The [Challenge 7 collection](docs/TWO-ROUND.md#challenge-7) adds **32 multi-file projects** under `--profile challenge-7`. It covers streaming and asynchronous Python, concurrent C++20 services, OpenCV camera sequences and two-frame software rendering. The report separates first and last attempt outcomes and flags domains with a perfect score.
 
 The [Challenge 6 collection](docs/TWO-ROUND.md#challenge-6) adds **32 multi-file projects** under `--profile challenge-6.1` (original `challenge-6` preserved for historical runs). Each combines two transformations and an exact optimization stage. All eight C++ projects exercise concurrent snapshots. The primary metric is first-attempt correctness, with perfect domains reported separately before and after repair.
@@ -29,7 +31,7 @@ The [domain catalogs](domains/README.md) describe each project, its goal, expect
 
 Challenge 4 builds on 20 earlier projects. List its complete selection with `./controller.sh list --profile challenge-4`. Use `benchmark --domain cpp` for an unranked six-project subset.
 
-The table below shows the separate, frozen `complete` collection for historical comparisons. Each domain adds one Challenge 4 project, two pilot projects, eight Challenge 5 projects, eight Challenge 6 projects and eight Challenge 7 projects, giving **196 distinct projects** in the repository.
+The table below shows the separate, frozen `complete` collection for historical comparisons. Each domain adds one Challenge 4 project, two Challenge 5 pilot projects, eight projects each in Challenges 5, 6 and 7, and two Challenge 8 pilot projects, giving **204 distinct projects** in the repository.
 
 | Domain | Intermediate | Advanced | Expert | Challenge | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |

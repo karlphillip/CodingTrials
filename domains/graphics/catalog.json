@@ -1152,6 +1152,64 @@
         "data_format": "length-prefixed-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CG-081",
+      "title": "Clipped multisample history",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8-pilot"
+      ],
+      "smoke_profiles": [
+        "challenge-8-pilot"
+      ],
+      "goal": "Implement both passes of the deterministic software renderer.",
+      "expected_result": "Check clipped sample coverage, layer order, reprojection and clamping.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "clipped-multisample-history",
+        "task_type": "implementation",
+        "skills": [
+          "edge rules",
+          "translucent depth ties",
+          "temporal clamping"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-082",
+      "title": "Voxel shadow transport",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement both passes of the deterministic software renderer.",
+      "expected_result": "Check exact grid crossings, shadow attenuation and two-source indirect glow.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "voxel-shadow-transport",
+        "task_type": "implementation",
+        "skills": [
+          "3D grid traversal",
+          "shadow transmittance",
+          "geodesic light"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }
