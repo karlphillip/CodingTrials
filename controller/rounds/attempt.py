@@ -68,13 +68,20 @@ def grade(task, row, image):
     reply = row["reply"]
     files = None if reply["failure"] else task.parse(reply["content"])
 
+    public_lines = {}
+
     def docker(job):
-        return evaluate.docker(job, image)
+        result = evaluate.docker(job, image)
+        if hasattr(task, "explain") and result["status"] == "ok":
+            public_lines[job["mode"]] = result["stdout"].splitlines()
+        return result
 
     dev = evaluate.batch(task, files, docker, "development", reply["failure"])
+    if hasattr(task, "explain"):
+        task.explain(dev["builds"], public_lines)
     row["development"] = dev
     if not dev["failed"]:
-        row["hidden"] = evaluate.batch(task, files, docker, "hidden")
+        row["hidden"] = evaluate.batch(task, files, lambda job: evaluate.docker(job, image), "hidden")
     row["status"] = row.get("hidden", dev)["status"]
 
 

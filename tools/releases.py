@@ -24,6 +24,29 @@ TWO_ROUND_BY_SOURCE = {
 }
 
 EVALUATOR_BY_SOURCE = {
+    # Full Challenge 8. Prior project definitions and worker controls are unchanged.
+    "b0b12a3ad61f4ad10c333f2a29bea8f889a0afe65fb249a4356d37caff2ca1bb":
+        "6c7b831d2204e36641caa808b1b5b6bec5077318da1c0a9347fdc2373e575e67",
+    "e7e55b3270dfe917bd7a9bb91de1bb9c9716daf12ab566487f045b317c715b22":
+        "9572cd424052da075a4f1fb3a1aaff321be3a919ea0aa587eb93da44a53389bc",
+    "424c3fb66d8cbc565980fb84c87de52975be52522c65aeeb83603fe93f64b297":
+        "3708f9e4dabd74e5eb91ad9141a4705a3ed07bc22a8527a925fd6185cba2fb4f",
+    "c57ef733a95f463d9bd75b1f21047108bf468373e929ca8167ad69fd89d03a2d":
+        "f72e3d137652426c9673b7f9d8ef7f8111f9a137161d948316f20357267a7bef",
+    "41c9582ad045d00d48513c6d75593bb70dcc07c9eb20c515c18bf9a9f7e88b03":
+        "8cbabb6add00adcaffb85c51e205d9a969d299c0fb56509c1801910e36da041a",
+    "c785e0d799196d1d8e9d0ef1fa2fab4784845e0ab97e322dce6246329d780d93":
+        "a7c9df08ac7eef4694a7abc7b42ea00b42677f6cd30ce3045e2ae6e6c8232802",
+    "2e572b3babd634d94591d489d79b894e9a6ff59d3c84983c71823f45d7e00528":
+        "ec297bff51d48dc6d047356c8b4129fd653a4be8cdb5a58a1e802d777d7925b1",
+    "186de15e0dc0dcfddaa6eebd9706ceda2ece5fbf85b4253740983e002c640401":
+        "8656f2c664dbd08e5545db19a0bd9855d8244f869b2a5e0872b58cf548831991",
+    "93f0b027ae60814965b7ef90de46258171540bc1c7120c42891bcc8266442668":
+        "a5cf0caa187336f97eda9c0ed2310e2c8d9a95e3f357937d9175efa2680e31d1",
+    "ecc220a7fc55a2eae88b0c0994f687ad97795097ed1c60fa7d921c7eea158105":
+        "46bb36bc60a55668fced6eb84353a7c010f5212eab8d7600ca85c7952bbac962",
+    "ef5010e971ea4a2b7c2f06a56c4a08e6f5121f7ee7219a99ac1f63840a3b22d3":
+        "c6046b5f96592a73c75cb1d7c5cb70be4366ce300f9bf5697db0c030f153f301",
     # Challenge 8 pilot. Only earlier profiles with identical tasks and controls.
     "cfbaaffb6602da29051403b7e7fe49b197a7e4e81961b0ebc5fa08bcede55408":
         "6c7b831d2204e36641caa808b1b5b6bec5077318da1c0a9347fdc2373e575e67",
@@ -168,9 +191,16 @@ PILOT_BY_SOURCE = {
 }
 
 
+def interaction_id(source):
+    """Keep the original Challenge 8 pilot available for exact replay."""
+    if source == "852b27317390cdb1bcb490af69de66f50573c968ea999a1f48c93c2c6097908e":
+        return "ebccdd69cad67ffdc418101c89312f4da9b4c9730f97060b659d1c7220818efb"
+    return source
+
+
 def systems_id(source):
     """Keep Challenge 7 and previous packs stable across this exact pilot addition."""
-    if source == "ebccdd69cad67ffdc418101c89312f4da9b4c9730f97060b659d1c7220818efb":
+    if interaction_id(source) == "ebccdd69cad67ffdc418101c89312f4da9b4c9730f97060b659d1c7220818efb":
         return "34c719400cb8358c2567205076ef8bf45529abd664d7bebe1413a30afd04172e"
     return source
 

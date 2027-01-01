@@ -8,7 +8,7 @@ from bench.tasks import fingerprint
 from engineering import evaluate, run
 from tools import operations as ops
 from tools.operations import need
-from tools.releases import two_round_id, pilot_id, scoring_id, pipeline_id, revised_pipeline_id, systems_id
+from tools.releases import two_round_id, pilot_id, scoring_id, pipeline_id, revised_pipeline_id, systems_id, interaction_id
 
 from . import config
 from .. import catalog, collection, frontier, pilot, protocol as legacy, scope, seeds
@@ -60,7 +60,8 @@ def settings(domain, smoke, context, windows, image, python, profile=frontier.PA
     source = legacy.source_id()
     code = {frontier.PACK: two_round_id(source), pilot.PACK: pilot_id(source),
             "challenge-6": pipeline_id(source), "challenge-6.1": revised_pipeline_id(source),
-            "challenge-7": systems_id(source), "challenge-8-pilot": source}.get(profile, scoring_id(source))
+            "challenge-7": systems_id(source), "challenge-8-pilot": interaction_id(source),
+            "challenge-8": source}.get(profile, scoring_id(source))
     tasks = [core.descriptor(t) for t in items]
     if profile != frontier.PACK:
         records = scope.metadata(profile)

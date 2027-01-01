@@ -1205,6 +1205,232 @@
         "data_format": "json-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CV-083",
+      "title": "Stabilization with accumulated drift",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8"
+      ],
+      "smoke_profiles": [
+        "challenge-8"
+      ],
+      "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
+      "expected_result": "Check absdiff measurements, camera motion and canonical optimum counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "stabilization-with-accumulated-drift",
+        "task_type": "implementation",
+        "skills": [
+          "absdiff",
+          "camera motion",
+          "exact optimal path counts"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-084",
+      "title": "Component mass and paired tracking",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8"
+      ],
+      "smoke_profiles": [],
+      "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
+      "expected_result": "Check connectedComponentsWithStats measurements, ordered trajectories and canonical optimum counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "component-mass-and-paired-tracking",
+        "task_type": "implementation",
+        "skills": [
+          "connectedComponentsWithStats",
+          "ordered trajectories",
+          "exact optimal path counts"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-085",
+      "title": "Panoramic ridge reversals",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8"
+      ],
+      "smoke_profiles": [],
+      "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
+      "expected_result": "Check Sobel measurements, circular dynamics and canonical optimum counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "panoramic-ridge-reversals",
+        "task_type": "implementation",
+        "skills": [
+          "Sobel",
+          "circular dynamics",
+          "exact optimal path counts"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-086",
+      "title": "Distance-map focus switching",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8"
+      ],
+      "smoke_profiles": [],
+      "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
+      "expected_result": "Check distanceTransform measurements, semi-Markov segmentation and canonical optimum counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "distance-map-focus-switching",
+        "task_type": "implementation",
+        "skills": [
+          "distanceTransform",
+          "semi-Markov segmentation",
+          "exact optimal path counts"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-087",
+      "title": "Silhouette spans with hysteresis",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8"
+      ],
+      "smoke_profiles": [],
+      "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
+      "expected_result": "Check morphologyEx measurements, shape temporal constraints and canonical optimum counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "silhouette-spans-with-hysteresis",
+        "task_type": "implementation",
+        "skills": [
+          "morphologyEx",
+          "shape temporal constraints",
+          "exact optimal path counts"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-088",
+      "title": "Closed-loop orientation recovery",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8"
+      ],
+      "smoke_profiles": [],
+      "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
+      "expected_result": "Check flip measurements, dihedral composition and canonical optimum counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "closed-loop-orientation-recovery",
+        "task_type": "implementation",
+        "skills": [
+          "flip",
+          "dihedral composition",
+          "exact optimal path counts"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-089",
+      "title": "Palette eviction and reacquisition",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8"
+      ],
+      "smoke_profiles": [],
+      "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
+      "expected_result": "Check calcHist measurements, palette quantization and canonical optimum counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "palette-eviction-and-reacquisition",
+        "task_type": "implementation",
+        "skills": [
+          "calcHist",
+          "palette quantization",
+          "exact optimal path counts"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-090",
+      "title": "Coherent low-energy seams",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8"
+      ],
+      "smoke_profiles": [],
+      "goal": "Extract OpenCV measurements and decode a globally optimal video sequence.",
+      "expected_result": "Check integral measurements, spatiotemporal seams and canonical optimum counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "coherent-low-energy-seams",
+        "task_type": "implementation",
+        "skills": [
+          "integral",
+          "spatiotemporal seams",
+          "exact optimal path counts"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

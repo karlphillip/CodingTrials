@@ -1274,6 +1274,232 @@
         "data_format": "length-prefixed-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CP-083",
+      "title": "Revision-aware median partitions",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8"
+      ],
+      "smoke_profiles": [
+        "challenge-8"
+      ],
+      "goal": "Implement the concurrent service and analyze its committed trace.",
+      "expected_result": "Verify optimistic edits and segmented regression on the resulting trace.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "revision-aware-median-partitions",
+        "task_type": "implementation",
+        "skills": [
+          "optimistic edits",
+          "segmented regression",
+          "C++20 concurrency"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-084",
+      "title": "Ordered acknowledgments and nested matches",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement the concurrent service and analyze its committed trace.",
+      "expected_result": "Verify ordered futures and interval DP on the resulting trace.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "ordered-acknowledgments-and-nested-matches",
+        "task_type": "implementation",
+        "skills": [
+          "ordered futures",
+          "interval DP",
+          "C++20 concurrency"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-085",
+      "title": "Recursive events and parity islands",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement the concurrent service and analyze its committed trace.",
+      "expected_result": "Verify weak callbacks and dynamic connectivity on the resulting trace.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "recursive-events-and-parity-islands",
+        "task_type": "implementation",
+        "skills": [
+          "weak callbacks",
+          "dynamic connectivity",
+          "C++20 concurrency"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-086",
+      "title": "Pinned pages and trimmed ranges",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement the concurrent service and analyze its committed trace.",
+      "expected_result": "Verify pinned LRU and order statistics on the resulting trace.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "pinned-pages-and-trimmed-ranges",
+        "task_type": "implementation",
+        "skills": [
+          "pinned LRU",
+          "order statistics",
+          "C++20 concurrency"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-087",
+      "title": "Dependency cancellation and damped oscillations",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement the concurrent service and analyze its committed trace.",
+      "expected_result": "Verify dependency cancellation and subsequence counting on the resulting trace.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "dependency-cancellation-and-damped-oscillations",
+        "task_type": "implementation",
+        "skills": [
+          "dependency cancellation",
+          "subsequence counting",
+          "C++20 concurrency"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-088",
+      "title": "Range leases and circular placement",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement the concurrent service and analyze its committed trace.",
+      "expected_result": "Verify shared range leases and circular independent sets on the resulting trace.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "range-leases-and-circular-placement",
+        "task_type": "implementation",
+        "skills": [
+          "shared range leases",
+          "circular independent sets",
+          "C++20 concurrency"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-089",
+      "title": "Branching history and mirrored motifs",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement the concurrent service and analyze its committed trace.",
+      "expected_result": "Verify immutable undo history and nonoverlapping repeats on the resulting trace.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "branching-history-and-mirrored-motifs",
+        "task_type": "implementation",
+        "skills": [
+          "immutable undo history",
+          "nonoverlapping repeats",
+          "C++20 concurrency"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-090",
+      "title": "Parallel exceptions and constrained dispatch",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement the concurrent service and analyze its committed trace.",
+      "expected_result": "Verify parallel exception reduction and capacitated matching on the resulting trace.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "parallel-exceptions-and-constrained-dispatch",
+        "task_type": "implementation",
+        "skills": [
+          "parallel exception reduction",
+          "capacitated matching",
+          "C++20 concurrency"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

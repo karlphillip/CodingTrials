@@ -8,8 +8,8 @@ from .core.catalog import ROOT
 
 CHALLENGE_FIVE = ("challenge-5", "challenge-5-calibration")
 PIPELINES = ("challenge-6", "challenge-6.1")
-FULL_COLLECTIONS = ("challenge-5", *PIPELINES, "challenge-7")
-COLLECTION = (*CHALLENGE_FIVE, *PIPELINES, "challenge-7", "challenge-8-pilot")
+FULL_COLLECTIONS = ("challenge-5", *PIPELINES, "challenge-7", "challenge-8")
+COLLECTION = (*CHALLENGE_FIVE, *PIPELINES, "challenge-7", "challenge-8-pilot", "challenge-8")
 TWO_ROUND = ("challenge-4", "challenge-5-pilot", *COLLECTION)
 LEVELS = ("intermediate", "advanced", "expert", "challenge")
 
