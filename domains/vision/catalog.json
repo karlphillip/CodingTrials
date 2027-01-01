@@ -1440,6 +1440,120 @@
         "data_format": "json-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CV-091",
+      "title": "Closed-loop flow correction",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [
+        "challenge-9-pilot"
+      ],
+      "goal": "Recover a temporally consistent path from noisy images.",
+      "expected_result": "Check block motion measurements, path costs and optimal sequence counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "closed-loop-flow-correction",
+        "task_type": "implementation",
+        "skills": [
+          "block motion",
+          "OpenCV absdiff",
+          "temporal inference"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-092",
+      "title": "Piecewise stereo surface recovery",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Recover a temporally consistent path from noisy images.",
+      "expected_result": "Check stereo reconstruction measurements, path costs and optimal sequence counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "piecewise-stereo-surface-recovery",
+        "task_type": "implementation",
+        "skills": [
+          "stereo reconstruction",
+          "OpenCV integral",
+          "temporal inference"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-093",
+      "title": "Rolling boresight estimation",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Recover a temporally consistent path from noisy images.",
+      "expected_result": "Check camera calibration measurements, path costs and optimal sequence counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "rolling-boresight-estimation",
+        "task_type": "implementation",
+        "skills": [
+          "camera calibration",
+          "OpenCV moments",
+          "temporal inference"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CV-094",
+      "title": "Occluded component association",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Recover a temporally consistent path from noisy images.",
+      "expected_result": "Check target reacquisition measurements, path costs and optimal sequence counts.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "occluded-component-association",
+        "task_type": "implementation",
+        "skills": [
+          "target reacquisition",
+          "OpenCV connectedComponentsWithStats",
+          "temporal inference"
+        ],
+        "runtime": "python311-opencv",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

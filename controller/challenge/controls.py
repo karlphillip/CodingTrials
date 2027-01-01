@@ -22,7 +22,7 @@ from ..core.catalog import CORE, DEV, ROOT, TOTAL
 from ..scope import CHALLENGES
 from ..catalog import COLLECTION
 from ..collection_tasks import IDS as COLLECTION_IDS
-from .. import composition, interactions, pipelines, systems
+from .. import composition, interactions, pipelines, stress, systems
 
 RECEIPTS = ROOT / "checks" / "challenge"
 
@@ -40,7 +40,9 @@ def source_id(profile):
             paths.append(ROOT / "controller" / "interactions.py")
         if profile in (composition.PACK, composition.Revised.PACK):
             paths.append(ROOT / "controller" / "composition.py")
-        if profile in (systems.PACK, interactions.PACK, composition.PACK, composition.Revised.PACK):
+        if profile == stress.PACK:
+            paths.append(ROOT / "controller" / "stress.py")
+        if profile in (systems.PACK, interactions.PACK, composition.PACK, composition.Revised.PACK, stress.PACK):
             builder = "systems.py"
         paths.append(ROOT / "controller" / builder)
     if profile == "challenge-5-pilot" or profile in COLLECTION:
@@ -69,7 +71,7 @@ def baseline(indices):
 def validate(t, record):
     need(set(record) == {"reference", "starter", *t.controls}, "Missing controls for " + t.id)
     strict = any(t.id in ids for ids in (COLLECTION_IDS, pipelines.IDS, systems.IDS,
-                                         interactions.IDS, composition.IDS))
+                                         interactions.IDS, composition.IDS, stress.IDS))
     if strict:
         need(len(t.controls) == 4 and "alternate" in t.controls, "Expected two solutions and three faults")
     for name, builds in record.items():

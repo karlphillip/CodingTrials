@@ -41,3 +41,9 @@ data = json.load(sys.stdin)
 assert data["projects"] == data["trials"] == 32 and data["repeats"] == 1
 assert collections.Counter(t["domain"] for t in data["tasks"]) == {"Python":8, "C++":8, "Vision":8, "Graphics":8}
 '
+"$root/controller.sh" list --profile challenge-9-pilot --json | python3 -c '
+import collections, json, sys
+data = json.load(sys.stdin)
+assert data["projects"] == data["trials"] == 16 and data["repeats"] == 1
+assert collections.Counter(t["domain"] for t in data["tasks"]) == {"Python":4, "C++":4, "Vision":4, "Graphics":4}
+'

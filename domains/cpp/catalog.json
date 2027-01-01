@@ -1509,6 +1509,120 @@
         "data_format": "length-prefixed-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CP-091",
+      "title": "Atomic transfers under contention",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [
+        "challenge-9-pilot"
+      ],
+      "goal": "Implement the service and optimize contiguous trace segments.",
+      "expected_result": "Verify optimistic commit and concurrent progress with callbacks and trace optimization.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "atomic-transfers-under-contention",
+        "task_type": "implementation",
+        "skills": [
+          "optimistic commit",
+          "concurrent progress",
+          "cyclic segmentation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-092",
+      "title": "Overlapping cache generations",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement the service and optimize contiguous trace segments.",
+      "expected_result": "Verify shared futures and concurrent progress with callbacks and trace optimization.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "overlapping-cache-generations",
+        "task_type": "implementation",
+        "skills": [
+          "shared futures",
+          "concurrent progress",
+          "cyclic segmentation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-093",
+      "title": "Reserved queue rollbacks",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement the service and optimize contiguous trace segments.",
+      "expected_result": "Verify move-only ownership and concurrent progress with callbacks and trace optimization.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "reserved-queue-rollbacks",
+        "task_type": "implementation",
+        "skills": [
+          "move-only ownership",
+          "concurrent progress",
+          "cyclic segmentation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CP-094",
+      "title": "Out-of-order completion fences",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement the service and optimize contiguous trace segments.",
+      "expected_result": "Verify ordered publication and concurrent progress with callbacks and trace optimization.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "out-of-order-completion-fences",
+        "task_type": "implementation",
+        "skills": [
+          "ordered publication",
+          "concurrent progress",
+          "cyclic segmentation"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

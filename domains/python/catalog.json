@@ -1430,6 +1430,120 @@
         "data_format": "json-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "PY-091",
+      "title": "Rank aggregation with retractions",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [
+        "challenge-9-pilot"
+      ],
+      "goal": "Reconstruct the stream, compute exact results and audit every prefix.",
+      "expected_result": "Check decoding, subset optimization and prefix statistics.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "rank-aggregation-with-retractions",
+        "task_type": "implementation",
+        "skills": [
+          "subset optimization",
+          "stream reconstruction",
+          "online order statistics"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-092",
+      "title": "Expiring network connectivity",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the stream, compute exact results and audit every prefix.",
+      "expected_result": "Check decoding, offline dynamic connectivity and prefix statistics.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "expiring-network-connectivity",
+        "task_type": "implementation",
+        "skills": [
+          "offline dynamic connectivity",
+          "stream reconstruction",
+          "online order statistics"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-093",
+      "title": "Parallel-link procurement",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the stream, compute exact results and audit every prefix.",
+      "expected_result": "Check decoding, minimum forest multiplicity and prefix statistics.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "parallel-link-procurement",
+        "task_type": "implementation",
+        "skills": [
+          "minimum forest multiplicity",
+          "stream reconstruction",
+          "online order statistics"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-094",
+      "title": "Branching range updates",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the stream, compute exact results and audit every prefix.",
+      "expected_result": "Check decoding, persistent range moments and prefix statistics.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "branching-range-updates",
+        "task_type": "implementation",
+        "skills": [
+          "persistent range moments",
+          "stream reconstruction",
+          "online order statistics"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

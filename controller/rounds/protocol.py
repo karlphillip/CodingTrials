@@ -8,7 +8,7 @@ from bench.tasks import fingerprint
 from engineering import evaluate, run
 from tools import operations as ops
 from tools.operations import need
-from tools.releases import two_round_id, pilot_id, scoring_id, pipeline_id, revised_pipeline_id, systems_id, interaction_id, composition_id
+from tools.releases import two_round_id, pilot_id, scoring_id, pipeline_id, revised_pipeline_id, systems_id, interaction_id, composition_id, revised_composition_id
 
 from . import config
 from .. import catalog, collection, frontier, pilot, protocol as legacy, scope, seeds
@@ -61,7 +61,8 @@ def settings(domain, smoke, context, windows, image, python, profile=frontier.PA
     code = {frontier.PACK: two_round_id(source), pilot.PACK: pilot_id(source),
             "challenge-6": pipeline_id(source), "challenge-6.1": revised_pipeline_id(source),
             "challenge-7": systems_id(source), "challenge-8-pilot": interaction_id(source),
-            "challenge-8": composition_id(source), "challenge-8.1": source}.get(profile, scoring_id(source))
+            "challenge-8": composition_id(source), "challenge-8.1": revised_composition_id(source),
+            catalog.STRESS: source}.get(profile, scoring_id(source))
     tasks = [core.descriptor(t) for t in items]
     if profile != frontier.PACK:
         records = scope.metadata(profile)
@@ -75,7 +76,7 @@ def settings(domain, smoke, context, windows, image, python, profile=frontier.PA
                 generation_seeds=seeds.policy(order, "distinct"), retry_seed="repair-index-1-based",
                 temperature=0.2, context=context, windows=windows, gpu_sampling="auto",
                 telemetry="device-v1", round1=dict(max_tokens=TOKENS, timeout_s=SECONDS),
-                round2=dict(max_tokens=None, deadline_s=SECONDS, eligibility="strict-failure",
+                round2=dict(max_tokens=None, deadline_s=catalog.recovery_seconds(profile), eligibility="strict-failure",
                             feedback="development-only", selection="first-strict-pass"))
 
 
@@ -95,7 +96,7 @@ def validate(m):
 
 def match(m, reference):
     p = m["protocol"]
-    full_pilot = (p["pack"] in (pilot.PACK, "challenge-5-calibration", "challenge-8-pilot") and
+    full_pilot = (p["pack"] in (*catalog.PILOT_SIZES, "challenge-5-calibration") and
                   p["domain"] == "all" and not p["smoke"])
     need((p["ranked"] or full_pilot) and m["protocol_id"] == reference["protocol_id"],
          "Match requires the identical full two-round protocol")

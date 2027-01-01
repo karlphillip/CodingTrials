@@ -1445,6 +1445,120 @@
         "data_format": "length-prefixed-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CG-091",
+      "title": "Clipped homogeneous footprints",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [
+        "challenge-9-pilot"
+      ],
+      "goal": "Implement a fixed-point renderer with temporal reprojection.",
+      "expected_result": "Check each pixel after homogeneous clipping and temporal reconstruction.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "clipped-homogeneous-footprints",
+        "task_type": "implementation",
+        "skills": [
+          "homogeneous clipping",
+          "temporal reconstruction",
+          "local contrast"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-092",
+      "title": "Perspective depth arbitration",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement a fixed-point renderer with temporal reprojection.",
+      "expected_result": "Check each pixel after perspective-correct interpolation and temporal reconstruction.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "perspective-depth-arbitration",
+        "task_type": "implementation",
+        "skills": [
+          "perspective-correct interpolation",
+          "temporal reconstruction",
+          "local contrast"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-093",
+      "title": "Subpixel shadow receivers",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement a fixed-point renderer with temporal reprojection.",
+      "expected_result": "Check each pixel after percentage-closer filtering and temporal reconstruction.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "subpixel-shadow-receivers",
+        "task_type": "implementation",
+        "skills": [
+          "percentage-closer filtering",
+          "temporal reconstruction",
+          "local contrast"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-094",
+      "title": "Morton occlusion traversal",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Implement a fixed-point renderer with temporal reprojection.",
+      "expected_result": "Check each pixel after hierarchical depth queries and temporal reconstruction.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "morton-occlusion-traversal",
+        "task_type": "implementation",
+        "skills": [
+          "hierarchical depth queries",
+          "temporal reconstruction",
+          "local contrast"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

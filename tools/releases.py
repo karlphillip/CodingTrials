@@ -24,6 +24,33 @@ TWO_ROUND_BY_SOURCE = {
 }
 
 EVALUATOR_BY_SOURCE = {
+    # Challenge 9 pilot. Prior tasks and worker controls are unchanged.
+    "b400ae36db04c390f77780d2b0ffa4738702df962fe5cfc004b0145505ed721f":
+        "6c7b831d2204e36641caa808b1b5b6bec5077318da1c0a9347fdc2373e575e67",
+    "b87f57c5a4d4c1acd3a402cc35daa31ccfd906f55feed51de70c35cec6f2eed3":
+        "9572cd424052da075a4f1fb3a1aaff321be3a919ea0aa587eb93da44a53389bc",
+    "3fc00fdaea213f377113d34e72006e0416a68f7f6d6ecd1f7c565d1ef1a8fbf7":
+        "3708f9e4dabd74e5eb91ad9141a4705a3ed07bc22a8527a925fd6185cba2fb4f",
+    "fc43ec101d1c30885655972a05bdce0de0a6eac4c13783408ce1b024ef7a9f59":
+        "f72e3d137652426c9673b7f9d8ef7f8111f9a137161d948316f20357267a7bef",
+    "ae3f7c2e4369f210f894e7c48cb8ddee7016fd457c963b26ca6b8e455cbea8c1":
+        "8cbabb6add00adcaffb85c51e205d9a969d299c0fb56509c1801910e36da041a",
+    "dc60385f64e4cfcb38263912925f0e6b54a997e3024d971fbb627e6a234a9a11":
+        "a7c9df08ac7eef4694a7abc7b42ea00b42677f6cd30ce3045e2ae6e6c8232802",
+    "0c37446baee3de08414a38f165dc9c7c8458b06c1bd70ec645bd22cfa83373bb":
+        "ec297bff51d48dc6d047356c8b4129fd653a4be8cdb5a58a1e802d777d7925b1",
+    "f062c060dad14861a616f05b53f3d4c3e00edb1d5fd4f14cdd5519c928c6ebcb":
+        "8656f2c664dbd08e5545db19a0bd9855d8244f869b2a5e0872b58cf548831991",
+    "87cfe4ff017878a330b72121d350a60c48606b3551d9b825abb46d1630c7b684":
+        "a5cf0caa187336f97eda9c0ed2310e2c8d9a95e3f357937d9175efa2680e31d1",
+    "ae99736f2e9b30ab6ee921792d4f7bc8d1cab98911716dca65fc4fe3d4cba049":
+        "46bb36bc60a55668fced6eb84353a7c010f5212eab8d7600ca85c7952bbac962",
+    "185af06136c484c85a0277b028e497a87b023db8282027eb1d024f52d82755ec":
+        "c6046b5f96592a73c75cb1d7c5cb70be4366ce300f9bf5697db0c030f153f301",
+    "257130e04953e2b6eaf664fd70b5095179a2e00ff983ec8a2b854bd6dfc9d834":
+        "0634e351346a54db327a1712da70b1edb096240ca51767cd2f6778ca46a94449",
+    "b69c3f79fa95d1dad5ee5686d318026cc334cf6554b53f97c923c55327b6a021":
+        "997d55f8ae390115a33fc41ba59c8a23945d3825a7f7b852fc4ae0764c78397e",
     # Challenge 8.1. Prior tasks and worker controls are unchanged.
     "e1ab214c17455ef781b4dfc6927b8bd5f7c1f4fabb7d32ad6b62c0f238259329":
         "6c7b831d2204e36641caa808b1b5b6bec5077318da1c0a9347fdc2373e575e67",
@@ -216,9 +243,16 @@ PILOT_BY_SOURCE = {
 }
 
 
+def revised_composition_id(source):
+    """Preserve prior identities for the exact Challenge 9 pilot addition."""
+    if source == "f9b2c5652cdcefd5ada402d07597471f6657e86699ad2276c397570000cc40f6":
+        return "bac2544d4018e449b74c13a27676faf6a485316353b62308258c284cea231be3"
+    return source
+
+
 def composition_id(source):
     """Preserve prior identities for the exact Challenge 8.1 addition."""
-    if source == "bac2544d4018e449b74c13a27676faf6a485316353b62308258c284cea231be3":
+    if revised_composition_id(source) == "bac2544d4018e449b74c13a27676faf6a485316353b62308258c284cea231be3":
         return "852b27317390cdb1bcb490af69de66f50573c968ea999a1f48c93c2c6097908e"
     return source
 

@@ -5,7 +5,7 @@ from tools.operations import need
 
 from .. import scope
 from ..core.results import read, rows_from
-from . import attempt, protocol
+from . import attempt
 
 
 def persist(folder, project):
@@ -13,7 +13,8 @@ def persist(folder, project):
     write_json(path, dict(project=project, digest=fingerprint(project)))
 
 
-def validate(task, model, item):
+def validate(task, model, item, settings):
+    deadline = settings["round2"]["deadline_s"]
     calls = item["attempts"]
     need(item["id"] == task.id and calls, "Wrong task record")
     previous = 0
@@ -27,7 +28,8 @@ def validate(task, model, item):
             previous = call["offset_s"] + call["reply"]["generation_s"] + call.get("grade_s", 0)
         else:
             need(call["offset_s"] == 0, "Invalid opening request")
-        need(call["timeout_s"] == protocol.SECONDS - call["offset_s"], "Changed deadline")
+        limit = deadline if i else settings["round1"]["timeout_s"]
+        need(call["timeout_s"] == limit - call["offset_s"], "Changed deadline")
         attempt.verify(task, model, calls[:i], call)
     if "round1_s" in item:
         need(item["round1_s"] == calls[0]["reply"]["generation_s"] + calls[0]["grade_s"],
@@ -43,7 +45,7 @@ def validate(task, model, item):
             need(item["round2_s"] is None, "Successful first round must skip round two")
         else:
             need(item["round2_s"]+1e-6 >= previous and
-                 (item["round2_s"] >= protocol.SECONDS or
+                 (item["round2_s"] >= deadline or
                   len(calls) > 1 and calls[-1]["status"] in ("pass", "generation_timeout")),
                  "Timed round stopped early")
 
@@ -62,7 +64,7 @@ def checkpoints(folder, m, *, complete=False):
         item = record["project"]
         need(fingerprint(item) == record["digest"] and item["manifest"] == binding,
              "Changed checkpoint evidence")
-        validate(tasks[key], m["model"], item)
+        validate(tasks[key], m["model"], item, p)
         out.append(item)
         need(item["complete"] or not complete and len(out) == len(found), "Unfinished project")
     need(not complete or len(out) == len(tasks), "Incomplete run")

@@ -25,7 +25,9 @@ def solve(task, m, folder, item, session):
             data = attempt.body(task, m["model"], calls)
             digest = fingerprint(data)
             offset = time.monotonic()-start if calls else 0
-            remaining = protocol.SECONDS-offset
+            budget = (m["protocol"]["round2"]["deadline_s"] if calls
+                      else m["protocol"]["round1"]["timeout_s"])
+            remaining = budget - offset
             if remaining <= 0:
                 break
             reply = attempt.sample(m, data, remaining)

@@ -83,6 +83,38 @@ Use the first **scored** folder as `--match RUN_FOLDER` for each later scored ru
 
 For an effort experiment, first run High and then change only the effort to X-High in the serving UI if supported. Keep the actual model, version, context, drafting, loop setting, picture input, software, machine, display configuration, power and other sampling settings fixed. For X-High use `--match PATH_TO_HIGH --effort-only`. This checks recorded settings, requires known values and rejects unchanged effort. The same models can be included in the wider dashboard. Inspect per-project wins, losses, truncations, timed recoveries, elapsed and model time. A larger final score may reflect both speed and reasoning. Compare budgeted success separately.
 
+## Challenge 9 pilot
+
+Select `challenge-9-pilot` for 16 unranked projects. Each has three editable files, four development cases and 24 withheld cases. The primary metric is Round 1 accuracy. The controller also reports recoveries, final accuracy, last-attempt failures, hidden rejections and perfect domains. Keep the pilot separate from ranked runs.
+
+| Suffix | Python | Concurrent C++20 | Vision with OpenCV | Graphics with C++20 |
+| --- | --- | --- | --- | --- |
+| 091 | Preference ranking with retractions | Optimistic transfers | Block motion and drift | Homogeneous clipping |
+| 092 | Expiring links | Shared futures across cache generations | Stereo surfaces | Perspective depth and color |
+| 093 | Minimum forest counts | Bounded queues and rollback | Boresight correction | Subpixel filtered shadows |
+| 094 | Persistent range updates | Ordered publication after exceptions | Occluded targets | Morton traversal with a query limit |
+
+**Round 1** allows 16,384 completion tokens and a 360-second timeout. Each strict miss gets **one 300-second Round 2 window** shared by all repairs, including feedback construction, grading and checkpointing. Downtime counts against a started window. A reply received before expiry may finish grading afterwards. A reply received at or after the deadline cannot score. The controller omits the Round 2 token cap. Previous profiles keep their original budgets and protocols.
+
+The driver shows isolated masks in development examples and combines them in larger cases. A mask is a literal value. For example, flags 5 activates masks 1, 4 and 5. The Python problems include ranking up to 15 items and branching updates to arrays of up to 67,601 elements. Concurrent services must permit progress while a callback is paused. The graphics pyramid limits reads to 341 per frame. Public failure details identify the affected stage when available. Withheld cases provide no repair details.
+
+From the project directory with the selected model ready, run each command in order. Stop if a command fails.
+
+```powershell
+.\controller.cmd setup --profile challenge-9-pilot --jobs 2
+.\controller.cmd doctor --profile challenge-9-pilot --require-ready
+.\controller.cmd benchmark ModelA --profile challenge-9-pilot --config model.local.json --plan
+```
+
+Check for 16 controls, 16 projects, one repeat, `ranked: false`, `smoke: false`, `round2.deadline_s: 300` and zero requests. Choose a fresh label and use it consistently.
+
+```powershell
+.\controller.cmd benchmark ModelA --profile challenge-9-pilot --config model.local.json
+.\controller.cmd threadcheck --profile challenge-9-pilot --repeats 3 --replay runs/v5/challenge-9-pilot/ModelA-all-projects
+```
+
+The dashboard is in the replay directory. ThreadSanitizer checks the known race, both controls and any passing submitted solutions for CP-091 through CP-094. It does not change benchmark scores. Add `--match runs/v5/challenge-9-pilot/ModelA-all-projects` to the second model's plan and run to compare full pilots. Use a new label. The profiles are opt-in. The default benchmark is unchanged.
+
 ## Challenge 8.1
 
 Use `--profile challenge-8.1` throughout the Challenge 8 commands below with a fresh label. The 32 projects retain the original scoring, cases, solutions and budgets. Prompts now use literal masks 1, 2 and 4 with an example of a combined mask. CG-089 specifies the intensity values selected from the cumulative histogram. The two profiles have independent receipts and protocol IDs. Use `challenge-8` when resuming an existing run, replaying its solutions or comparing with an original 8.0 run.

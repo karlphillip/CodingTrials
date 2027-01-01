@@ -301,8 +301,59 @@ class Rounds(unittest.TestCase):
     def test_composition_revised_roundtrip(self):
         self.collection_roundtrip("challenge-8.1", "Challenge 8.1", "CP-090")
 
+    def test_pilot_retries_share_five_minutes(self):
+        self.enterContext(patch.object(protocol, "COLLECTION_RUNS", self.home))
+        args = self.args("--profile", "challenge-9-pilot")
+        _, folder, _ = protocol.plan(args)
+        t, = scope.projects("python", True, args.profile)
+        self.fake = mock_worker([t])
+        now = [0.]
+
+        def repair():
+            now[0] += 190.
+            return answer(t, False)
+
+        def late():
+            now[0] += 110.
+            return answer(t)
+
+        self.queue = [answer(t, False), repair, late]
+        with patch.object(runner.time, "monotonic", side_effect=lambda: now[0]):
+            runner.benchmark(args)
+        self.assertEqual([timeout for timeout, _ in self.sent], [360, 300, 110])
+        _, rows, _ = report.load(folder)
+        self.assertEqual(rows[0]["requests"]["3"]["status"], "generation_timeout")
+        self.assertEqual(rows[0]["assisted"]["status"], "deadline")
+        path = folder/"answers"/(t.id+".json")
+        edited = read(path)
+        edited["project"]["attempts"][1]["timeout_s"] = 360
+        edited["digest"] = fingerprint(edited["project"])
+        write_json(path, edited)
+        with self.assertRaisesRegex(ValueError, "Changed deadline"):
+            report.load(folder)
+
+    def test_pilot_resume_at_five_minutes(self):
+        self.enterContext(patch.object(protocol, "COLLECTION_RUNS", self.home))
+        args = self.args("--profile", "challenge-9-pilot")
+        _, folder, _ = protocol.plan(args)
+        t, = scope.projects("python", True, args.profile)
+        self.fake = mock_worker([t])
+        self.queue = [answer(t, False), InfrastructureError("interrupted")]
+        with self.assertRaises(InfrastructureError):
+            runner.benchmark(args)
+        started = read(folder/"answers"/(t.id+".json"))["project"]["repair_started"]
+        with patch.object(runner.time, "time", return_value=started+305):
+            runner.benchmark(self.args("--profile", "challenge-9-pilot", "--resume"))
+        self.assertEqual(len(self.sent), 2)
+        _, rows, stats = report.load(folder)
+        self.assertEqual(stats["sessions"], 2)
+        self.assertEqual(rows[0]["assisted"]["status"], "deadline")
+
+    def test_stress_pilot_roundtrip(self):
+        self.collection_roundtrip("challenge-9-pilot", "Challenge 9 pilot", "CP-094", ranked=False)
+
     def collection_roundtrip(self, pack, title, example, *, ranked=True):
-        total = 32 if ranked else 8
+        total = 16 if pack == "challenge-9-pilot" else 32 if ranked else 8
         self.enterContext(patch.object(protocol, "COLLECTION_RUNS", self.home))
         items = scope.projects("all", profile=pack)
         tasks = {t.id: t for t in items}
@@ -319,11 +370,11 @@ class Rounds(unittest.TestCase):
         self.assertTrue(self.sent[1][1]["messages"][-1]["content"].startswith("Review your solution"))
         _, _, stats = report.load(folder)
         portable = csv_report.read_trials(folder/"trials.csv")
-        if pack in ("challenge-7", "challenge-8-pilot", "challenge-8", "challenge-8.1"):
+        if pack in ("challenge-7", "challenge-8-pilot", "challenge-8", "challenge-8.1", "challenge-9-pilot"):
             self.assertEqual(stats["attempt_outcomes"]["round1"], {"pass": total - 1, "wrong_answer": 1})
             self.assertEqual(stats["attempt_outcomes"]["last_attempt"], {"pass": total})
             self.assertIn(f"Last attempt outcomes · pass {total}", report.lines(stats))
-        if pack in ("challenge-6", "challenge-6.1", "challenge-7", "challenge-8-pilot", "challenge-8", "challenge-8.1"):
+        if pack in ("challenge-6", "challenge-6.1", "challenge-7", "challenge-8-pilot", "challenge-8", "challenge-8.1", "challenge-9-pilot"):
             text = report.lines(stats)
             self.assertIn("Round 1 perfect domains", text)
             self.assertIn("Final perfect domains · C++, Graphics, Python, Vision", text)
@@ -334,6 +385,12 @@ class Rounds(unittest.TestCase):
             totals = run["overall"]
             self.assertEqual((totals["round1"],totals["recovered"],totals["final"]), (total - 1, 1, total))
         page = (folder/"report.html").read_text()
+        limit = 300 if pack == "challenge-9-pilot" else 360
+        self.assertEqual(self.sent[0][0], 360)
+        self.assertLessEqual(self.sent[1][0], limit)
+        for html in (page, view.render(dict(runs=[portable],csv=True))):
+            self.assertIn(f"{limit} s per miss", html)
+            self.assertIn(f"{limit}-second recovery window", html)
         self.assertIn(f"Round 1 {total-1}/{total}", page)
         self.assertIn(f"Final {total}/{total}", page)
         self.assertIn("Development passes rejected by hidden checks 1", page)
