@@ -295,6 +295,12 @@ class Rounds(unittest.TestCase):
     def test_interaction_pilot_roundtrip(self):
         self.collection_roundtrip("challenge-8-pilot", "Challenge 8 pilot", "CP-082", ranked=False)
 
+    def test_composition_roundtrip(self):
+        self.collection_roundtrip("challenge-8", "Challenge 8", "CP-090")
+
+    def test_composition_revised_roundtrip(self):
+        self.collection_roundtrip("challenge-8.1", "Challenge 8.1", "CP-090")
+
     def collection_roundtrip(self, pack, title, example, *, ranked=True):
         total = 32 if ranked else 8
         self.enterContext(patch.object(protocol, "COLLECTION_RUNS", self.home))
@@ -313,11 +319,11 @@ class Rounds(unittest.TestCase):
         self.assertTrue(self.sent[1][1]["messages"][-1]["content"].startswith("Review your solution"))
         _, _, stats = report.load(folder)
         portable = csv_report.read_trials(folder/"trials.csv")
-        if pack in ("challenge-7", "challenge-8-pilot"):
+        if pack in ("challenge-7", "challenge-8-pilot", "challenge-8", "challenge-8.1"):
             self.assertEqual(stats["attempt_outcomes"]["round1"], {"pass": total - 1, "wrong_answer": 1})
             self.assertEqual(stats["attempt_outcomes"]["last_attempt"], {"pass": total})
             self.assertIn(f"Last attempt outcomes · pass {total}", report.lines(stats))
-        if pack in ("challenge-6", "challenge-6.1", "challenge-7", "challenge-8-pilot"):
+        if pack in ("challenge-6", "challenge-6.1", "challenge-7", "challenge-8-pilot", "challenge-8", "challenge-8.1"):
             text = report.lines(stats)
             self.assertIn("Round 1 perfect domains", text)
             self.assertIn("Final perfect domains · C++, Graphics, Python, Vision", text)

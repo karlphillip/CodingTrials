@@ -1210,6 +1210,241 @@
         "data_format": "length-prefixed-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "CG-083",
+      "title": "Depth-gated splat reconstruction",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "goal": "Render the scene, then resolve the sequence.",
+      "expected_result": "Check each pixel after splat rasterization and median hole filling.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "depth-gated-splat-reconstruction",
+        "task_type": "implementation",
+        "skills": [
+          "splat rasterization",
+          "median hole filling",
+          "integer geometry"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-084",
+      "title": "Relief mapping with temporal rejection",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Render the scene, then resolve the sequence.",
+      "expected_result": "Check each pixel after height field rays and history clamping.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "relief-mapping-with-temporal-rejection",
+        "task_type": "implementation",
+        "skills": [
+          "height field rays",
+          "history clamping",
+          "integer geometry"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-085",
+      "title": "Winding stencil distance field",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Render the scene, then resolve the sequence.",
+      "expected_result": "Check each pixel after path winding and signed distance transform.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "winding-stencil-distance-field",
+        "task_type": "implementation",
+        "skills": [
+          "path winding",
+          "signed distance transform",
+          "integer geometry"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-086",
+      "title": "Layered fog and persistent glow",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Render the scene, then resolve the sequence.",
+      "expected_result": "Check each pixel after volume attenuation and space-time propagation.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "layered-fog-and-persistent-glow",
+        "task_type": "implementation",
+        "skills": [
+          "volume attenuation",
+          "space-time propagation",
+          "integer geometry"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-087",
+      "title": "Cube lookup and panel quantization",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Render the scene, then resolve the sequence.",
+      "expected_result": "Check each pixel after cubemap coordinates and error diffusion.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "cube-lookup-and-panel-quantization",
+        "task_type": "implementation",
+        "skills": [
+          "cubemap coordinates",
+          "error diffusion",
+          "integer geometry"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-088",
+      "title": "Stroke islands and geodesic falloff",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Render the scene, then resolve the sequence.",
+      "expected_result": "Check each pixel after capsule coverage and multi-source traversal.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "stroke-islands-and-geodesic-falloff",
+        "task_type": "implementation",
+        "skills": [
+          "capsule coverage",
+          "multi-source traversal",
+          "integer geometry"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-089",
+      "title": "Fractional mip samples and local exposure",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Render the scene, then resolve the sequence.",
+      "expected_result": "Check each pixel after trilinear sampling and weighted histograms.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "fractional-mip-samples-and-local-exposure",
+        "task_type": "implementation",
+        "skills": [
+          "trilinear sampling",
+          "weighted histograms",
+          "integer geometry"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "CG-090",
+      "title": "Horizon occlusion and panorama seams",
+      "language": "cpp",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Render the scene, then resolve the sequence.",
+      "expected_result": "Check each pixel after screen-space occlusion and path min-marginals.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "horizon-occlusion-and-panorama-seams",
+        "task_type": "implementation",
+        "skills": [
+          "screen-space occlusion",
+          "path min-marginals",
+          "integer geometry"
+        ],
+        "runtime": "cpp20",
+        "data_format": "length-prefixed-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

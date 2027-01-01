@@ -83,6 +83,46 @@ Use the first **scored** folder as `--match RUN_FOLDER` for each later scored ru
 
 For an effort experiment, first run High and then change only the effort to X-High in the serving UI if supported. Keep the actual model, version, context, drafting, loop setting, picture input, software, machine, display configuration, power and other sampling settings fixed. For X-High use `--match PATH_TO_HIGH --effort-only`. This checks recorded settings, requires known values and rejects unchanged effort. The same models can be included in the wider dashboard. Inspect per-project wins, losses, truncations, timed recoveries, elapsed and model time. A larger final score may reflect both speed and reasoning. Compare budgeted success separately.
 
+## Challenge 8.1
+
+Use `--profile challenge-8.1` throughout the Challenge 8 commands below with a fresh label. The 32 projects retain the original scoring, cases, solutions and budgets. Prompts now use literal masks 1, 2 and 4 with an example of a combined mask. CG-089 specifies the intensity values selected from the cumulative histogram. The two profiles have independent receipts and protocol IDs. Use `challenge-8` when resuming an existing run, replaying its solutions or comparing with an original 8.0 run.
+
+The bounded seven-element Python tasks permit enumeration. The concurrent service tests allow coarse locking where it satisfies the contract. Interpret these scores as functional correctness on those workloads. They do not measure scaling or throughput.
+
+## Challenge 8
+
+Use `--profile challenge-8` for 32 ranked projects with two editable files apiece. The eight pilot projects keep their own profile and receipts. Only a full run of the new collection is ranked. Each project has four development cases and 24 withheld cases. The primary metric is Round 1 accuracy. The report also shows recovery, final solves, failure types and perfect domains.
+
+| Suffix | Python | C++20 | Vision with OpenCV | Graphics with C++20 |
+| --- | --- | --- | --- | --- |
+| 083 | Timetables and express passes | Optimistic edits and median partitions | Stabilization with drift | Depth-gated splats |
+| 084 | Rotating multicover | Ordered futures and nested matches | Paired component tracking | Relief mapping and reprojection |
+| 085 | Antiparallel cuts | Recursive listeners and parity components | Panoramic ridge tracking | Winding stencil distance fields |
+| 086 | Shift register parsing | Pinned LRU and order statistics | Distance-map focus changes | Layered fog and persistent glow |
+| 087 | Expiring preferences | Dependency cancellation and oscillations | Silhouette spans | Cubemap error diffusion |
+| 088 | Dual crane trajectories | Range leases and circular placement | Closed-loop orientation | Stroke coverage and falloff |
+| 089 | Wrapping rectangles | Branching undo and mirrored motifs | Palette eviction | Mip sampling and local exposure |
+| 090 | Backbone auctions | Parallel exceptions and dispatch | Coherent seams | Ambient occlusion and seams |
+
+The driver checks both processing stages. Public development cases report raw observations, so a failed pixel comparison can identify the frame, coordinates, expected value and actual value. Large examples in the prompt are abbreviated. Withheld cases check both stages with compact integer summaries. A development pass followed by a withheld failure prompts a general review and reveals no withheld values. Earlier profiles keep their original diagnostics.
+
+Round 1 allows 16,384 completion tokens and 360 seconds. A strict failure opens a separate 360-second repair window without a controller token cap. A generation timeout means there was no timely answer to grade. Interpret it separately from a completed answer with wrong output. Difficulty goals are calibration targets. The grader awards every strict pass.
+
+Load the intended model, check the configuration file and choose a fresh label. Stop if a command fails.
+
+```powershell
+.\controller.cmd list --profile challenge-8
+.\controller.cmd setup --profile challenge-8 --jobs 2
+.\controller.cmd doctor --profile challenge-8 --require-ready
+.\controller.cmd benchmark ModelA --profile challenge-8 --config model.local.json --plan
+.\controller.cmd benchmark ModelA --profile challenge-8 --config model.local.json
+.\controller.cmd threadcheck --profile challenge-8 --repeats 3 --replay runs/v5/challenge-8/ModelA-all-projects
+```
+
+Check for 32 verified controls. The plan should show 32 projects, one repeat, `ranked: true`, `smoke: false` and zero requests. The benchmark writes `report.html` in the replay directory and a private ZIP beside it. To compare a second contestant use a new label and add `--match runs/v5/challenge-8/ModelA-all-projects` to both benchmark commands. The pilot has a different protocol and cannot serve as a matched reference.
+
+ThreadSanitizer checks the known race first, then both controls and any passing submitted solutions for CP-083 through CP-090. It makes no model requests and leaves scores unchanged. Observed passes apply to the schedules exercised. Missing passing submissions are explicitly skipped. Developers can run the bundled examples alone with `./controller.sh native-controls --profile challenge-8` and `./controller.sh threadcheck --profile challenge-8 --native --repeats 3`. These native commands create no Docker receipt.
+
 ## Challenge 8 pilot
 
 Use `--profile challenge-8-pilot` for **eight unranked projects**, two per domain. The default profile and earlier runs stay unchanged. Each project has two editable files. The locked driver checks intermediate results as well as final outputs. Round 1 remains the primary measure. It allows 16,384 completion tokens and 360 seconds. A strict failure opens a separate 360-second repair window with development feedback only.

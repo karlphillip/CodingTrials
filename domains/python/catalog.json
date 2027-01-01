@@ -1195,6 +1195,241 @@
         "data_format": "json-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "PY-083",
+      "title": "Timetables with an express pass",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "goal": "Reconstruct the state and solve the exact optimization problem.",
+      "expected_result": "Check replay state and exact time-dependent paths results.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "timetables-with-an-express-pass",
+        "task_type": "implementation",
+        "skills": [
+          "event replay",
+          "time-dependent paths",
+          "tie handling"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-084",
+      "title": "Rotating coverage bids",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the state and solve the exact optimization problem.",
+      "expected_result": "Check replay state and exact multicover results.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "rotating-coverage-bids",
+        "task_type": "implementation",
+        "skills": [
+          "event replay",
+          "multicover",
+          "tie handling"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-085",
+      "title": "Antiparallel cut certificates",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the state and solve the exact optimization problem.",
+      "expected_result": "Check replay state and exact constrained cuts results.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "antiparallel-cut-certificates",
+        "task_type": "implementation",
+        "skills": [
+          "event replay",
+          "constrained cuts",
+          "tie handling"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-086",
+      "title": "Shift register expressions",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the state and solve the exact optimization problem.",
+      "expected_result": "Check replay state and exact interval parsing results.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "shift-register-expressions",
+        "task_type": "implementation",
+        "skills": [
+          "event replay",
+          "interval parsing",
+          "tie handling"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-087",
+      "title": "Expiring preferences",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the state and solve the exact optimization problem.",
+      "expected_result": "Check replay state and exact rank aggregation results.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "expiring-preferences",
+        "task_type": "implementation",
+        "skills": [
+          "event replay",
+          "rank aggregation",
+          "tie handling"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-088",
+      "title": "Dual crane trajectories",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the state and solve the exact optimization problem.",
+      "expected_result": "Check replay state and exact joint motion planning results.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "dual-crane-trajectories",
+        "task_type": "implementation",
+        "skills": [
+          "event replay",
+          "joint motion planning",
+          "tie handling"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-089",
+      "title": "Wrapping anomaly rectangles",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the state and solve the exact optimization problem.",
+      "expected_result": "Check replay state and exact summed area tables results.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "wrapping-anomaly-rectangles",
+        "task_type": "implementation",
+        "skills": [
+          "event replay",
+          "summed area tables",
+          "tie handling"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-090",
+      "title": "Redundant backbone auctions",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-8",
+        "challenge-8.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the state and solve the exact optimization problem.",
+      "expected_result": "Check replay state and exact spanning tree multiplicity results.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "redundant-backbone-auctions",
+        "task_type": "implementation",
+        "skills": [
+          "event replay",
+          "spanning tree multiplicity",
+          "tie handling"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }
