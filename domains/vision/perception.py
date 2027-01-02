@@ -270,6 +270,32 @@ Emit for each LEFT pixel in row-major order its winning disparity (-1 if
 its mate disagrees by more than 1, or by any amount under mask 6),
 then the original runner-up minus best aggregate cost, ties allowed.
 """
+STEREO_CLARIFIED = """
+Split each 16x16 frame into L and R, each 8 columns by 16 rows. Compute
+two independent disparity maps. For each d=0..4 use cv.absdiff on aligned
+regions of opposite views. The unary costs at local coordinates (x,y) are
+  left reference:  C_L(y,x,d) = |L[y,x] - R[y,x-d]|
+  right reference: C_R(y,x,d) = |R[y,x] - L[y,x+d]|.
+If the mate lies outside its view, use unary cost 10000 for that d.
+Include these costs in the same recurrence.
+
+For EACH reference view aggregate its own costs along every row in both
+directions and, under mask 3, every column in both directions. Start each
+path at its border with S(d)=C(d). At each subsequent pixel use
+  S(d) = C(d) + min_e(prev(e) + penalty(e,d)) - min_e(prev(e))
+where prev is the preceding pixel's path score for this direction and
+e ranges from 0 to 4. Penalties for |e-d|=0,1,>1 are respectively 0,7,32.
+Under mask 5 reduce 32 to 12 when the two adjacent pixels along this
+path in the reference view differ in intensity by more than 48.
+Sum path scores at each pixel per disparity. The smallest minimizing
+disparity wins in that view.
+
+For each LEFT pixel in row-major order compare its winner d with the
+right winner at (x-d,y). Emit d, replacing it with -1 if they differ by
+more than 1 (by any amount under mask 6). Then emit the second smallest
+minus the smallest of the five original left aggregate costs, even for
+invalidated pixels. A tie for best gives a gap of zero.
+"""
 STEREO_A = """
 import numpy as np
 
@@ -517,7 +543,7 @@ def evaluate(cv, images, flags):
 """
 
 
-def jobs():
+def jobs(*, clarified=False):
     for title, skills, spec, op, a, b, size in (
         (
             "Robust rectification",
@@ -540,7 +566,7 @@ def jobs():
         (
             "Directional stereo aggregation",
             ("stereo matching", "occlusion handling", "edge penalties"),
-            STEREO,
+            STEREO_CLARIFIED if clarified else STEREO,
             "absdiff",
             STEREO_A,
             STEREO_B,

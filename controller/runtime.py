@@ -57,9 +57,18 @@ def advertised(args):
     if isinstance(state, dict):
         state = state.get("value")
     need(state is None or state in ("loaded", "ready"), "Model is not reported loaded or ready")
-    lengths = [model[k] for k in ("context_length", "n_ctx") if model.get(k) is not None]
-    need(all(type(v) is int or (isinstance(v, str) and v.isdecimal()) for v in lengths)
-         and all(int(v) == args.context for v in lengths), "Server context differs from --context")
+    lengths = {}
+    for key in ("context_length", "n_ctx"):
+        value = model.get(key)
+        if value is None:
+            continue
+        need(type(value) is int or (isinstance(value, str) and value.isdecimal()),
+             f"Invalid server context in {key}")
+        lengths[key] = int(value)
+    if any(v != args.context for v in lengths.values()):
+        reported = ", ".join(f"{key}={value}" for key, value in lengths.items())
+        raise ValueError(f"Server context differs from --context {args.context} ({reported}). "
+                         "Reload the model with the configured context and retry.")
     return dict(model=args.model, state=state, reported_context=args.context if lengths else None)
 
 

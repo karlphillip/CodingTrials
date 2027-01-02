@@ -1566,10 +1566,12 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "smoke_profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "goal": "Compute all exact rendering outputs in the specified order.",
       "expected_result": "Check exact results for BVH traversal, transmission and read budget.",
@@ -1596,7 +1598,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "smoke_profiles": [],
       "goal": "Compute all exact rendering outputs in the specified order.",
@@ -1624,7 +1627,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "smoke_profiles": [],
       "goal": "Compute all exact rendering outputs in the specified order.",
@@ -1652,7 +1656,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "smoke_profiles": [],
       "goal": "Compute all exact rendering outputs in the specified order.",

@@ -91,10 +91,15 @@ def verify_detector(result, label="known data race"):
     print(f"ThreadSanitizer detected the {label}", flush=True)
 
 
+GROUPS = {g.PACK: g for g in (
+    pipelines, pipelines.Revised, systems, interactions, composition,
+    composition.Revised, stress, revision, revision.Clarified,
+)}
+
+
 def tasks(profile=PACK):
-    groups = {g.PACK: g for g in (pipelines, pipelines.Revised, systems, interactions, composition, composition.Revised, stress, revision)}
-    if profile in groups:
-        group = groups[profile]
+    if profile in GROUPS:
+        group = GROUPS[profile]
         items = [t for t in group.suite() if t.id in group.THREADED]
         need(tuple(t.id for t in items) == group.THREADED, "Thread check membership changed")
         return items
@@ -264,7 +269,7 @@ def isolated(folder, repeats, profile=PACK):
 
 
 def arguments(parser, path=Path):
-    parser.add_argument("--profile", choices=(PACK, pipelines.PACK, pipelines.Revised.PACK, systems.PACK, interactions.PACK, composition.PACK, composition.Revised.PACK, stress.PACK, revision.PACK), default=PACK)
+    parser.add_argument("--profile", choices=(PACK, *GROUPS), default=PACK)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument(
         "--native",

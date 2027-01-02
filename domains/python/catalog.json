@@ -1551,10 +1551,12 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "smoke_profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "goal": "Compute all exact results for the supplied data.",
       "expected_result": "Check exact results for dynamic connectivity, parity constraints and offline queries.",
@@ -1581,7 +1583,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "smoke_profiles": [],
       "goal": "Compute all exact results for the supplied data.",
@@ -1609,7 +1612,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "smoke_profiles": [],
       "goal": "Compute all exact results for the supplied data.",
@@ -1637,7 +1641,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "smoke_profiles": [],
       "goal": "Compute all exact results for the supplied data.",

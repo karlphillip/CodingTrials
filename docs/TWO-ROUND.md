@@ -83,9 +83,11 @@ Use the first **scored** folder as `--match RUN_FOLDER` for each later scored ru
 
 For an effort experiment, first run High and then change only the effort to X-High in the serving UI if supported. Keep the actual model, version, context, drafting, loop setting, picture input, software, machine, display configuration, power and other sampling settings fixed. For X-High use `--match PATH_TO_HIGH --effort-only`. This checks recorded settings, requires known values and rejects unchanged effort. The same models can be included in the wider dashboard. Inspect per-project wins, losses, truncations, timed recoveries, elapsed and model time. A larger final score may reflect both speed and reasoning. Compare budgeted success separately.
 
-## Challenge 9 pilot revision 2
+## Challenge 9 pilot revision 2.1
 
-Use `challenge-9-pilot-r2` for **16 new, unranked projects**. The first pilot remains available as `challenge-9-pilot`. These profiles have separate project IDs, protocol IDs, receipts and run directories. Resume or match only within one profile.
+Use `challenge-9-pilot-r2.1` for new runs. It clarifies two instructions in the 16 unranked revision 2 projects. CG-097 uses the 5×5 square for the blocker search and the full radius-dependent square for filtering. CV-097 computes left and right costs independently before checking consistency. Both profiles use identical inputs, expected outputs, references, grading, schedules and time limits.
+
+The new profile has its own protocol identifier, control receipt and run directory. Keep the existing run directories intact. Use the same profile for both sides of a matched comparison.
 
 | Suffix | Python | C++20 | Vision with OpenCV | Graphics with C++20 |
 | --- | --- | --- | --- | --- |
@@ -101,23 +103,41 @@ Round 1 is the primary score and allows 16,384 completion tokens and 360 seconds
 Use a fresh label with the same model configuration for the plan and run. Stop if a command fails.
 
 ```powershell
-.\controller.cmd setup --profile challenge-9-pilot-r2 --jobs 2
-.\controller.cmd doctor --profile challenge-9-pilot-r2 --require-ready
-.\controller.cmd benchmark ModelA --profile challenge-9-pilot-r2 --config model.local.json --plan
+.\controller.cmd setup --profile challenge-9-pilot-r2.1 --jobs 2
+.\controller.cmd doctor --profile challenge-9-pilot-r2.1 --require-ready
+.\controller.cmd benchmark ModelA --profile challenge-9-pilot-r2.1 --config model.local.json --plan
 ```
 
-Check for 16 verified controls, 16 projects, one repeat, `ranked: false`, `smoke: false`, `round2.deadline_s: 300` and zero requests.
+The plan makes no model requests. Check for 16 verified controls, 16 projects, one repeat, `ranked: false`, `smoke: false`, `round2.deadline_s: 300`. Load the configured model with the same context length as the JSON file. The controller checks the advertised context at the start of the actual run.
 
 ```powershell
-.\controller.cmd benchmark ModelA --profile challenge-9-pilot-r2 --config model.local.json
+.\controller.cmd benchmark ModelA --profile challenge-9-pilot-r2.1 --config model.local.json
+```
+
+Once the dashboard and archive are saved, you can unload the model to free memory. Replay uses Docker and the saved answers.
+
+```powershell
+.\controller.cmd threadcheck --profile challenge-9-pilot-r2.1 --repeats 3 --replay runs/v5/challenge-9-pilot-r2.1/ModelA-all-projects
+```
+
+## Challenge 9 pilot revision 2
+
+Use `challenge-9-pilot-r2` for the original 095–098 prompts. Use `challenge-9-pilot` for 091–094. Each profile retains its own reports and receipts. To resume, replay or match a historical run, specify its exact profile and folder. For example, to replay a completed revision 2 run named ModelA, use the original worker image and run the following commands.
+
+```powershell
+.\controller.cmd doctor --profile challenge-9-pilot-r2 --require-ready
 .\controller.cmd threadcheck --profile challenge-9-pilot-r2 --repeats 3 --replay runs/v5/challenge-9-pilot-r2/ModelA-all-projects
 ```
 
-### Checking concurrency in both pilots
+### Recovering from a Windows resource error
+
+If Windows reports `Wsl/Service/CreateInstance/CreateVm/HCS/ERROR_NO_SYSTEM_RESOURCES` before replay starts, the VM could not start. The completed benchmark remains on disk. Unload the model and free host memory. If WSL still cannot start, save work in **all** WSL distributions and stop any running jobs before using `wsl.exe --shutdown`. This stops all WSL distributions and their services. Start Docker again if needed, verify `wsl.exe --exec docker info` in the controller distribution, then retry `doctor` and `threadcheck` with the original profile. No new generation is needed.
+
+### Checking concurrency in Challenge 9
 
 The revised scored C++ drivers start three calls on the same service from a barrier and check outcomes against permitted histories. For CP-091 through CP-094 the original scored drivers stay frozen. Only their separate ThreadSanitizer replay adds a contention probe. The probes check the returned values and the state after joining. For example, three concurrent adjustments must return a permutation of 11, 12 and 13 and leave a balance of 13.
 
-In both pilots `threadcheck` first confirms its known race. For each project it then runs a copy of the bundled primary implementation with locking removed. **A reported race for that copy is expected.** A clean run, startup failure, timeout or unrelated crash of this negative control stops the check. Both unmodified references and each passing saved solution must pass every requested repetition without a report. A pass covers the exercised schedules and cannot prove race freedom.
+In every Challenge 9 profile, `threadcheck` first confirms its known race. For each project it then runs a copy of the bundled primary implementation with locking removed. **A reported race for that copy is expected.** A clean run, startup failure, timeout or unrelated crash of this negative control stops the check. Both unmodified references and each passing saved solution must pass every requested repetition without a report. A pass covers the exercised schedules and cannot prove race freedom.
 
 To recheck a completed original pilot use its original folder and Docker image with `threadcheck --profile challenge-9-pilot --repeats 3 --replay RUN_FOLDER`. Replay sends no generation requests and leaves existing results unchanged. Native mode runs bundled controls only and never creates Docker receipts.
 

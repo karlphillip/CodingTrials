@@ -359,6 +359,29 @@ visibility from k and k+1 with weights t-z and z-t+w divided by w,
 flooring. Emit per pixel the blocker count in k and blended visibility
 (or k visibility outside blends), row-major.
 """
+SHADOW_CLARIFIED = """
+Implement render(const Film& maps,const Frame& depth,int flags).
+For each pixel with value z select cascade k=0 for z<80, 1 for z<160
+otherwise 2. Evaluate each needed cascade j independently. Its center is
+floor((x+8*(2^j-1))/2^j) and likewise for y. In both steps below, add
+offsets to this center, clamp each coordinate (wrap under mask 3) and
+count repeated taps separately. A blocker has map value strictly below
+z-2-j. Every other tap is lit.
+
+1. Search the 5x5 square (dx,dy each from -2 through 2) for the blocker
+count and floor mean m of the blocker values. If the count is zero use
+visibility 255 and skip the filter for this cascade.
+2. Let r=min(3,1+floor((z-m)/48)). Filter the full square with dx and dy
+each from -r through r, including corners. At r=3 this uses 49 taps,
+including the outer ring beyond the search square. Weights are 1, or
+under mask 5 (r+1-|dx|)*(r+1-|dy|), using the original offsets.
+Visibility is floor(255*lit weight / total weight) over the filter square.
+
+For k<2 let t=80*(k+1), w=12 (24 under mask 6). In [t-w,t) blend
+visibility from k and k+1 with weights t-z and z-t+w divided by w,
+flooring. Emit per pixel the blocker count in k and blended visibility
+(or k visibility outside blends), row-major.
+"""
 SHADOW_TEST = r"""
     Film maps(3);
     for (auto &a : maps)
@@ -613,7 +636,7 @@ inline Vec render(const Film &light, const Film &depth, int flags) {
 """
 
 
-def jobs():
+def jobs(*, clarified=False):
     for title, skills, api, contract, test, stub, a, b in (
         (
             "Bounded translucent traversal",
@@ -639,7 +662,7 @@ def jobs():
             "Cascade transition filtering",
             ("shadow filtering", "blocker search", "cascade blending"),
             "",
-            SHADOW,
+            SHADOW_CLARIFIED if clarified else SHADOW,
             SHADOW_TEST,
             SHADOW_STUB,
             SHADOW_A,

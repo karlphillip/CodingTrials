@@ -1630,10 +1630,12 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "smoke_profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "goal": "Implement a concurrent service under overlapping calls.",
       "expected_result": "Check exact results for shared ownership, optimistic commit and reentrant writes.",
@@ -1660,7 +1662,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "smoke_profiles": [],
       "goal": "Implement a concurrent service under overlapping calls.",
@@ -1688,7 +1691,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "smoke_profiles": [],
       "goal": "Implement a concurrent service under overlapping calls.",
@@ -1716,7 +1720,8 @@
       "language": "cpp",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "smoke_profiles": [],
       "goal": "Implement a concurrent service under overlapping calls.",

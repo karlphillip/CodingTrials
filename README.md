@@ -17,7 +17,7 @@ Run the default CodingTrials benchmark once on the loaded model and show me the 
 
 For a comparison, add the first scored run's folder. The controller checks the plan before generation. A smoke test is optional and costs additional model time.
 
-Run the [Challenge 9 pilot revision 2](docs/TWO-ROUND.md#challenge-9-pilot-revision-2) with `--profile challenge-9-pilot-r2` for 16 new unranked projects. Both pilots have a 300-second recovery window per miss. Their independent ThreadSanitizer checks now require a race report after removing locks from each primary reference.
+For new [Challenge 9 pilot runs](docs/TWO-ROUND.md#challenge-9-pilot-revision-21), use `--profile challenge-9-pilot-r2.1`. Its 16 unranked projects include clarified shadow filtering and stereo matching instructions. Each miss gets 300 seconds for recovery. Keep `--profile challenge-9-pilot-r2` for existing revision 2 runs and matched comparisons. All Challenge 9 profiles require the separate ThreadSanitizer check to detect a race in each deliberately unlocked reference.
 
 The [Challenge 9 pilot](docs/TWO-ROUND.md#challenge-9-pilot) adds **16 unranked projects** under `--profile challenge-9-pilot`. The first attempt keeps its 16,384-token, 360-second limits. Each missed project gets 300 seconds shared across recovery attempts.
 

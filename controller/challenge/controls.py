@@ -20,7 +20,7 @@ from tools.releases import evaluator_id
 from ..core import protocol as pack
 from ..core.catalog import CORE, DEV, ROOT, TOTAL
 from ..scope import CHALLENGES
-from ..catalog import COLLECTION
+from ..catalog import COLLECTION, REVISIONS
 from ..collection_tasks import IDS as COLLECTION_IDS
 from .. import composition, interactions, pipelines, revision, stress, systems
 
@@ -40,11 +40,11 @@ def source_id(profile):
             paths.append(ROOT / "controller" / "interactions.py")
         if profile in (composition.PACK, composition.Revised.PACK):
             paths.append(ROOT / "controller" / "composition.py")
-        if profile == revision.PACK:
+        if profile in REVISIONS:
             paths.append(ROOT / "controller" / "revision.py")
         if profile == stress.PACK:
             paths.append(ROOT / "controller" / "stress.py")
-        if profile in (systems.PACK, interactions.PACK, composition.PACK, composition.Revised.PACK, stress.PACK, revision.PACK):
+        if profile in (systems.PACK, interactions.PACK, composition.PACK, composition.Revised.PACK, stress.PACK, *REVISIONS):
             builder = "systems.py"
         paths.append(ROOT / "controller" / builder)
     if profile == "challenge-5-pilot" or profile in COLLECTION:

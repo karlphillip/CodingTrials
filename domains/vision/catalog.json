@@ -1561,10 +1561,12 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "smoke_profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "goal": "Recover measurements from immutable 16x16 grayscale frames.",
       "expected_result": "Check exact results for affine consensus, exact residuals and inverse warping.",
@@ -1591,7 +1593,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "smoke_profiles": [],
       "goal": "Recover measurements from immutable 16x16 grayscale frames.",
@@ -1619,7 +1622,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "smoke_profiles": [],
       "goal": "Recover measurements from immutable 16x16 grayscale frames.",
@@ -1647,7 +1651,8 @@
       "language": "py",
       "difficulty": "challenge",
       "profiles": [
-        "challenge-9-pilot-r2"
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
       ],
       "smoke_profiles": [],
       "goal": "Recover measurements from immutable 16x16 grayscale frames.",

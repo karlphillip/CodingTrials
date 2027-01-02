@@ -56,6 +56,29 @@ class Pilot(TestCase):
                 with self.assertRaisesRegex(ValueError, "distinct sets"):
                     controls.validate(t, bad)
 
+    def test_clarifications_change_only_two_statements(self):
+        before = revision.suite()
+        after = scope.projects("all", profile=revision.Clarified.PACK)
+        self.assertEqual(len(after), 16)
+        changed = {}
+        for original, updated in zip(before, after, strict=True):
+            with self.subTest(original.id):
+                if original.prompt() != updated.prompt():
+                    changed[original.id] = updated.prompt()
+                self.assertEqual(vars(original), dict(vars(updated), statement=original.statement))
+                controls.validate(updated, record(updated))
+        self.assertEqual(set(changed), {"CG-097", "CV-097"})
+        self.assertIn("49 taps", changed["CG-097"])
+        self.assertIn("including corners", changed["CG-097"])
+        self.assertIn("|L[y,x] - R[y,x-d]|", changed["CV-097"])
+        self.assertIn("|R[y,x] - L[y,x+d]|", changed["CV-097"])
+        self.assertIn("right winner at (x-d,y)", changed["CV-097"])
+        self.assertEqual([t.prompt() for t in revision.suite()], [t.prompt() for t in before])
+        self.assertEqual(
+            [t.prompt() for t in scope.projects("all", True, revision.Clarified.PACK)],
+            [t.prompt() for t in revision.suite(True)],
+        )
+
     def test_historical_pilot_and_match(self):
         def plan(pack):
             spec = protocol.settings("all", False, 131072, True, IMAGE, "3.12.3", pack)
@@ -67,6 +90,18 @@ class Pilot(TestCase):
             "21045fe997e5401561e1a664e1a476c3fdb59021860e2f39f099cf899e3d0ef1",
         )
         revised = plan(revision.PACK)
+        self.assertEqual(
+            revised["protocol_id"],
+            "e64b27a02508a47ca2411f36b7cc63fbe6ad8faf0d6ef6c43026ab628534970d",
+        )
+        clarified = plan(revision.Clarified.PACK)
+        self.assertFalse(clarified["protocol"]["ranked"])
+        for field in ("schedule", "round1", "round2", "generation_seeds"):
+            self.assertEqual(clarified["protocol"][field], revised["protocol"][field])
+        protocol.match(clarified, clarified)
+        for previous in (original, revised):
+            with self.assertRaisesRegex(ValueError, "identical full two-round protocol"):
+                protocol.match(clarified, previous)
         self.assertFalse(revised["protocol"]["ranked"])
         self.assertEqual(revised["protocol"]["round1"]["timeout_s"], 360)
         self.assertEqual(revised["protocol"]["round2"]["deadline_s"], 300)
@@ -75,7 +110,7 @@ class Pilot(TestCase):
             protocol.match(revised, original)
 
     def test_contention_and_removal_of_locks(self):
-        for pack in (stress, revision):
+        for pack in (stress, revision, revision.Clarified):
             tasks = tc.tasks(pack.PACK)
             self.assertEqual(tuple(t.id for t in tasks), pack.THREADED)
             for t in tasks:
@@ -92,7 +127,7 @@ class Pilot(TestCase):
                     self.assertNotIn("std::mutex", mutant["files"]["service.hpp"])
                     self.assertEqual(t.base["main.cpp"], pristine)
                     self.assertEqual(
-                        pristine == positive["files"]["main.cpp"], pack is revision
+                        pristine == positive["files"]["main.cpp"], pack is not stress
                     )
         with self.assertRaises(ValueError):
             race_checks.instrument("CP-091", "missing")
@@ -110,7 +145,7 @@ class Pilot(TestCase):
     def test_replay_checks_mutant_in_worker_before_both_references_and_saved_submission(
         self,
     ):
-        for pack in (stress, revision):
+        for pack in (stress, revision, revision.Clarified):
             t = tc.tasks(pack.PACK)[0]
             m = dict(
                 protocol=dict(image=IMAGE, pack=pack.PACK, smoke=False, domain="cpp")

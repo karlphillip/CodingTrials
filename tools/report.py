@@ -166,7 +166,7 @@ def read_trials(path):
                 group = interactions
             if pack in catalog.COMPOSITIONS:
                 group = composition
-            if pack == catalog.REVISION:
+            if pack in catalog.REVISIONS:
                 group = revision
             if pack == catalog.STRESS:
                 group = stress
