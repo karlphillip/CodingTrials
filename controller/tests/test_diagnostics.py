@@ -210,9 +210,16 @@ private request text
             info = runtime.inspect(args)
             self.assertNotIn("private", json.dumps(info))
             self.assertEqual(info["generation_requests"], 0)
-            item["context_length"] = 1024
-            with self.assertRaises(ValueError):
+            item["context_length"] = "1024"
+            with self.assertRaisesRegex(ValueError, "--context 131072 .*context_length=1024, n_ctx=131072") as ctx:
                 runtime.inspect(args)
+            self.assertNotIn("private", str(ctx.exception))
+            self.assertEqual(args.context, 131072)
+            for value in (True, "private"):
+                item["context_length"] = value
+                with self.assertRaisesRegex(ValueError, "Invalid server context") as ctx:
+                    runtime.inspect(args)
+                self.assertNotIn("private", str(ctx.exception))
         with patch.object(operations, "discover", side_effect=InfrastructureError("HTTP 401 private")):
             with self.assertRaisesRegex(InfrastructureError, "Desktop API gateway") as ctx:
                 runtime.inspect(args)

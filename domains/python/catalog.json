@@ -1430,6 +1430,239 @@
         "data_format": "json-rows",
         "grader": "exact-integer"
       }
+    },
+    {
+      "id": "PY-091",
+      "title": "Rank aggregation with retractions",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [
+        "challenge-9-pilot"
+      ],
+      "goal": "Reconstruct the stream, compute exact results and audit every prefix.",
+      "expected_result": "Check decoding, subset optimization and prefix statistics.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "rank-aggregation-with-retractions",
+        "task_type": "implementation",
+        "skills": [
+          "subset optimization",
+          "stream reconstruction",
+          "online order statistics"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-092",
+      "title": "Expiring network connectivity",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the stream, compute exact results and audit every prefix.",
+      "expected_result": "Check decoding, offline dynamic connectivity and prefix statistics.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "expiring-network-connectivity",
+        "task_type": "implementation",
+        "skills": [
+          "offline dynamic connectivity",
+          "stream reconstruction",
+          "online order statistics"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-093",
+      "title": "Parallel-link procurement",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the stream, compute exact results and audit every prefix.",
+      "expected_result": "Check decoding, minimum forest multiplicity and prefix statistics.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "parallel-link-procurement",
+        "task_type": "implementation",
+        "skills": [
+          "minimum forest multiplicity",
+          "stream reconstruction",
+          "online order statistics"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-094",
+      "title": "Branching range updates",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot"
+      ],
+      "smoke_profiles": [],
+      "goal": "Reconstruct the stream, compute exact results and audit every prefix.",
+      "expected_result": "Check decoding, persistent range moments and prefix statistics.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "branching-range-updates",
+        "task_type": "implementation",
+        "skills": [
+          "persistent range moments",
+          "stream reconstruction",
+          "online order statistics"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-095",
+      "title": "Contradictory link lifetimes",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
+      ],
+      "smoke_profiles": [
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
+      ],
+      "goal": "Compute all exact results for the supplied data.",
+      "expected_result": "Check exact results for dynamic connectivity, parity constraints and offline queries.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "contradictory-link-lifetimes",
+        "task_type": "implementation",
+        "skills": [
+          "dynamic connectivity",
+          "parity constraints",
+          "offline queries"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-096",
+      "title": "Restricted depot tours",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Compute all exact results for the supplied data.",
+      "expected_result": "Check exact results for combinatorial optimization, lexicographic ties and directed routing.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "restricted-depot-tours",
+        "task_type": "implementation",
+        "skills": [
+          "combinatorial optimization",
+          "lexicographic ties",
+          "directed routing"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-097",
+      "title": "Versioned rank deviations",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Compute all exact results for the supplied data.",
+      "expected_result": "Check exact results for persistent multisets, order statistics and branching histories.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "versioned-rank-deviations",
+        "task_type": "implementation",
+        "skills": [
+          "persistent multisets",
+          "order statistics",
+          "branching histories"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
+    },
+    {
+      "id": "PY-098",
+      "title": "Prefix fleet assignment",
+      "language": "py",
+      "difficulty": "challenge",
+      "profiles": [
+        "challenge-9-pilot-r2",
+        "challenge-9-pilot-r2.1"
+      ],
+      "smoke_profiles": [],
+      "goal": "Compute all exact results for the supplied data.",
+      "expected_result": "Check exact results for minimum cost matching, reallocation and infeasibility.",
+      "framework_versions": [
+        "5"
+      ],
+      "contract": {
+        "version": 1,
+        "family": "prefix-fleet-assignment",
+        "task_type": "implementation",
+        "skills": [
+          "minimum cost matching",
+          "reallocation",
+          "infeasibility"
+        ],
+        "runtime": "python311",
+        "data_format": "json-rows",
+        "grader": "exact-integer"
+      }
     }
   ]
 }

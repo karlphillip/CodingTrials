@@ -83,6 +83,97 @@ Use the first **scored** folder as `--match RUN_FOLDER` for each later scored ru
 
 For an effort experiment, first run High and then change only the effort to X-High in the serving UI if supported. Keep the actual model, version, context, drafting, loop setting, picture input, software, machine, display configuration, power and other sampling settings fixed. For X-High use `--match PATH_TO_HIGH --effort-only`. This checks recorded settings, requires known values and rejects unchanged effort. The same models can be included in the wider dashboard. Inspect per-project wins, losses, truncations, timed recoveries, elapsed and model time. A larger final score may reflect both speed and reasoning. Compare budgeted success separately.
 
+## Challenge 9 pilot revision 2.1
+
+Use `challenge-9-pilot-r2.1` for new runs. It clarifies two instructions in the 16 unranked revision 2 projects. CG-097 uses the 5×5 square for the blocker search and the full radius-dependent square for filtering. CV-097 computes left and right costs independently before checking consistency. Both profiles use identical inputs, expected outputs, references, grading, schedules and time limits.
+
+The new profile has its own protocol identifier, control receipt and run directory. Keep the existing run directories intact. Use the same profile for both sides of a matched comparison.
+
+| Suffix | Python | C++20 | Vision with OpenCV | Graphics with C++20 |
+| --- | --- | --- | --- | --- |
+| 095 | Contradictory link lifetimes | Retiring snapshots | Robust rectification | Bounded translucent traversal |
+| 096 | Restricted depot tours | Generation-safe arena | Bidirectional patch motion | Perspective coverage resolve |
+| 097 | Versioned rank deviations | Cancelable dependency graph | Directional stereo aggregation | Cascade transition filtering |
+| 098 | Prefix fleet assignment | Idempotent clearing | Association through occlusions | Subpixel history and bloom |
+
+Each task has one editable implementation file, four development cases and 24 withheld cases. The locked drivers check exact outputs. In CG-095 a tree has 4,096 leaves and the five rays share a limit of 1,024 node reads. The query API is part of the task contract. The read limit applies to calls through that API.
+
+Round 1 is the primary score and allows 16,384 completion tokens and 360 seconds. Each strict miss gets **300 seconds total for recovery**, including time between attempts and downtime after the window starts. A reply received before expiry can finish grading after the deadline. The controller supplies only development feedback.
+
+Use a fresh label with the same model configuration for the plan and run. Stop if a command fails.
+
+```powershell
+.\controller.cmd setup --profile challenge-9-pilot-r2.1 --jobs 2
+.\controller.cmd doctor --profile challenge-9-pilot-r2.1 --require-ready
+.\controller.cmd benchmark ModelA --profile challenge-9-pilot-r2.1 --config model.local.json --plan
+```
+
+The plan makes no model requests. Check for 16 verified controls, 16 projects, one repeat, `ranked: false`, `smoke: false`, `round2.deadline_s: 300`. Load the configured model with the same context length as the JSON file. The controller checks the advertised context at the start of the actual run.
+
+```powershell
+.\controller.cmd benchmark ModelA --profile challenge-9-pilot-r2.1 --config model.local.json
+```
+
+Once the dashboard and archive are saved, you can unload the model to free memory. Replay uses Docker and the saved answers.
+
+```powershell
+.\controller.cmd threadcheck --profile challenge-9-pilot-r2.1 --repeats 3 --replay runs/v5/challenge-9-pilot-r2.1/ModelA-all-projects
+```
+
+## Challenge 9 pilot revision 2
+
+Use `challenge-9-pilot-r2` for the original 095–098 prompts. Use `challenge-9-pilot` for 091–094. Each profile retains its own reports and receipts. To resume, replay or match a historical run, specify its exact profile and folder. For example, to replay a completed revision 2 run named ModelA, use the original worker image and run the following commands.
+
+```powershell
+.\controller.cmd doctor --profile challenge-9-pilot-r2 --require-ready
+.\controller.cmd threadcheck --profile challenge-9-pilot-r2 --repeats 3 --replay runs/v5/challenge-9-pilot-r2/ModelA-all-projects
+```
+
+### Recovering from a Windows resource error
+
+If Windows reports `Wsl/Service/CreateInstance/CreateVm/HCS/ERROR_NO_SYSTEM_RESOURCES` before replay starts, the VM could not start. The completed benchmark remains on disk. Unload the model and free host memory. If WSL still cannot start, save work in **all** WSL distributions and stop any running jobs before using `wsl.exe --shutdown`. This stops all WSL distributions and their services. Start Docker again if needed, verify `wsl.exe --exec docker info` in the controller distribution, then retry `doctor` and `threadcheck` with the original profile. No new generation is needed.
+
+### Checking concurrency in Challenge 9
+
+The revised scored C++ drivers start three calls on the same service from a barrier and check outcomes against permitted histories. For CP-091 through CP-094 the original scored drivers stay frozen. Only their separate ThreadSanitizer replay adds a contention probe. The probes check the returned values and the state after joining. For example, three concurrent adjustments must return a permutation of 11, 12 and 13 and leave a balance of 13.
+
+In every Challenge 9 profile, `threadcheck` first confirms its known race. For each project it then runs a copy of the bundled primary implementation with locking removed. **A reported race for that copy is expected.** A clean run, startup failure, timeout or unrelated crash of this negative control stops the check. Both unmodified references and each passing saved solution must pass every requested repetition without a report. A pass covers the exercised schedules and cannot prove race freedom.
+
+To recheck a completed original pilot use its original folder and Docker image with `threadcheck --profile challenge-9-pilot --repeats 3 --replay RUN_FOLDER`. Replay sends no generation requests and leaves existing results unchanged. Native mode runs bundled controls only and never creates Docker receipts.
+
+
+## Challenge 9 pilot
+
+Select `challenge-9-pilot` for 16 unranked projects. Each has three editable files, four development cases and 24 withheld cases. The primary metric is Round 1 accuracy. The controller also reports recoveries, final accuracy, last-attempt failures, hidden rejections and perfect domains. Keep the pilot separate from ranked runs.
+
+| Suffix | Python | Concurrent C++20 | Vision with OpenCV | Graphics with C++20 |
+| --- | --- | --- | --- | --- |
+| 091 | Preference ranking with retractions | Optimistic transfers | Block motion and drift | Homogeneous clipping |
+| 092 | Expiring links | Shared futures across cache generations | Stereo surfaces | Perspective depth and color |
+| 093 | Minimum forest counts | Bounded queues and rollback | Boresight correction | Subpixel filtered shadows |
+| 094 | Persistent range updates | Ordered publication after exceptions | Occluded targets | Morton traversal with a query limit |
+
+**Round 1** allows 16,384 completion tokens and a 360-second timeout. Each strict miss gets **one 300-second Round 2 window** shared by all repairs, including feedback construction, grading and checkpointing. Downtime counts against a started window. A reply received before expiry may finish grading afterwards. A reply received at or after the deadline cannot score. The controller omits the Round 2 token cap. Previous profiles keep their original budgets and protocols.
+
+The driver shows isolated masks in development examples and combines them in larger cases. A mask is a literal value. For example, flags 5 activates masks 1, 4 and 5. The Python problems include ranking up to 15 items and branching updates to arrays of up to 67,601 elements. Concurrent services must permit progress while a callback is paused. The graphics pyramid limits reads to 341 per frame. Public failure details identify the affected stage when available. Withheld cases provide no repair details.
+
+From the project directory with the selected model ready, run each command in order. Stop if a command fails.
+
+```powershell
+.\controller.cmd setup --profile challenge-9-pilot --jobs 2
+.\controller.cmd doctor --profile challenge-9-pilot --require-ready
+.\controller.cmd benchmark ModelA --profile challenge-9-pilot --config model.local.json --plan
+```
+
+Check for 16 controls, 16 projects, one repeat, `ranked: false`, `smoke: false`, `round2.deadline_s: 300` and zero requests. Choose a fresh label and use it consistently.
+
+```powershell
+.\controller.cmd benchmark ModelA --profile challenge-9-pilot --config model.local.json
+.\controller.cmd threadcheck --profile challenge-9-pilot --repeats 3 --replay runs/v5/challenge-9-pilot/ModelA-all-projects
+```
+
+The dashboard is in the replay directory. ThreadSanitizer checks the known race, both controls and any passing submitted solutions for CP-091 through CP-094. It does not change benchmark scores. Add `--match runs/v5/challenge-9-pilot/ModelA-all-projects` to the second model's plan and run to compare full pilots. Use a new label. The profiles are opt-in. The default benchmark is unchanged.
+
 ## Challenge 8.1
 
 Use `--profile challenge-8.1` throughout the Challenge 8 commands below with a fresh label. The 32 projects retain the original scoring, cases, solutions and budgets. Prompts now use literal masks 1, 2 and 4 with an example of a combined mask. CG-089 specifies the intensity values selected from the cumulative histogram. The two profiles have independent receipts and protocol IDs. Use `challenge-8` when resuming an existing run, replaying its solutions or comparing with an original 8.0 run.

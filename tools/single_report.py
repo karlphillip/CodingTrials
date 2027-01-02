@@ -3,6 +3,8 @@ from datetime import date
 import math
 import re
 
+from controller.catalog import recovery_seconds
+
 from . import speed_charts as speed, throughput
 from .report_parts import (DOMAINS, OUTCOMES, pack_title, brand, build_label, dial, duration, icon, mesh,
                            model_title, outcome, percent, project_time, stylesheet, text)
@@ -39,7 +41,7 @@ def masthead(run, mode):
     <h1>{title}</h1><div class="tags">{"".join(tags)}</div></div></div>'''
 
 
-def stage(style, solved, total):
+def stage(style, solved, total, pack=None):
     name = OUTCOMES[style]
     rate = percent(solved, total) if total else "—"
     if total:
@@ -49,7 +51,7 @@ def stage(style, solved, total):
     else:
         label = "No recovery needed"
         result = f"<strong>{label}</strong>"
-    limit = "16,384 tokens each" if style == "first" else "360 s per miss"
+    limit = "16,384 tokens each" if style == "first" else f"{recovery_seconds(pack)} s per miss"
     width = solved * 100 / total if total else 0
     return f'''<div class="round {style}" role="group" aria-label="{label}">
     <div class="roundlabel"><span><i class="swatch"></i>{name}</span><b>{rate}</b></div>
@@ -106,7 +108,7 @@ def overview(run):
     return f'''{header}<section class="summary panel" aria-label="Benchmark results">
     <div class="score">{dial(c, "hidden_rejections" in run)}</div>
     <div class="stages">{stage("first",c["round1"],c["projects"])}
-    {stage("recovery",c["recovered"],c["eligible"])}{misses(run["trials"])}</div>
+    {stage("recovery",c["recovered"],c["eligible"],run.get("pack"))}{misses(run["trials"])}</div>
     <div class="runtime"><div class="runtimehead"><span class="over">{icon("run")}
     {"Project time" if legacy else "Total run time"}</span>
     <span class="count">{requests} {"request" if requests == 1 else "requests"}</span></div>
@@ -237,7 +239,7 @@ def project_table(run):
     <tbody>{"".join(project_row(row, peak) for row in rows)}</tbody></table>
     <div class="finding">{icon("info")}<p>Project times include grading. Rates use only model request time.
     Each missed project gets one
-    360-second recovery window, shared across retries. A submission made before the deadline can
+    {recovery_seconds(run.get("pack"))}-second recovery window, shared across retries. A submission made before the deadline can
     finish grading later. A dash means the project skipped recovery.</p></div></div></section>'''
 
 

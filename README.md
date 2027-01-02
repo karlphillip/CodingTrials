@@ -17,6 +17,10 @@ Run the default CodingTrials benchmark once on the loaded model and show me the 
 
 For a comparison, add the first scored run's folder. The controller checks the plan before generation. A smoke test is optional and costs additional model time.
 
+For new [Challenge 9 pilot runs](docs/TWO-ROUND.md#challenge-9-pilot-revision-21), use `--profile challenge-9-pilot-r2.1`. Its 16 unranked projects include clarified shadow filtering and stereo matching instructions. Each miss gets 300 seconds for recovery. Keep `--profile challenge-9-pilot-r2` for existing revision 2 runs and matched comparisons. All Challenge 9 profiles require the separate ThreadSanitizer check to detect a race in each deliberately unlocked reference.
+
+The [Challenge 9 pilot](docs/TWO-ROUND.md#challenge-9-pilot) adds **16 unranked projects** under `--profile challenge-9-pilot`. The first attempt keeps its 16,384-token, 360-second limits. Each missed project gets 300 seconds shared across recovery attempts.
+
 Use [Challenge 8.1](docs/TWO-ROUND.md#challenge-81) for new runs with explicit flag masks and weighted percentile definitions. The original Challenge 8 profile remains available for replay and matched comparisons.
 
 The [Challenge 8 collection](docs/TWO-ROUND.md#challenge-8) adds **32 ranked projects** under `--profile challenge-8`. Solve exact planning problems in Python, implement eight concurrent C++20 services, infer optimal trajectories from OpenCV measurements and build multi-pass software renderers. Development feedback locates the first differing value, including frame and pixel coordinates for graphics.
